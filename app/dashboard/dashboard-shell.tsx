@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, LogOut, Plus, Users, Building2, Package, FileText, Bell } from "lucide-react";
 import { formatDate } from "@/lib/format";
 import { logout } from "@/actions/auth";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { DashboardNavigation } from "@/components/dashboard-navigation";
 import { MediaLibraryModal } from "@/components/media-library-modal";
 
@@ -55,19 +55,23 @@ export function DashboardShell({ children, email, name, isAdmin }: DashboardShel
   }, []);
 
   useEffect(() => {
-    const supabase = createSupabaseAdminClient();
+    const supabase = createSupabaseBrowserClient();
     const fetchUnreadCount = async () => {
-      const { count } = await supabase
+      const { count, error } = await supabase
         .from("admin_notifications")
         .select("*", { count: "exact", head: true })
-        .eq("read_at", null);
+        .is("read_at", null);
+      if (error) {
+        console.error("Failed to fetch notifications:", error.message);
+        return;
+      }
       setUnreadCount(count ?? 0);
     };
-    fetchUnreadCount();
+    void fetchUnreadCount();
   }, []);
 
   useEffect(() => {
-    const supabase = createSupabaseAdminClient();
+    const supabase = createSupabaseBrowserClient();
     const checkMissedDeadlines = async () => {
       const { data: orders, error } = await supabase
         .from("orders")
