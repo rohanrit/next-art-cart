@@ -1,0 +1,247 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CountdownTimer } from "@/components/countdown-timer";
+import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
+import { requireStaff } from "@/lib/auth";
+import {
+  completionPercent,
+  currentLabel,
+  nextStepLabel,
+  stageLabel,
+  stepLabel,
+  workflowTimeline,
+} from "@/lib/order-workflow";
+import { WorkflowControls } from "./workflow-controls";
+import { PartnerShare } from "./partner-share";
+import { DesignShare } from "./design-share";
+import { PackagingShare } from "./packaging-share";
+import { LiveOrderUpdates } from "./live-order-updates";
+
+export const instant = false;
+
+type OrderDetailProps = {
+  params: Promise<{ id: string }>;
+};
+
+const statusColor: Record<string, string> = {
+  completed: "#16a34a",
+  current: "#4f46e5",
+  pending: "#cbd5e1",
+};
+
+export default async function OrderDetailPage({ params }: OrderDetailProps) {
+  const { id } = await params;
+  const { supabase } = await requireStaff();
+
+  const { data: order, error } = await supabase
+    .from("orders")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) throw new Error(`Could not load order: ${error.message}`);
+  if (!order) notFound();
+
+  const [itemsResult, eventsResult] = await Promise.all([
+    supabase.from("order_items").select("*").eq("order_id", id).order("created_at"),
+    supabase.from("order_stage_events").select("*").eq("order_id", id).order("created_at", { ascending: false }),
+  ]);
+
+  if (itemsResult.error) throw new Error(`Could not load order items: ${itemsResult.error.message}`);
+  if (eventsResult.error) throw new Error(`Could not load order history: ${eventsResult.error.message}`);
+
+  const items = itemsResult.data ?? [];
+  const events = eventsResult.data ?? [];
+  const total = items.reduce((sum, item) => sum + Number(item.line_total), 0);
+
+  const ref = { stage: order.workflow_stage, substep: order.workflow_substep };
+  const percent = completionPercent(ref);
+  const timeline = workflowTimeline(ref);
+  const completed = order.workflow_stage === "completed";
+  const overdue = !completed && order.due_date && order.due_date < new Date().toISOString().slice(0, 10);
+
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <p className="muted" style={{ margin: "0 0 7px", fontSize: 11 }}>
+            <Link className="link-brand" href="/dashboard/orders">Orders</Link> / {order.order_number}
+          </p>
+          <h1>{order.order_number}</h1>
+          <p>{order.customer_name} · Created {formatDateTime(order.created_at)}</p>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
+          <LiveOrderUpdates orderId={order.id} />
+          <span className={`status-pill status-${order.status}`}>{order.status}</span>
+        </div>
+      </div>
+      {overdue ? (
+        <div className="notice-banner" role="alert">
+          Delay: this order passed its due date and is still at {stageLabel(order.workflow_stage)} / {currentLabel(ref)}.
+        </div>
+      ) : null}
+
+      <div className="detail-grid" style={{ marginBottom: 16 }}>
+        <section className="detail-card">
+          <h2>Delivery</h2>
+          <div className="detail-row"><span>Quoted date</span><strong>{formatDate(order.original_due_date)}</strong></div>
+          <div className="detail-row">
+            <span>Current due date</span>
+            <strong>
+              {formatDate(order.due_date)}
+              {order.due_date_adjusted ? <><br /><span className="muted">Adjusted to allow 7 working days</span></> : null}
+            </strong>
+          </div>
+          <div className="detail-row"><span>Address</span><strong>{order.delivery_city}, {order.delivery_country}</strong></div>
+          <div className="detail-row"><span>WhatsApp</span><strong>{order.whatsapp_number}</strong></div>
+          {order.workflow_stage === "delivery" || order.dispatched_at ? (
+            <>
+              <div className="detail-row"><span>Delivery method</span><strong>{order.delivery_method || "—"}</strong></div>
+              <div className="detail-row"><span>Carrier</span><strong>{order.carrier_name || "—"}</strong></div>
+              <div className="detail-row"><span>Tracking</span><strong>{order.tracking_number || "—"}</strong></div>
+              <div className="detail-row"><span>Dispatch note</span><strong>{order.dispatch_notes || "—"}</strong></div>
+            </>
+          ) : null}
+        </section>
+        <section className="detail-card">
+          <h2>Workflow</h2>
+          <div className="detail-row"><span>Stage</span><strong>{stageLabel(order.workflow_stage)}</strong></div>
+          <div className="detail-row"><span>Current step</span><strong>{currentLabel(ref)}</strong></div>
+          <div className="detail-row"><span>Time remaining</span><strong><CountdownTimer targetDate={order.due_date} /></strong></div>
+          <div style={{ marginTop: 12 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 5 }}>
+              <span className="muted">Completion</span>
+              <strong>{percent}%</strong>
+            </div>
+            <div style={{ height: 8, background: "#e5e7eb", borderRadius: 999, overflow: "hidden" }}>
+              <div style={{ height: "100%", width: `${percent}%`, background: "#4f46e5", transition: "width .3s ease" }} />
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section className="panel" style={{ marginBottom: 16 }}>
+        <div className="panel-heading"><h2>Order items</h2></div>
+        {items.length ? (
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead><tr><th>Product</th><th>Quantity</th><th>Unit price</th><th>Line total</th></tr></thead>
+              <tbody>
+                {items.map((item) => (
+                  <tr key={item.id}>
+                    <td>{item.product_name}<br /><span className="muted">{item.product_code}</span></td>
+                    <td>{item.quantity}</td>
+                    <td>{formatCurrency(item.unit_price)}</td>
+                    <td>{formatCurrency(item.line_total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot><tr><td colSpan={3} style={{ textAlign: "right", fontWeight: 700 }}>Total</td><td style={{ fontWeight: 800 }}>{formatCurrency(total)}</td></tr></tfoot>
+            </table>
+          </div>
+        ) : (
+          <div className="empty-state">No items were copied to this order.</div>
+        )}
+      </section>
+
+      <section className="panel" style={{ marginBottom: 16, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+        <div className="panel-heading"><h2>Fulfilment stages</h2></div>
+        <div style={{ padding: 18, display: "grid", gap: 18 }}>
+          {timeline.map((stage) => (
+            <div key={stage.key}>
+              <p style={{ margin: "0 0 8px", fontSize: 12, fontWeight: 700, letterSpacing: ".04em", textTransform: "uppercase" }}>
+                {stage.label} · {stage.weight}%
+              </p>
+              <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 6 }}>
+                {stage.steps.map((step) => (
+                  <li key={step.substep} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13 }}>
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        width: 12,
+                        height: 12,
+                        borderRadius: 999,
+                        background: statusColor[step.status],
+                        flex: "none",
+                      }}
+                    />
+                    <span style={{ fontWeight: step.status === "current" ? 700 : 400 }}>{step.label}</span>
+                    {step.status === "completed" ? <span className="muted" style={{ fontSize: 11 }}>done</span> : null}
+                    {step.status === "current" ? <span style={{ fontSize: 11, color: "#4f46e5" }}>current</span> : null}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="panel" style={{ marginBottom: 16 }}>
+        <div className="panel-heading"><h2>Stage history</h2></div>
+        <div style={{ padding: 18, display: "grid", gap: 10 }}>
+          {events.length ? (
+            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 10 }}>
+              {events.map((event) => (
+                <li key={event.id} style={{ fontSize: 12, lineHeight: 1.5 }}>
+                  <strong style={{ textTransform: "capitalize" }}>{event.action}</strong> · {stepLabel(event.stage, event.substep)}
+                  <br />
+                  <span className="muted">{formatDateTime(event.created_at)}</span>
+                  {event.note ? <><br /><span className="muted">{event.note}</span></> : null}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted" style={{ margin: 0, fontSize: 12 }}>No stage updates yet.</p>
+          )}
+        </div>
+      </section>
+
+      <section className="panel" style={{ marginTop: 16 }}>
+        <div className="panel-heading"><h2>Design sharing</h2></div>
+        <div style={{ padding: 18 }}>
+          {order.workflow_stage === "design" ? (
+            <>
+              <DesignShare orderId={order.id} label="design" />
+              {order.workflow_stage === "design" ? (
+                <p className="muted" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
+                  Share the draft design using the secure client link below. Approval or revision happens on the client page.
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <p className="muted" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
+              Secure design share links become available while the order is in the Design stage.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <section className="panel" style={{ marginTop: 16 }}>
+        <div className="panel-heading"><h2>Partner approvals</h2></div>
+        <div style={{ padding: 18 }}>
+          {order.workflow_stage === "printing" ? (
+            <PartnerShare orderId={order.id} kind="printing" label="printing partner" />
+          ) : order.workflow_stage === "delivery" ? (
+            <PartnerShare orderId={order.id} kind="delivery" label="delivery partner" />
+          ) : (
+            <p className="muted" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
+              Secure partner approval links become available while the order is in the Printing and Delivery stages.
+            </p>
+          )}
+        </div>
+      </section>
+      <section className="panel" style={{ marginTop: 16 }}>
+        <div className="panel-heading"><h2>Packaging controls</h2></div>
+        <div style={{ padding: 18 }}>
+          {order.workflow_stage === "packaging" ? (
+            <PackagingShare orderId={order.id} />
+          ) : (
+            <p className="muted" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
+              Packaging controls become available while the order is in the Packaging stage.
+            </p>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}

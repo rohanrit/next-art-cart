@@ -74,8 +74,12 @@ export function DashboardShell({ children, email, name, isAdmin }: DashboardShel
         .select("id, order_number, customer_name, due_date, workflow_stage, workflow_substep")
         .lt("due_date", new Date().toISOString().slice(0, 10))
         .neq("workflow_stage", "completed");
-      if (error) console.error(error);
-      else setMissedDeadlineOrders(orders ?? []);
+      if (error) {
+        console.error("Failed to check missed deadlines:", error.message ?? error);
+        setMissedDeadlineOrders([]);
+        return;
+      }
+      setMissedDeadlineOrders(orders ?? []);
     };
     checkMissedDeadlines();
   }, []);
