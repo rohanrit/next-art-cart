@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { startTransition, useEffect, useMemo, useState } from "react";
 
 type DateSelectProps = {
   id: string;
@@ -36,14 +36,24 @@ function parseISO(value?: string) {
   return { year: m[1], month: m[2], day: m[3] };
 }
 
+function fallbackStartYear(defaultValue?: string) {
+  const year = Number(defaultValue?.slice(0, 4));
+  return Number.isInteger(year) && year >= 1900 ? year : 2000;
+}
+
 export function DateSelect({ id, name, label, defaultValue, required, disabled }: DateSelectProps) {
   const initial = useMemo(() => parseISO(defaultValue), [defaultValue]);
   const [year, setYear] = useState(initial.year);
   const [month, setMonth] = useState(initial.month);
   const [day, setDay] = useState(initial.day);
+  const [startYear, setStartYear] = useState(() => fallbackStartYear(defaultValue));
 
-  const currentYear = new Date().getFullYear();
-  const years = Array.from({ length: 8 }, (_, i) => String(currentYear + i));
+  useEffect(() => {
+    startTransition(() => setStartYear(new Date().getFullYear()));
+  }, []);
+
+  const years = Array.from({ length: 8 }, (_, i) => String(startYear + i));
+  if (year && !years.includes(year)) years.unshift(year);
   const maxDay = year && month ? daysInMonth(Number(year), Number(month)) : 31;
   const days = Array.from({ length: maxDay }, (_, i) => String(i + 1).padStart(2, "0"));
   const safeDay = day && Number(day) <= maxDay ? day : "";

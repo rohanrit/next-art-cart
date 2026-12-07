@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 
 type CountdownTimerProps = {
   targetDate: string; // ISO yyyy-mm-dd
@@ -22,7 +22,7 @@ function CountdownTimer({ targetDate }: CountdownTimerProps) {
   const [remaining, setRemaining] = useState<ReturnType<typeof getRemaining> | undefined>(undefined);
 
   useEffect(() => {
-    const update = () => setRemaining(getRemaining(targetDate));
+    const update = () => startTransition(() => setRemaining(getRemaining(targetDate)));
     update();
     const id = setInterval(update, 1000);
     return () => clearInterval(id);
