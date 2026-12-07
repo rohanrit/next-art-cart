@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, LogOut, Plus, Users, Building2, Bell } from "lucide-react";
@@ -34,10 +35,9 @@ type DashboardShellProps = {
   children: React.ReactNode;
   email: string;
   name: string;
-  isAdmin: boolean;
 };
 
-export function DashboardShell({ children, email, name, isAdmin }: DashboardShellProps) {
+export function DashboardShell({ children, email, name }: DashboardShellProps) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [deadlineOrders, setDeadlineOrders] = useState<Order[]>([]);
@@ -90,7 +90,7 @@ export function DashboardShell({ children, email, name, isAdmin }: DashboardShel
     <div className="dashboard-layout">
       <aside className="dashboard-sidebar">
         <Link className="brand" href="/dashboard">
-          <img className="brand-mark" src="/theartcart-logo.png" alt="TheArtCart logo" width={34} height={34} />
+          <Image className="brand-mark" src="/theartcart-logo.png" alt="TheArtCart logo" width={34} height={34} priority />
           <span>TheArtCart</span>
         </Link>
         <DashboardNavigation />
