@@ -161,9 +161,9 @@ export function DashboardShell({ children, email, name, isAdmin }: DashboardShel
           ariaLabel="Order deadlines"
         >
           {deadlineOrders.length === 0 ? (
-            <div className="grid place-items-center gap-1 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center">
-              <p className="m-0 text-[13px] font-semibold text-slate-600">No active orders</p>
-              <p className="m-0 text-[11.5px] text-slate-400">Orders will appear here sorted by their deadline.</p>
+            <div className="grid place-items-center gap-1 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-10 text-center">
+              <p className="m-0 text-[13.5px] font-semibold text-slate-700">No active orders</p>
+              <p className="m-0 text-[12px] text-slate-600">Orders will appear here sorted by their deadline.</p>
             </div>
           ) : (
             <ul className="m-0 grid list-none gap-2 p-0">
@@ -183,14 +183,14 @@ export function DashboardShell({ children, email, name, isAdmin }: DashboardShel
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="m-0 text-[12.5px] font-semibold text-slate-700">
+                        <p className="m-0 text-[13px] font-semibold text-slate-900">
                           {order.order_number} · {order.customer_name}
                         </p>
-                        <time className="mt-1 block text-[10.5px] text-slate-400">
+                        <time className="mt-1 block text-[11.5px] text-slate-600">
                           Due {formatDate(order.due_date)}
                           {overdue ? " · Overdue" : nearDeadline ? " · Near deadline" : ""}
                         </time>
-                        <span className="mt-1 block text-[10.5px] text-slate-400">
+                        <span className="mt-1 block text-[11.5px] text-slate-600">
                           {stageLabel(order.workflow_stage)}
                         </span>
                       </div>
@@ -199,8 +199,8 @@ export function DashboardShell({ children, email, name, isAdmin }: DashboardShel
                         onClick={() => setNotificationOpen(false)}
                         className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ${
                           overdue
-                            ? "border-red-200 bg-white text-red-600 hover:bg-red-100"
-                            : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                            ? "border-red-200 bg-white text-red-700 hover:bg-red-100"
+                            : "border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100"
                         }`}
                       >
                         View order

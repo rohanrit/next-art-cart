@@ -78,10 +78,6 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           You’re signed in, but the dashboard access notification could not be recorded.
         </div>
       )}
-      <div className="notice-banner">
-        Customer emails are processed automatically every 10 minutes. If delivery is unavailable,
-        check the email-provider environment variables and outbox status.
-      </div>  
       <section className="stats-grid" aria-label="Workflow totals">
         <article className="stat-card">
           <span className="stat-card-heading"><span className="stat-label">Total leads</span><span className="stat-icon stat-icon-blue"><Mail size={18} /></span></span>
@@ -104,51 +100,51 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           </div>
           <div className="panel-body grid gap-5">
             <div className="grid gap-2">
-              <h3 className="m-0 text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-400">Latest leads</h3>
+              <h3 className="m-0 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-600">Latest leads</h3>
               {latestLeads.data?.length ? (
                 <ul className="m-0 grid list-none gap-2 p-0">
                   {latestLeads.data.map((lead) => (
-                    <li key={lead.id} className="flex items-start justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5">
+                    <li key={lead.id} className="flex items-start justify-between gap-3 rounded-lg border border-slate-300 bg-white px-3 py-2.5">
                       <div className="min-w-0">
-                        <p className="m-0 text-[12.5px] font-semibold text-slate-700">{lead.enquiry_number} · {lead.name}</p>
-                        <p className="m-0 mt-1 text-[10.5px] text-slate-400">
+                        <p className="m-0 text-[13px] font-semibold text-slate-900">{lead.enquiry_number} · {lead.name}</p>
+                        <p className="m-0 mt-1 text-[11.5px] text-slate-600">
                           Needed by {formatDate(lead.target_date)} · <span className={`status-pill status-${lead.status}`}>{lead.status}</span>
                         </p>
                       </div>
                       {lead.orders && lead.orders.length > 0 ? (
-                        <Link className="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100" href={`/dashboard/orders/${lead.orders[0].id}`}>View order</Link>
+                        <Link className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-100" href={`/dashboard/orders/${lead.orders[0].id}`}>View order</Link>
                       ) : (
-                        <Link className="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100" href={`/dashboard/quotations/new?lead=${lead.id}`}>Create quote</Link>
+                        <Link className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-100" href={`/dashboard/quotations/new?lead=${lead.id}`}>Create quote</Link>
                       )}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="m-0 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-4 text-center text-[11.5px] text-slate-400">No leads yet.</p>
+                <p className="m-0 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-4 text-center text-[12px] text-slate-600">No leads yet.</p>
               )}
             </div>
             <div className="grid gap-2">
-              <h3 className="m-0 text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-400">Unattended leads</h3>
+              <h3 className="m-0 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-600">Unattended leads</h3>
               {unattendedLeads.data?.length ? (
                 <ul className="m-0 grid list-none gap-2 p-0">
                   {unattendedLeads.data.map((lead) => (
-                    <li key={lead.id} className="flex items-start justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5">
+                    <li key={lead.id} className="flex items-start justify-between gap-3 rounded-lg border border-slate-300 bg-white px-3 py-2.5">
                       <div className="min-w-0">
-                        <p className="m-0 text-[12.5px] font-semibold text-slate-700">{lead.enquiry_number} · {lead.name}</p>
-                        <p className="m-0 mt-1 text-[10.5px] text-slate-400">
+                        <p className="m-0 text-[13px] font-semibold text-slate-900">{lead.enquiry_number} · {lead.name}</p>
+                        <p className="m-0 mt-1 text-[11.5px] text-slate-600">
                           Needed by {formatDate(lead.target_date)} · <span className={`status-pill status-${lead.status}`}>{lead.status}</span>
                         </p>
                       </div>
                       {lead.orders && lead.orders.length > 0 ? (
-                        <Link className="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100" href={`/dashboard/orders/${lead.orders[0].id}`}>View order</Link>
+                        <Link className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-100" href={`/dashboard/orders/${lead.orders[0].id}`}>View order</Link>
                       ) : (
-                        <Link className="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100" href={`/dashboard/quotations/new?lead=${lead.id}`}>Create quote</Link>
+                        <Link className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-100" href={`/dashboard/quotations/new?lead=${lead.id}`}>Create quote</Link>
                       )}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="m-0 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-4 text-center text-[11.5px] text-slate-400">No unattended leads.</p>
+                <p className="m-0 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-4 text-center text-[12px] text-slate-600">No unattended leads.</p>
               )}
             </div>
           </div>
@@ -159,23 +155,23 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
             <Link href="/dashboard/orders">All orders <ArrowRight size={12} strokeWidth={2.2} aria-hidden="true" /></Link>
           </div>
           <div className="panel-body grid gap-2">
-            <h3 className="m-0 text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-400">Live orders by deadline</h3>
+            <h3 className="m-0 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-600">Live orders by deadline</h3>
             {deadlineOrders.data?.length ? (
               <ul className="m-0 grid list-none gap-2 p-0">
                 {deadlineOrders.data.map((order) => (
-                  <li key={order.id} className="flex items-start justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5">
+                  <li key={order.id} className="flex items-start justify-between gap-3 rounded-lg border border-slate-300 bg-white px-3 py-2.5">
                     <div className="min-w-0">
-                      <p className="m-0 text-[12.5px] font-semibold text-slate-700">{order.order_number} · {order.customer_name}</p>
-                      <p className="m-0 mt-1 text-[10.5px] text-slate-400">
+                      <p className="m-0 text-[13px] font-semibold text-slate-900">{order.order_number} · {order.customer_name}</p>
+                      <p className="m-0 mt-1 text-[11.5px] text-slate-600">
                         Due {formatDate(order.due_date)} · {stageLabel(order.workflow_stage)}
                       </p>
                     </div>
-                    <Link className="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100" href={`/dashboard/orders/${order.id}`}>View order</Link>
+                    <Link className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-100" href={`/dashboard/orders/${order.id}`}>View order</Link>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="m-0 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-4 text-center text-[11.5px] text-slate-400">No live orders.</p>
+              <p className="m-0 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-4 text-center text-[12px] text-slate-600">No live orders.</p>
             )}
           </div>
         </section>
@@ -197,7 +193,11 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
         ) : (
           <div className="empty-state">No admin activity to show.</div>
         )}
-      </section>
+      </section>      
+      <div className="notice-banner mt-4">
+        Customer emails are processed automatically every 10 minutes. If delivery is unavailable,
+        check the email-provider environment variables and outbox status.
+      </div>  
     </>
   );
 }
