@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
-import { Eye } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { ApprovalForm } from "./approval-form";
 
@@ -138,7 +137,7 @@ export default async function CustomerQuotePage({ params }: CustomerQuotePagePro
               <div className="order-highlight">
                 Thank you, {quote.customerName}. Your quotation has been approved
                 {quote.approvedAt ? ` on ${formatDateTime(quote.approvedAt)}` : ""}.
-                <br />We'll contact you with any delivery-date adjustment.
+                <br />We’ll contact you with any delivery-date adjustment.
               </div>
             ) : (
               <>
@@ -148,11 +147,6 @@ export default async function CustomerQuotePage({ params }: CustomerQuotePagePro
                 </p>
                 <ApprovalForm token={token} />
               </>
-            )}
-            {quote.orderNumber && (
-              <a href="/dashboard/orders" className="order-button">
-                <Eye size={16} strokeWidth={2} /> View Order
-              </a>
             )}
           </div>
         </section>
