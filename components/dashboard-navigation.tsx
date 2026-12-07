@@ -12,7 +12,7 @@ import {
 
 const links = [
   { href: "/dashboard", label: "Overview", Icon: LayoutDashboard },
-  { href: "/dashboard/leads", label: "Enquiries", Icon: Mail },
+  { href: "/dashboard/leads", label: "Leads", Icon: Mail },
   { href: "/dashboard/quotations", label: "Quotations", Icon: ReceiptText },
   { href: "/dashboard/orders", label: "Orders", Icon: ShoppingBag },
   { href: "/dashboard/products", label: "Products", Icon: Package },

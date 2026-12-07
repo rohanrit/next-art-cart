@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, LogOut, Plus, Users, Building2, Package, Bell } from "lucide-react";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { ChevronDown, LogOut, Plus, Users, Building2, Bell } from "lucide-react";
+import { formatDate } from "@/lib/format";
+import { stageLabel } from "@/lib/order-workflow";
 import { logout } from "@/actions/auth";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { DashboardNavigation } from "@/components/dashboard-navigation";
@@ -15,27 +16,18 @@ type Order = {
   customer_name: string;
   due_date: string;
   workflow_stage: string;
-  workflow_substep: string | null;
 };
 
-type Notification = {
-  id: string;
-  event_type: string | null;
-  message: string;
-  metadata: Record<string, unknown> | null;
-  created_at: string;
-  read_at: string | null;
-};
+const NEAR_DEADLINE_DAYS = 7;
 
-function notificationHref(notification: Notification): { href: string; label: string } | null {
-  const meta = notification.metadata ?? {};
-  const orderId = typeof meta.orderId === "string" ? meta.orderId : null;
-  const quotationId = typeof meta.quotationId === "string" ? meta.quotationId : null;
-  const leadId = typeof meta.leadId === "string" ? meta.leadId : null;
-  if (orderId) return { href: `/dashboard/orders/${orderId}`, label: "View order" };
-  if (quotationId) return { href: `/dashboard/quotations/${quotationId}`, label: "View quotation" };
-  if (leadId) return { href: `/dashboard/leads`, label: "View enquiries" };
-  return null;
+function isoDate(date: Date) {
+  return date.toISOString().slice(0, 10);
+}
+
+function addDays(date: Date, days: number) {
+  const next = new Date(date);
+  next.setDate(next.getDate() + days);
+  return next;
 }
 
 type DashboardShellProps = {
@@ -48,9 +40,7 @@ type DashboardShellProps = {
 export function DashboardShell({ children, email, name, isAdmin }: DashboardShellProps) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [missedDeadlineOrders, setMissedDeadlineOrders] = useState<Order[]>([]);
+  const [deadlineOrders, setDeadlineOrders] = useState<Order[]>([]);
   const profileRef = useRef<HTMLDivElement>(null);
   const initials = name
     .split(/\s+/)
@@ -76,49 +66,25 @@ export function DashboardShell({ children, email, name, isAdmin }: DashboardShel
 
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
-    const fetchNotifications = async () => {
-      const [unreadResult, listResult] = await Promise.all([
-        supabase
-          .from("admin_notifications")
-          .select("*", { count: "exact", head: true })
-          .is("read_at", null),
-        supabase
-          .from("admin_notifications")
-          .select("id, event_type, message, metadata, created_at, read_at")
-          .order("created_at", { ascending: false })
-          .limit(20),
-      ]);
-      if (unreadResult.error) {
-        console.error("Failed to fetch unread notifications:", unreadResult.error.message);
-      } else {
-        setUnreadCount(unreadResult.count ?? 0);
-      }
-      if (listResult.error) {
-        console.error("Failed to fetch notifications:", listResult.error.message);
+    const fetchDeadlineOrders = async () => {
+      const { data, error } = await supabase
+        .from("orders")
+        .select("id, order_number, customer_name, due_date, workflow_stage")
+        .neq("workflow_stage", "completed")
+        .order("due_date", { ascending: true });
+      if (error) {
+        console.error("Failed to fetch order deadlines:", error.message);
+        setDeadlineOrders([]);
         return;
       }
-      setNotifications((listResult.data ?? []) as Notification[]);
+      setDeadlineOrders((data ?? []) as Order[]);
     };
-    void fetchNotifications();
+    void fetchDeadlineOrders();
   }, []);
 
-  useEffect(() => {
-    const supabase = createSupabaseBrowserClient();
-    const checkMissedDeadlines = async () => {
-      const { data: orders, error } = await supabase
-        .from("orders")
-        .select("id, order_number, customer_name, due_date, workflow_stage, workflow_substep")
-        .lt("due_date", new Date().toISOString().slice(0, 10))
-        .neq("workflow_stage", "completed");
-      if (error) {
-        console.error("Failed to check missed deadlines:", error.message ?? error);
-        setMissedDeadlineOrders([]);
-        return;
-      }
-      setMissedDeadlineOrders(orders ?? []);
-    };
-    checkMissedDeadlines();
-  }, []);
+  const todayIso = isoDate(new Date());
+  const nearDeadlineIso = isoDate(addDays(new Date(), NEAR_DEADLINE_DAYS));
+  const nearDeadlineCount = deadlineOrders.filter((order) => order.due_date <= nearDeadlineIso).length;
 
   return (
     <div className="dashboard-layout">
@@ -137,12 +103,12 @@ export function DashboardShell({ children, email, name, isAdmin }: DashboardShel
           </Link>
           <button
             className="button button-secondary topbar-notifications"
-            aria-label="Notifications"
+            aria-label="Order deadlines"
             onClick={() => setNotificationOpen(true)}
           >
             <Bell size={16} strokeWidth={2.2} />
-            {unreadCount > 0 ? (
-              <span className="notification-badge">{unreadCount > 99 ? "99+" : unreadCount}</span>
+            {nearDeadlineCount > 0 ? (
+              <span className="notification-badge">{nearDeadlineCount > 99 ? "99+" : nearDeadlineCount}</span>
             ) : null}
           </button>
           <div className="profile-menu" ref={profileRef}>
@@ -186,87 +152,64 @@ export function DashboardShell({ children, email, name, isAdmin }: DashboardShel
         <Modal
           open={notificationOpen}
           onClose={() => setNotificationOpen(false)}
-          title="Notifications"
+          title="Order deadlines"
           description={
-            notifications.length + missedDeadlineOrders.length > 0
-              ? `${notifications.length + missedDeadlineOrders.length} item${notifications.length + missedDeadlineOrders.length === 1 ? "" : "s"} need your attention`
-              : "You're all caught up."
+            deadlineOrders.length > 0
+              ? `${deadlineOrders.length} active order${deadlineOrders.length === 1 ? "" : "s"} · nearest deadline first`
+              : "No active orders right now."
           }
-          ariaLabel="Notifications"
+          ariaLabel="Order deadlines"
         >
-          {notifications.length + missedDeadlineOrders.length === 0 ? (
+          {deadlineOrders.length === 0 ? (
             <div className="grid place-items-center gap-1 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center">
-              <p className="m-0 text-[13px] font-semibold text-slate-600">No notifications</p>
-              <p className="m-0 text-[11.5px] text-slate-400">New activity will appear here.</p>
+              <p className="m-0 text-[13px] font-semibold text-slate-600">No active orders</p>
+              <p className="m-0 text-[11.5px] text-slate-400">Orders will appear here sorted by their deadline.</p>
             </div>
           ) : (
-            <div className="grid gap-5">
-              {missedDeadlineOrders.length > 0 ? (
-                <section className="grid gap-2">
-                  <h3 className="m-0 text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-400">
-                    Missed deadlines
-                  </h3>
-                  <ul className="m-0 grid list-none gap-2 p-0">
-                    {missedDeadlineOrders.map((order) => (
-                      <li key={order.id} className="rounded-xl border border-red-100 bg-red-50/60 p-3.5">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="m-0 text-[12.5px] font-semibold text-slate-700">
-                              {order.order_number} · {order.customer_name}
-                            </p>
-                            <time className="mt-1 block text-[10.5px] text-slate-400">
-                              Deadline missed: {formatDate(order.due_date)}
-                            </time>
-                          </div>
-                          <Link
-                            href={`/dashboard/orders/${order.id}`}
-                            onClick={() => setNotificationOpen(false)}
-                            className="shrink-0 rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-red-600 transition hover:bg-red-100"
-                          >
-                            View order
-                          </Link>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ) : null}
-              {notifications.length > 0 ? (
-                <section className="grid gap-2">
-                  <h3 className="m-0 text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-400">
-                    Activity
-                  </h3>
-                  <ul className="m-0 grid list-none gap-2 p-0">
-                    {notifications.map((notification) => {
-                      const target = notificationHref(notification);
-                      return (
-                        <li key={notification.id} className="rounded-xl border border-slate-200 bg-white p-3.5">
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0">
-                              <p className="m-0 text-[12.5px] leading-relaxed text-slate-700">
-                                {notification.message}
-                              </p>
-                              <time className="mt-1.5 block text-[10.5px] text-slate-400">
-                                {formatDateTime(notification.created_at)}
-                              </time>
-                            </div>
-                            {target ? (
-                              <Link
-                                href={target.href}
-                                onClick={() => setNotificationOpen(false)}
-                                className="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100"
-                              >
-                                {target.label}
-                              </Link>
-                            ) : null}
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </section>
-              ) : null}
-            </div>
+            <ul className="m-0 grid list-none gap-2 p-0">
+              {deadlineOrders.map((order) => {
+                const overdue = order.due_date < todayIso;
+                const nearDeadline = !overdue && order.due_date <= nearDeadlineIso;
+                return (
+                  <li
+                    key={order.id}
+                    className={`rounded-xl border p-3.5 ${
+                      overdue
+                        ? "border-red-100 bg-red-50/60"
+                        : nearDeadline
+                          ? "border-amber-100 bg-amber-50/60"
+                          : "border-slate-200 bg-white"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="m-0 text-[12.5px] font-semibold text-slate-700">
+                          {order.order_number} · {order.customer_name}
+                        </p>
+                        <time className="mt-1 block text-[10.5px] text-slate-400">
+                          Due {formatDate(order.due_date)}
+                          {overdue ? " · Overdue" : nearDeadline ? " · Near deadline" : ""}
+                        </time>
+                        <span className="mt-1 block text-[10.5px] text-slate-400">
+                          {stageLabel(order.workflow_stage)}
+                        </span>
+                      </div>
+                      <Link
+                        href={`/dashboard/orders/${order.id}`}
+                        onClick={() => setNotificationOpen(false)}
+                        className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ${
+                          overdue
+                            ? "border-red-200 bg-white text-red-600 hover:bg-red-100"
+                            : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                        }`}
+                      >
+                        View order
+                      </Link>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </Modal>
         <div className="dashboard-content">{children}</div>
