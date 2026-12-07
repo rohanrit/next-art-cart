@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Check, FileText, Search, X } from "lucide-react";
+import { useCallback, useEffect, useState, type ChangeEvent } from "react";
+import { Check, FileText, Search, Upload, X } from "lucide-react";
 import {
   isImageAsset,
   listMediaAssets,
   resolveMediaPreview,
+  uploadMediaFile,
   type MediaAssetRow,
+  type MediaScope,
 } from "@/lib/media";
 
 const PAGE_SIZE = 24;
@@ -39,6 +41,8 @@ export function MediaLibraryModal({
   disabled = false,
   multiple = false,
   maxSelect,
+  scope = "general",
+  projectId = null,
 }: {
   open: boolean;
   onClose: () => void;
@@ -48,6 +52,8 @@ export function MediaLibraryModal({
   disabled?: boolean;
   multiple?: boolean;
   maxSelect?: number;
+  scope?: MediaScope;
+  projectId?: string | null;
 }) {
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -55,6 +61,7 @@ export function MediaLibraryModal({
   const [previews, setPreviews] = useState<Record<string, string | null>>({});
   const [pendingSelection, setPendingSelection] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -84,6 +91,34 @@ export function MediaLibraryModal({
       setLoading(false);
     }
   }, [debouncedQuery, disabled]);
+
+  async function handleUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setError("");
+    try {
+      const asset = await uploadMediaFile(file, { scope, projectId });
+      const preview = await resolveMediaPreview(asset.storage_path);
+      setAssets((current) => [asset, ...current.filter((item) => item.id !== asset.id)]);
+      setPreviews((current) => ({ ...current, [asset.storage_path]: preview }));
+      if (multiple) {
+        setPendingSelection((current) =>
+          current.includes(asset.storage_path) || (maxSelect && current.length >= maxSelect)
+            ? current
+            : [...current, asset.storage_path],
+        );
+      } else {
+        onSelect(asset.storage_path);
+        onClose();
+      }
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to upload file.");
+    } finally {
+      event.target.value = "";
+      setUploading(false);
+    }
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -128,19 +163,31 @@ export function MediaLibraryModal({
         </div>
 
         <div className="border-b border-slate-100 px-5 py-3">
-          <label className="flex h-[38px] items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3">
-            <Search size={15} className="text-slate-400" />
-            <input
-              className="w-full border-0 bg-transparent p-0 font-sans text-[13px] text-slate-700 outline-none"
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") event.preventDefault();
-              }}
-              placeholder="Search files by name…"
-            />
-          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex h-[38px] min-w-[180px] flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3">
+              <Search size={15} className="text-slate-400" />
+              <input
+                className="w-full border-0 bg-transparent p-0 font-sans text-[13px] text-slate-700 outline-none"
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") event.preventDefault();
+                }}
+                placeholder="Search files by name…"
+              />
+            </label>
+            <label className={`${secondaryButtonClass} cursor-pointer ${disabled || uploading ? "pointer-events-none opacity-50" : ""}`}>
+              <input
+                className="hidden"
+                type="file"
+                accept={accept}
+                disabled={disabled || uploading}
+                onChange={(event) => void handleUpload(event)}
+              />
+              <Upload size={15} /> {uploading ? "Uploading…" : "Upload"}
+            </label>
+          </div>
           {error ? <p className="mb-0 mt-2 text-[12px] text-red-600">{error}</p> : null}
         </div>
 
