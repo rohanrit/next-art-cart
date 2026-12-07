@@ -171,10 +171,10 @@ export function DesignShare({ orderId, label }: DesignShareProps) {
       {urls.length > 0 ? (
         <ul className="m-0 grid list-none gap-2 p-0">
           {urls.map((url) => (
-            <li key={url} className="flex items-center gap-3 rounded-[10px] border border-line bg-[#fcfcfe] p-2">
+            <li key={url} className="flex items-center gap-3 rounded-[10px] border border-line bg-[#fcfcfe] p-2 overflow-hidden">
               {isImageUrl(url) ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={url} alt={fileNameFromUrl(url)} className="h-10 w-10 shrink-0 rounded object-cover" />
+                <img src={url} alt={fileNameFromUrl(url)} className="h-10 w-10 shrink-0 rounded object-cover max-w-full" />
               ) : (
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded bg-slate-100 text-slate-500">
                   <FileText size={18} />
