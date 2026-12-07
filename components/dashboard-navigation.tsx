@@ -3,13 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Building2,
   LayoutDashboard,
   Mail,
   Package,
   ReceiptText,
   ShoppingBag,
-  Users,
 } from "lucide-react";
 
 const links = [
@@ -17,6 +15,7 @@ const links = [
   { href: "/dashboard/leads", label: "Enquiries", Icon: Mail },
   { href: "/dashboard/quotations", label: "Quotations", Icon: ReceiptText },
   { href: "/dashboard/orders", label: "Orders", Icon: ShoppingBag },
+  { href: "/dashboard/products", label: "Products", Icon: Package },
 ];
 
 export function DashboardNavigation() {

@@ -103,10 +103,6 @@ export function EnquiryForm({ source, referralCode }: EnquiryFormProps) {
             ))}
           </div>
         </fieldset>
-        <div className="field field-wide">
-          <label htmlFor="interestOther">Tell us more about your other idea (optional)</label>
-          <input className="input" id="interestOther" name="interestOther" />
-        </div>
       </div>
       {state.status === "error" && (
         <p className="form-message form-message-error" role="alert">{state.message}</p>

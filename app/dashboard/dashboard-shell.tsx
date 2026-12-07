@@ -179,6 +179,15 @@ export function DashboardShell({ children, email, name, isAdmin }: DashboardShel
                   <small>{email}</small>
                 </div>
                 <div className="profile-dropdown-divider" />
+                <Link href="/dashboard/teams" role="menuitem" onClick={() => setProfileOpen(false)}>
+                  <Users size={15} />
+                  Teams
+                </Link>
+                <Link href="/dashboard/organization" role="menuitem" onClick={() => setProfileOpen(false)}>
+                  <Building2 size={15} />
+                  Organization
+                </Link>
+                <div className="profile-dropdown-divider" />
                 <form action={logout}>
                   <button className="profile-logout" type="submit" role="menuitem"><LogOut size={15} />Sign out</button>
                 </form>
