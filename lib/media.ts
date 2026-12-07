@@ -67,13 +67,7 @@ export async function uploadMediaFile(
 
   const scope = options.scope;
   const projectId = options.projectId?.trim() || "general";
-  const c = globalThis.crypto;
-  const unique =
-    c && typeof c.randomUUID === "function"
-      ? c.randomUUID()
-      : c && typeof c.getRandomValues === "function"
-        ? Array.from(c.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, "0")).join("")
-        : `${file.lastModified}-${file.size}`;
+  const unique = safeFileName(checksum);
   const storagePath = `media/${scope}/${projectId}/${unique}-${safeFileName(file.name)}`;
   const { error: uploadError } = await client.storage
     .from(MEDIA_BUCKET)
