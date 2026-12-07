@@ -1,18 +1,39 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { DashboardPagination } from "@/components/dashboard-pagination";
+import { DASHBOARD_PAGE_SIZE, pageCount, pageRange, parsePageParam } from "@/lib/pagination";
 import { formatDate } from "@/lib/format";
 import { requireStaff } from "@/lib/auth";
 
 export const instant = false;
 
-export default async function QuotationsPage() {
+type QuotationsPageProps = {
+  searchParams: Promise<{ page?: string }>;
+};
+
+function quotationsHref(page?: number) {
+  return page && page > 1 ? `/dashboard/quotations?page=${page}` : "/dashboard/quotations";
+}
+
+export default async function QuotationsPage({ searchParams }: QuotationsPageProps) {
+  const params = await searchParams;
+  const requestedPage = parsePageParam(params.page);
+  const { from, to } = pageRange(requestedPage);
   const { supabase } = await requireStaff();
-  const { data: quotations, error } = await supabase
+  const { data: quotations, error, count } = await supabase
     .from("quotations")
-    .select("id,quotation_number,lead_id,status,due_date,created_at")
-    .order("created_at", { ascending: false });
+    .select("id,quotation_number,lead_id,status,due_date,created_at", { count: "exact" })
+    .order("created_at", { ascending: false })
+    .range(from, to);
 
   if (error) {
     throw new Error(`Could not load quotations: ${error.message}`);
+  }
+
+  const totalCount = count ?? 0;
+  const totalPages = pageCount(totalCount);
+  if (requestedPage > totalPages && totalCount > 0) {
+    redirect(quotationsHref(totalPages));
   }
 
   const leadIds = [...new Set((quotations ?? []).map((quote) => quote.lead_id))];
@@ -57,6 +78,13 @@ export default async function QuotationsPage() {
           <div className="empty-state">No quotations yet. Start by choosing an enquiry.</div>
         )}
       </section>
+      <DashboardPagination
+        basePath="/dashboard/quotations"
+        page={requestedPage}
+        totalPages={totalPages}
+        totalCount={totalCount}
+        pageSize={DASHBOARD_PAGE_SIZE}
+      />
     </>
   );
 }

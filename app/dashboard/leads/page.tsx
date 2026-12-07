@@ -1,11 +1,14 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { DashboardPagination } from "@/components/dashboard-pagination";
+import { DASHBOARD_PAGE_SIZE, pageCount, pageRange, parsePageParam } from "@/lib/pagination";
 import { formatDate } from "@/lib/format";
 import { requireStaff } from "@/lib/auth";
 
 export const instant = false;
 
 type LeadsPageProps = {
-  searchParams: Promise<{ filter?: string }>;
+  searchParams: Promise<{ filter?: string; page?: string }>;
 };
 
 const FILTERS = [
@@ -14,26 +17,44 @@ const FILTERS = [
   { key: "unattained", label: "Unattained", title: "New leads not yet contacted" },
 ] as const;
 
+function leadsHref(filter?: string | null, page?: number) {
+  const params = new URLSearchParams();
+  if (filter) params.set("filter", filter);
+  if (page && page > 1) params.set("page", String(page));
+  const qs = params.toString();
+  return `/dashboard/leads${qs ? `?${qs}` : ""}`;
+}
+
 export default async function LeadsPage({ searchParams }: LeadsPageProps) {
   const params = await searchParams;
   const filter =
     params.filter === "hot" || params.filter === "unattained" ? params.filter : null;
+  const requestedPage = parsePageParam(params.page);
+  const { from, to } = pageRange(requestedPage);
   const { supabase } = await requireStaff();
   let query = supabase
     .from("leads")
-    .select("id,enquiry_number,name,email,whatsapp_number,country_code,product_interest,status,target_date,created_at,orders(id)");
+    .select("id,enquiry_number,name,email,whatsapp_number,country_code,product_interest,status,target_date,created_at,orders(id)", { count: "exact" });
 
   if (filter === "hot") query = query.eq("status", "qualified");
   if (filter === "unattained") query = query.eq("status", "new");
 
-  query = query.order(filter === "hot" ? "target_date" : "created_at", {
-    ascending: filter === "hot",
-  });
+  query = query
+    .order(filter === "hot" ? "target_date" : "created_at", {
+      ascending: filter === "hot",
+    })
+    .range(from, to);
 
-  const { data: leads, error } = await query;
+  const { data: leads, error, count } = await query;
 
   if (error) {
     throw new Error(`Could not load leads: ${error.message}`);
+  }
+
+  const totalCount = count ?? 0;
+  const totalPages = pageCount(totalCount);
+  if (requestedPage > totalPages && totalCount > 0) {
+    redirect(leadsHref(filter, totalPages));
   }
 
   return (
@@ -45,7 +66,7 @@ export default async function LeadsPage({ searchParams }: LeadsPageProps) {
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {FILTERS.map((item) => {
           const active = filter === item.key;
-          const href = item.key ? `/dashboard/leads?filter=${item.key}` : "/dashboard/leads";
+          const href = leadsHref(item.key);
           return (
             <Link
               key={item.label}
@@ -99,6 +120,14 @@ export default async function LeadsPage({ searchParams }: LeadsPageProps) {
           </div>
         )}
       </section>
+      <DashboardPagination
+        basePath="/dashboard/leads"
+        page={requestedPage}
+        totalPages={totalPages}
+        totalCount={totalCount}
+        pageSize={DASHBOARD_PAGE_SIZE}
+        params={{ filter: filter ?? undefined }}
+      />
     </>
   );
 }

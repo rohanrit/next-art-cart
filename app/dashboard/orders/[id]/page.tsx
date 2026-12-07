@@ -6,12 +6,10 @@ import { requireStaff } from "@/lib/auth";
 import {
   completionPercent,
   currentLabel,
-  nextStepLabel,
   stageLabel,
   stepLabel,
   workflowTimeline,
 } from "@/lib/order-workflow";
-import { WorkflowControls } from "./workflow-controls";
 import { PartnerShare } from "./partner-share";
 import { DesignShare } from "./design-share";
 import { PackagingShare } from "./packaging-share";
@@ -42,16 +40,23 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
   if (error) throw new Error(`Could not load order: ${error.message}`);
   if (!order) notFound();
 
-  const [itemsResult, eventsResult] = await Promise.all([
+  const [itemsResult, eventsResult, quotationResult] = await Promise.all([
     supabase.from("order_items").select("*").eq("order_id", id).order("created_at"),
     supabase.from("order_stage_events").select("*").eq("order_id", id).order("created_at", { ascending: false }),
+    supabase
+      .from("quotations")
+      .select("id, quotation_number")
+      .eq("id", order.quotation_id)
+      .maybeSingle(),
   ]);
 
   if (itemsResult.error) throw new Error(`Could not load order items: ${itemsResult.error.message}`);
   if (eventsResult.error) throw new Error(`Could not load order history: ${eventsResult.error.message}`);
+  if (quotationResult.error) throw new Error(`Could not load related quotation: ${quotationResult.error.message}`);
 
   const items = itemsResult.data ?? [];
   const events = eventsResult.data ?? [];
+  const relatedQuotation = quotationResult.data;
   const total = items.reduce((sum, item) => sum + Number(item.line_total), 0);
 
   const ref = { stage: order.workflow_stage, substep: order.workflow_substep };
@@ -71,6 +76,11 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
           <p>{order.customer_name} · Created {formatDateTime(order.created_at)}</p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
+          {relatedQuotation ? (
+            <Link className="button button-secondary" href={`/dashboard/quotations/${relatedQuotation.id}`}>
+              View quotation {relatedQuotation.quotation_number}
+            </Link>
+          ) : null}
           <LiveOrderUpdates orderId={order.id} />
           <span className={`status-pill status-${order.status}`}>{order.status}</span>
         </div>

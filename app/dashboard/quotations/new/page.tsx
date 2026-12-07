@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { DashboardPagination } from "@/components/dashboard-pagination";
+import { DASHBOARD_PAGE_SIZE, pageCount, pageRange, parsePageParam } from "@/lib/pagination";
 import { requireStaff } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { NewQuotationForm } from "./quotation-form";
@@ -7,19 +9,32 @@ import { NewQuotationForm } from "./quotation-form";
 export const instant = false;
 
 type NewQuotationPageProps = {
-  searchParams: Promise<{ lead?: string }>;
+  searchParams: Promise<{ lead?: string; page?: string }>;
 };
 
+function newQuotationHref(page?: number) {
+  return page && page > 1 ? `/dashboard/quotations/new?page=${page}` : "/dashboard/quotations/new";
+}
+
 export default async function NewQuotationPage({ searchParams }: NewQuotationPageProps) {
-  const { lead: leadId } = await searchParams;
+  const { lead: leadId, page: pageParam } = await searchParams;
+  const requestedPage = parsePageParam(pageParam);
+  const { from, to } = pageRange(requestedPage);
   const { supabase } = await requireStaff();
 
   if (!leadId) {
-    const { data: leads, error } = await supabase
+    const { data: leads, error, count } = await supabase
       .from("leads")
-      .select("id,enquiry_number,name,email,target_date")
-      .order("created_at", { ascending: false });
+      .select("id,enquiry_number,name,email,target_date", { count: "exact" })
+      .order("created_at", { ascending: false })
+      .range(from, to);
     if (error) throw new Error(`Could not load enquiries: ${error.message}`);
+
+    const totalCount = count ?? 0;
+    const totalPages = pageCount(totalCount);
+    if (requestedPage > totalPages && totalCount > 0) {
+      redirect(newQuotationHref(totalPages));
+    }
 
     return (
       <>
@@ -48,6 +63,13 @@ export default async function NewQuotationPage({ searchParams }: NewQuotationPag
             <div className="empty-state">There are no enquiries to quote yet. <Link className="link-brand" href="/enquiry">Open the enquiry form</Link>.</div>
           )}
         </section>
+        <DashboardPagination
+          basePath="/dashboard/quotations/new"
+          page={requestedPage}
+          totalPages={totalPages}
+          totalCount={totalCount}
+          pageSize={DASHBOARD_PAGE_SIZE}
+        />
       </>
     );
   }

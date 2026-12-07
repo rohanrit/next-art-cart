@@ -19,7 +19,7 @@ type ProductRow = {
   is_active: boolean;
 };
 
-export function ProductManager({ products }: { products: ProductRow[] }) {
+export function ProductManager({ products, totalCount }: { products: ProductRow[]; totalCount: number }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [editing, setEditing] = useState<ProductRow | null>(null);
@@ -54,7 +54,7 @@ export function ProductManager({ products }: { products: ProductRow[] }) {
       <div className="template-toolbar">
         <div>
           <h2>Product catalogue</h2>
-          <p>{products.length} products</p>
+          <p>{totalCount} products</p>
         </div>
         <button className="button button-primary" type="button" onClick={() => { setEditing(null); setFormOpen(true); }}>+ New product</button>
       </div>

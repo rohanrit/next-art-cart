@@ -12,7 +12,7 @@ type TeamMember = {
   user_roles: { role: "admin" | "staff" }[];
 };
 
-export function TeamManager({ members }: { members: TeamMember[] }) {
+export function TeamManager({ members, totalCount }: { members: TeamMember[]; totalCount: number }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [editing, setEditing] = useState<TeamMember | null>(null);
@@ -33,7 +33,7 @@ export function TeamManager({ members }: { members: TeamMember[] }) {
   return (
     <>
       <div className="template-toolbar">
-        <div><h2>Team members</h2><p>{members.length} accounts</p></div>
+        <div><h2>Team members</h2><p>{totalCount} accounts</p></div>
       </div>
       {editing ? (
         <form className="template-form" action={submit}>

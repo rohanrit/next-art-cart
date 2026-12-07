@@ -22,12 +22,20 @@ export default async function QuotationDetailPage({ params }: QuotationDetailPro
   if (quoteError) throw new Error(`Could not load quotation: ${quoteError.message}`);
   if (!quote) notFound();
 
-  const [leadResult, itemsResult] = await Promise.all([
+  const [leadResult, itemsResult, orderResult] = await Promise.all([
     supabase.from("leads").select("*").eq("id", quote.lead_id).single(),
     supabase.from("quotation_items").select("*").eq("quotation_id", id).order("sort_order"),
+    supabase
+      .from("orders")
+      .select("id, order_number")
+      .eq("quotation_id", id)
+      .maybeSingle(),
   ]);
   if (leadResult.error) throw new Error(`Could not load customer details: ${leadResult.error.message}`);
   if (itemsResult.error) throw new Error(`Could not load quotation products: ${itemsResult.error.message}`);
+  if (orderResult.error) throw new Error(`Could not load related order: ${orderResult.error.message}`);
+
+  const relatedOrder = orderResult.data;
 
   const itemsTotal = (itemsResult.data ?? []).reduce(
     (sum, item) => sum + Number(item.line_total),
@@ -49,7 +57,14 @@ export default async function QuotationDetailPage({ params }: QuotationDetailPro
           <h1>{quote.quotation_number}</h1>
           <p>Created {formatDateTime(quote.created_at)}</p>
         </div>
-        <span className={`status-pill status-${quote.status}`}>{quote.status}</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
+          {relatedOrder ? (
+            <Link className="button button-secondary" href={`/dashboard/orders/${relatedOrder.id}`}>
+              View order {relatedOrder.order_number}
+            </Link>
+          ) : null}
+          <span className={`status-pill status-${quote.status}`}>{quote.status}</span>
+        </div>
       </div>
       <div className="detail-grid" style={{ marginBottom: 16 }}>
         <section className="detail-card">

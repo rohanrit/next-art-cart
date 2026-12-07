@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { CountdownTimer } from "@/components/countdown-timer";
+import { DashboardPagination } from "@/components/dashboard-pagination";
+import { DASHBOARD_PAGE_SIZE, pageCount, pageRange, parsePageParam } from "@/lib/pagination";
 import { formatDate } from "@/lib/format";
 import { requireStaff } from "@/lib/auth";
 import { completionPercent, currentLabel, stageLabel } from "@/lib/order-workflow";
@@ -9,7 +12,7 @@ export const instant = false;
 const NEAR_DEADLINE_DAYS = 7;
 
 type OrdersPageProps = {
-  searchParams: Promise<{ filter?: string; q?: string }>;
+  searchParams: Promise<{ filter?: string; q?: string; page?: string }>;
 };
 
 function isoDate(date: Date) {
@@ -22,10 +25,11 @@ function addDays(date: Date, days: number) {
   return next;
 }
 
-function ordersHref(filter?: string | null, q?: string) {
+function ordersHref(filter?: string | null, q?: string, page?: number) {
   const params = new URLSearchParams();
   if (filter) params.set("filter", filter);
   if (q) params.set("q", q);
+  if (page && page > 1) params.set("page", String(page));
   const qs = params.toString();
   return `/dashboard/orders${qs ? `?${qs}` : ""}`;
 }
@@ -40,12 +44,14 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
   const params = await searchParams;
   const filter = params.filter === "hot" || params.filter === "deadline" ? params.filter : null;
   const search = (params.q ?? "").trim().replace(/[%(),]/g, " ").replace(/\s+/g, " ").trim();
+  const requestedPage = parsePageParam(params.page);
+  const { from, to } = pageRange(requestedPage);
   const nearDeadline = isoDate(addDays(new Date(), NEAR_DEADLINE_DAYS));
   const { supabase } = await requireStaff();
 
   let query = supabase
     .from("orders")
-    .select("id,order_number,quotation_id,status,workflow_stage,workflow_substep,due_date,original_due_date,due_date_adjusted,customer_name,customer_email,delivery_city,delivery_country");
+    .select("id,order_number,quotation_id,status,workflow_stage,workflow_substep,due_date,original_due_date,due_date_adjusted,customer_name,customer_email,delivery_city,delivery_country", { count: "exact" });
 
   if (filter === "hot") {
     query = query.eq("status", "new");
@@ -59,14 +65,22 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
     );
   }
 
-  query = query.order(filter === "deadline" ? "due_date" : "created_at", {
-    ascending: filter === "deadline",
-  });
+  query = query
+    .order(filter === "deadline" ? "due_date" : "created_at", {
+      ascending: filter === "deadline",
+    })
+    .range(from, to);
 
-  const { data: orders, error } = await query;
+  const { data: orders, error, count } = await query;
 
   if (error) {
     throw new Error(`Could not load orders: ${error.message}`);
+  }
+
+  const totalCount = count ?? 0;
+  const totalPages = pageCount(totalCount);
+  if (requestedPage > totalPages && totalCount > 0) {
+    redirect(ordersHref(filter, search, totalPages));
   }
 
   return (
@@ -115,26 +129,36 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
         {orders?.length ? (
           <div className="table-wrap">
             <table className="data-table">
-              <thead><tr><th>Order</th><th>Customer</th><th>Delivery location</th><th>Current due date</th><th>Workflow</th><th>Time remaining</th><th>Status</th></tr></thead>
+              <thead><tr><th>Order</th><th>Customer</th><th>Current due date</th><th>Workflow</th><th>Status</th><th /></tr></thead>
               <tbody>
                 {orders.map((order) => {
                   const ref = { stage: order.workflow_stage, substep: order.workflow_substep };
                   const percent = completionPercent(ref);
                   return (
                     <tr key={order.id}>
-                      <td><Link className="table-link" href={`/dashboard/orders/${order.id}`}>{order.order_number}</Link></td>
+                      <td>
+                        <Link className="table-link" href={`/dashboard/orders/${order.id}`}>{order.order_number}</Link>
+                        <br /><span className="muted">{order.delivery_city}, {order.delivery_country}</span>
+                      </td>
                       <td>{order.customer_name}<br /><span className="muted">{order.customer_email}</span></td>
-                      <td>{order.delivery_city}, {order.delivery_country}</td>
                       <td>
                         {formatDate(order.due_date)}
                         {order.due_date_adjusted && <><br /><span className="muted">Adjusted to allow 7 working days</span></>}
+                        <br /><CountdownTimer targetDate={order.due_date} />
                       </td>
                       <td>
                         {stageLabel(order.workflow_stage)} · {percent}%
                         <br /><span className="muted">{currentLabel(ref)}</span>
                       </td>
-                      <td><CountdownTimer targetDate={order.due_date} /></td>
                       <td><span className={`status-pill status-${order.status}`}>{order.status}</span></td>
+                      <td>
+                        <Link
+                          className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-100"
+                          href={`/dashboard/orders/${order.id}`}
+                        >
+                          View
+                        </Link>
+                      </td>
                     </tr>
                   );
                 })}
@@ -149,6 +173,14 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
           </div>
         )}
       </section>
+      <DashboardPagination
+        basePath="/dashboard/orders"
+        page={requestedPage}
+        totalPages={totalPages}
+        totalCount={totalCount}
+        pageSize={DASHBOARD_PAGE_SIZE}
+        params={{ filter: filter ?? undefined, q: search || undefined }}
+      />
     </>
   );
 }
