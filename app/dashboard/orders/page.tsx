@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CountdownTimer } from "@/components/countdown-timer";
+import { DashboardLoader } from "@/components/dashboard-loader";
 import { DashboardPagination } from "@/components/dashboard-pagination";
 import { DASHBOARD_PAGE_SIZE, pageCount, pageRange, parsePageParam } from "@/lib/pagination";
 import { formatDate } from "@/lib/format";
@@ -13,8 +15,10 @@ export const instant = false;
 
 const NEAR_DEADLINE_DAYS = 7;
 
+type OrdersSearchParams = { filter?: string; q?: string; page?: string; date_from?: string; date_to?: string };
+
 type OrdersPageProps = {
-  searchParams: Promise<{ filter?: string; q?: string; page?: string; date_from?: string; date_to?: string }>;
+  searchParams: Promise<OrdersSearchParams>;
 };
 
 function isoDate(date: Date) {
@@ -27,10 +31,12 @@ function addDays(date: Date, days: number) {
   return next;
 }
 
-function ordersHref(filter?: string | null, q?: string, page?: number) {
+function ordersHref(filter?: string | null, q?: string, page?: number, dateFrom?: string, dateTo?: string) {
   const params = new URLSearchParams();
   if (filter) params.set("filter", filter);
   if (q) params.set("q", q);
+  if (dateFrom) params.set("date_from", dateFrom);
+  if (dateTo) params.set("date_to", dateTo);
   if (page && page > 1) params.set("page", String(page));
   const qs = params.toString();
   return `/dashboard/orders${qs ? `?${qs}` : ""}`;
@@ -51,55 +57,8 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
     .replace(/\s+/g, " ")
     .trim();
   const requestedPage = parsePageParam(params.page);
-  const { from, to } = pageRange(requestedPage);
-  const nearDeadline = isoDate(addDays(new Date(), NEAR_DEADLINE_DAYS));
-  const { supabase } = await requireStaff();
   const dateFrom = params.date_from;
   const dateTo = params.date_to;
-  const [isLoading, setIsLoading] = useState(false);
-
-  let query = supabase
-    .from("orders")
-    .select("id,order_number,quotation_id,status,workflow_stage,workflow_substep,due_date,original_due_date,due_date_adjusted,customer_name,customer_email,delivery_city,delivery_country", {
-      count: "exact",
-    });
-
-  if (filter === "hot") {
-    query = query.eq("status", "new");
-  } else if (filter === "deadline") {
-    query = query.lte("due_date", nearDeadline).neq("workflow_stage", "completed");
-  }
-
-  if (search) {
-    query = query.or(`order_number.ilike.%${search}%,customer_name.ilike.%${search}%,customer_email.ilike.%${search}%`);
-  }
-
-  if (dateFrom || dateTo) {
-    if (dateFrom) {
-      query = query.gte("created_at", dateFrom);
-    }
-    if (dateTo) {
-      query = query.lte("created_at", dateTo);
-    }
-  }
-
-  query = query
-    .order(filter === "deadline" ? "due_date" : "created_at", {
-      ascending: filter === "deadline",
-    })
-    .range(from, to);
-
-  const { data: orders, error, count } = await query;
-
-  if (error) {
-    throw new Error(`Could not load orders: ${error.message}`);
-  }
-
-  const totalCount = count ?? 0;
-  const totalPages = pageCount(totalCount);
-  if (requestedPage > totalPages && totalCount > 0) {
-    redirect(ordersHref(filter, search, totalPages));
-  }
 
   return (
     <>
@@ -129,7 +88,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
             return (
               <Link
                 key={item.label}
-                href={ordersHref(item.key, search)}
+                href={ordersHref(item.key, search, undefined, dateFrom, dateTo)}
                 title={item.title}
                 aria-current={active ? "page" : undefined}
                 className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold transition ${
@@ -145,6 +104,8 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
         <DateFilter defaultFrom={dateFrom} defaultTo={dateTo} />
         <form className="flex items-center gap-2 max-[680px]:w-full" action="/dashboard/orders" method="get">
           {filter ? <input type="hidden" name="filter" value={filter} /> : null}
+          {dateFrom ? <input type="hidden" name="date_from" value={dateFrom} /> : null}
+          {dateTo ? <input type="hidden" name="date_to" value={dateTo} /> : null}
           <input
             className="min-h-[42px] min-w-0 flex-1 max-w-[260px] rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a] max-[680px]:max-w-none"
             type="text"
@@ -162,13 +123,83 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
           {search ? (
             <Link
               className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-[9px] border border-line bg-white px-4 text-[13px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
-              href={ordersHref(filter)}
+              href={ordersHref(filter, undefined, undefined, dateFrom, dateTo)}
             >
               Clear
             </Link>
           ) : null}
         </form>
       </div>
+      <Suspense
+        key={`orders|${filter ?? ""}|${search}|${requestedPage}|${dateFrom ?? ""}|${dateTo ?? ""}`}
+        fallback={<DashboardLoader label="Updating orders" />}
+      >
+        <OrdersList filter={filter} search={search} requestedPage={requestedPage} dateFrom={dateFrom} dateTo={dateTo} />
+      </Suspense>
+    </>
+  );
+}
+
+async function OrdersList({
+  filter,
+  search,
+  requestedPage,
+  dateFrom,
+  dateTo,
+}: {
+  filter: "hot" | "deadline" | null;
+  search: string;
+  requestedPage: number;
+  dateFrom?: string;
+  dateTo?: string;
+}) {
+  const { from, to } = pageRange(requestedPage);
+  const nearDeadline = isoDate(addDays(new Date(), NEAR_DEADLINE_DAYS));
+  const { supabase } = await requireStaff();
+
+  let query = supabase
+    .from("orders")
+    .select("id,order_number,quotation_id,status,workflow_stage,workflow_substep,due_date,original_due_date,due_date_adjusted,customer_name,customer_email,delivery_city,delivery_country", {
+      count: "exact",
+    });
+
+  if (filter === "hot") {
+    query = query.eq("status", "new");
+  } else if (filter === "deadline") {
+    query = query.lte("due_date", nearDeadline).neq("workflow_stage", "completed");
+  }
+
+  if (search) {
+    query = query.or(`order_number.ilike.%${search}%,customer_name.ilike.%${search}%,customer_email.ilike.%${search}%`);
+  }
+
+  if (dateFrom) {
+    query = query.gte("created_at", dateFrom);
+  }
+  if (dateTo) {
+    query = query.lte("created_at", dateTo);
+  }
+
+  query = query
+    .order(filter === "deadline" ? "due_date" : "created_at", {
+      ascending: filter === "deadline",
+    })
+    .range(from, to);
+
+  const { data: orders, error, count } = await query;
+
+  if (error) {
+    throw new Error(`Could not load orders: ${error.message}`);
+  }
+
+  const totalCount = count ?? 0;
+  const totalPages = pageCount(totalCount);
+  if (requestedPage > totalPages && totalCount > 0) {
+    redirect(ordersHref(filter, search, totalPages, dateFrom, dateTo));
+  }
+
+  return (
+    <>
       <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]">
         {orders?.length ? (
           <div className="overflow-x-auto">
@@ -242,7 +273,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
           </div>
         ) : (
           <div className="px-4 py-[30px] text-center text-[12px] leading-[1.6] text-[#475467]">
-            {search || filter ? "No orders match the selected filters." : "No orders yet. An order appears here after a quotation is approved."}
+            {search || filter || dateFrom || dateTo ? "No orders match the selected filters." : "No orders yet. An order appears here after a quotation is approved."}
           </div>
         )}
       </section>
@@ -252,7 +283,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
         totalPages={totalPages}
         totalCount={totalCount}
         pageSize={DASHBOARD_PAGE_SIZE}
-        params={{ filter: filter ?? undefined, q: search || undefined }}
+        params={{ filter: filter ?? undefined, q: search || undefined, date_from: dateFrom, date_to: dateTo }}
       />
     </>
   );

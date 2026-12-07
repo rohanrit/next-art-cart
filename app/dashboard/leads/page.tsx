@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { DashboardLoader } from "@/components/dashboard-loader";
 import { DashboardPagination } from "@/components/dashboard-pagination";
 import { DASHBOARD_PAGE_SIZE, pageCount, pageRange, parsePageParam } from "@/lib/pagination";
 import { formatDate } from "@/lib/format";
@@ -9,8 +11,10 @@ import { DateFilter } from "@/components/dashboard-date-filter";
 
 export const instant = false;
 
+type LeadsSearchParams = { filter?: string; q?: string; page?: string; date_from?: string; date_to?: string };
+
 type LeadsPageProps = {
-  searchParams: Promise<{ filter?: string; page?: string; date_from?: string; date_to?: string }>;
+  searchParams: Promise<LeadsSearchParams>;
 };
 
 const FILTERS = [
@@ -19,9 +23,12 @@ const FILTERS = [
   { key: "unattained", label: "Unattained", title: "New leads not yet contacted" },
 ] as const;
 
-function leadsHref(filter?: string | null, page?: number) {
+function leadsHref(filter?: string | null, q?: string, page?: number, dateFrom?: string, dateTo?: string) {
   const params = new URLSearchParams();
   if (filter) params.set("filter", filter);
+  if (q) params.set("q", q);
+  if (dateFrom) params.set("date_from", dateFrom);
+  if (dateTo) params.set("date_to", dateTo);
   if (page && page > 1) params.set("page", String(page));
   const qs = params.toString();
   return `/dashboard/leads${qs ? `?${qs}` : ""}`;
@@ -30,40 +37,14 @@ function leadsHref(filter?: string | null, page?: number) {
 export default async function LeadsPage({ searchParams }: LeadsPageProps) {
   const params = await searchParams;
   const filter = params.filter === "hot" || params.filter === "unattained" ? params.filter : null;
+  const search = (params.q ?? "")
+    .trim()
+    .replace(/[%(),]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   const requestedPage = parsePageParam(params.page);
-  const { from, to } = pageRange(requestedPage);
-  const { supabase } = await requireStaff();
   const dateFrom = params.date_from;
   const dateTo = params.date_to;
-  let query = supabase.from("leads").select("id,enquiry_number,name,email,whatsapp_number,country_code,product_interest,status,target_date,created_at,orders(id)", { count: "exact" });
-
-  if (filter === "hot") query = query.eq("status", "qualified");
-  if (filter === "unattained") query = query.eq("status", "new");
-
-  if (dateFrom) {
-    query = query.gte("created_at", dateFrom);
-  }
-  if (dateTo) {
-    query = query.lte("created_at", dateTo);
-  }
-
-  query = query
-    .order(filter === "hot" ? "target_date" : "created_at", {
-      ascending: filter === "hot",
-    })
-    .range(from, to);
-
-  const { data: leads, error, count } = await query;
-
-  if (error) {
-    throw new Error(`Could not load leads: ${error.message}`);
-  }
-
-  const totalCount = count ?? 0;
-  const totalPages = pageCount(totalCount);
-  if (requestedPage > totalPages && totalCount > 0) {
-    redirect(leadsHref(filter, totalPages));
-  }
 
   return (
     <>
@@ -87,28 +68,116 @@ export default async function LeadsPage({ searchParams }: LeadsPageProps) {
         </Link>
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        {FILTERS.map((item) => {
-          const active = filter === item.key;
-          const href = leadsHref(item.key);
-          return (
-            <Link
-              key={item.label}
-              href={href}
-              title={item.title}
-              aria-current={active ? "page" : undefined}
-              className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold transition ${
-                active ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-400 bg-white text-slate-700 hover:bg-slate-50"
-              }`}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
-        <div className="ml-auto max-[680px]:ml-0">
-          <DateFilter defaultFrom={dateFrom} defaultTo={dateTo} />
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {FILTERS.map((item) => {
+            const active = filter === item.key;
+            return (
+              <Link
+                key={item.label}
+                href={leadsHref(item.key, search, undefined, dateFrom, dateTo)}
+                title={item.title}
+                aria-current={active ? "page" : undefined}
+                className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold transition ${
+                  active ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-400 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </div>
+
+        <DateFilter defaultFrom={dateFrom} defaultTo={dateTo} />
+        <form className="flex items-center gap-2 max-[680px]:w-full" action="/dashboard/leads" method="get">
+          {filter ? <input type="hidden" name="filter" value={filter} /> : null}
+          {dateFrom ? <input type="hidden" name="date_from" value={dateFrom} /> : null}
+          {dateTo ? <input type="hidden" name="date_to" value={dateTo} /> : null}
+          <input
+            className="min-h-[42px] min-w-0 flex-1 max-w-[260px] rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a] max-[680px]:max-w-none"
+            type="text"
+            name="q"
+            defaultValue={search}
+            placeholder="Search lead or customer"
+            aria-label="Search leads"
+          />
+          <button
+            className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-[9px] border border-[#b8c4d4] bg-white px-4 text-[13px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
+            type="submit"
+          >
+            Search
+          </button>
+          {search ? (
+            <Link
+              className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-[9px] border border-line bg-white px-4 text-[13px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
+              href={leadsHref(filter, undefined, undefined, dateFrom, dateTo)}
+            >
+              Clear
+            </Link>
+          ) : null}
+        </form>
       </div>
+      <Suspense
+        key={`leads|${filter ?? ""}|${search}|${requestedPage}|${dateFrom ?? ""}|${dateTo ?? ""}`}
+        fallback={<DashboardLoader label="Updating leads" />}
+      >
+        <LeadsList filter={filter} search={search} requestedPage={requestedPage} dateFrom={dateFrom} dateTo={dateTo} />
+      </Suspense>
+    </>
+  );
+}
+
+async function LeadsList({
+  filter,
+  search,
+  requestedPage,
+  dateFrom,
+  dateTo,
+}: {
+  filter: "hot" | "unattained" | null;
+  search: string;
+  requestedPage: number;
+  dateFrom?: string;
+  dateTo?: string;
+}) {
+  const { from, to } = pageRange(requestedPage);
+  const { supabase } = await requireStaff();
+  let query = supabase.from("leads").select("id,enquiry_number,name,email,whatsapp_number,country_code,product_interest,status,target_date,created_at,orders(id)", { count: "exact" });
+
+  if (filter === "hot") query = query.eq("status", "qualified");
+  if (filter === "unattained") query = query.eq("status", "new");
+
+  if (search) {
+    query = query.or(`enquiry_number.ilike.%${search}%,name.ilike.%${search}%,email.ilike.%${search}%`);
+  }
+
+  if (dateFrom) {
+    query = query.gte("created_at", dateFrom);
+  }
+  if (dateTo) {
+    query = query.lte("created_at", dateTo);
+  }
+
+  query = query
+    .order(filter === "hot" ? "target_date" : "created_at", {
+      ascending: filter === "hot",
+    })
+    .range(from, to);
+
+  const { data: leads, error, count } = await query;
+
+  if (error) {
+    throw new Error(`Could not load leads: ${error.message}`);
+  }
+
+  const totalCount = count ?? 0;
+  const totalPages = pageCount(totalCount);
+  if (requestedPage > totalPages && totalCount > 0) {
+    redirect(leadsHref(filter, search, totalPages, dateFrom, dateTo));
+  }
+
+  return (
+    <>
       <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]">
         {leads?.length ? (
           <div className="overflow-x-auto">
@@ -173,7 +242,9 @@ export default async function LeadsPage({ searchParams }: LeadsPageProps) {
           </div>
         ) : (
           <div className="px-4 py-[30px] text-center text-[12px] leading-[1.6] text-[#475467]">
-            {filter ? `No ${filter === "hot" ? "hot" : "unattained"} leads found.` : "There are no leads yet. Share the enquiry form with customers to get started."}
+            {search || filter || dateFrom || dateTo
+              ? "No leads match the selected filters."
+              : "There are no leads yet. Share the enquiry form with customers to get started."}
           </div>
         )}
       </section>
@@ -183,7 +254,7 @@ export default async function LeadsPage({ searchParams }: LeadsPageProps) {
         totalPages={totalPages}
         totalCount={totalCount}
         pageSize={DASHBOARD_PAGE_SIZE}
-        params={{ filter: filter ?? undefined, date_from: dateFrom, date_to: dateTo }}
+        params={{ filter: filter ?? undefined, q: search || undefined, date_from: dateFrom, date_to: dateTo }}
       />
     </>
   );

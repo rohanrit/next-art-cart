@@ -1,86 +1,79 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 interface DateFilterProps {
   defaultFrom?: string;
   defaultTo?: string;
 }
 
+const inputClass = "min-h-[42px] min-w-0 flex-1 max-w-[200px] rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]";
+
 export function DateFilter({ defaultFrom, defaultTo }: DateFilterProps) {
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
+  const [dateFrom, setDateFrom] = useState(searchParams.get("date_from") ?? defaultFrom ?? "");
+  const [dateTo, setDateTo] = useState(searchParams.get("date_to") ?? defaultTo ?? "");
 
-  // State initialized from URL params or props on mount
-  const [dateFrom, setDateFrom] = useState<string>(() => {
-    const paramFrom = searchParams.get("date_from") ?? "";
-    const storedFrom = localStorage.getItem("date_filter_from") ?? "";
-    const propFrom = defaultFrom ?? "";
-    return paramFrom || storedFrom || propFrom;
-  });
+  function apply(nextFrom: string, nextTo: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (nextFrom) params.set("date_from", nextFrom);
+    else params.delete("date_from");
+    if (nextTo) params.set("date_to", nextTo);
+    else params.delete("date_to");
+    params.delete("page");
+    const qs = params.toString();
+    router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }
 
-  const [dateTo, setDateTo] = useState<string>(() => {
-    const paramTo = searchParams.get("date_to") ?? "";
-    const storedTo = localStorage.getItem("date_filter_to") ?? "";
-    const propTo = defaultTo ?? "";
-    return paramTo || storedTo || propTo;
-  });
-
-  useEffect(() => {
-    // Sync URL params when state changes
-    if (!dateFrom && !dateTo) {
-      const url = new URL(window.location.href);
-      url.searchParams.delete("date_from");
-      url.searchParams.delete("date_to");
-      window.history.pushState({}, "", url);
-      localStorage.removeItem("date_filter_from");
-      localStorage.removeItem("date_filter_to");
-    } else {
-      const url = new URL(window.location.href);
-      url.searchParams.set("date_from", dateFrom);
-      url.searchParams.set("date_to", dateTo);
-      window.history.pushState({}, "", url);
-      localStorage.setItem("date_filter_from", dateFrom);
-      localStorage.setItem("date_filter_to", dateTo);
-    }
-  }, [dateFrom, dateTo]);
-
-  const resetFilter = () => {
+  function resetFilter() {
     setDateFrom("");
     setDateTo("");
-    const url = new URL(window.location.href);
-    url.searchParams.delete("date_from");
-    url.searchParams.delete("date_to");
-    window.history.pushState({}, "", url);
-    localStorage.removeItem("date_filter_from");
-    localStorage.removeItem("date_filter_to");
-  };
+    apply("", "");
+  }
 
   return (
-    <div className="flex flex-col sm:flex-row gap-3 max-[680px]:flex-col sm:max-[680px]:gap-2">
-      <div className="flex-1">
+    <div className="mb-4 flex flex-wrap items-end gap-3">
+      <div>
+        <label className="mb-1.5 block text-[12px] font-medium text-slate-700" htmlFor="date-filter-from">
+          From
+        </label>
         <input
-          className="min-h-[42px] min-w-0 flex-1 max-w-[200px] rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
+          id="date-filter-from"
+          className={inputClass}
           type="date"
           value={dateFrom}
-          onChange={(e) => setDateFrom(e.target.value)}
+          onChange={(event) => {
+            setDateFrom(event.target.value);
+            apply(event.target.value, dateTo);
+          }}
           aria-label="Filter from date"
         />
       </div>
-      <p className="text-[13px] font-medium text-slate-700 self-center">To</p>
-      <div className="flex-1">
+      <div>
+        <label className="mb-1.5 block text-[12px] font-medium text-slate-700" htmlFor="date-filter-to">
+          To
+        </label>
         <input
-          className="min-h-[42px] min-w-0 flex-1 max-w-[200px] rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
+          id="date-filter-to"
+          className={inputClass}
           type="date"
           value={dateTo}
-          onChange={(e) => setDateTo(e.target.value)}
+          onChange={(event) => {
+            setDateTo(event.target.value);
+            apply(dateFrom, event.target.value);
+          }}
           aria-label="Filter to date"
         />
       </div>
       <button
-        onClick={resetFilter}
         className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-[9px] border border-[#b8c4d4] bg-white px-4 text-[13px] font-bold text-[#344054] transition hover:bg-[#f8f8fc] disabled:cursor-not-allowed disabled:opacity-60"
+        onClick={resetFilter}
+        type="button"
         aria-label="Reset date filter"
+        disabled={!dateFrom && !dateTo}
       >
         Reset
       </button>
