@@ -6,6 +6,7 @@ import { DASHBOARD_PAGE_SIZE, pageCount, pageRange, parsePageParam } from "@/lib
 import { formatDate } from "@/lib/format";
 import { requireStaff } from "@/lib/auth";
 import { completionPercent, currentLabel, stageLabel } from "@/lib/order-workflow";
+import { ArrowRight } from "lucide-react";
 
 export const instant = false;
 
@@ -86,7 +87,17 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
   return (
     <>
       <div className="mb-6 flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch">
-        <div><h1>Orders</h1><p>Orders are created automatically when a customer approves a quotation.</p></div>
+        <div>
+          <div className="flex items-start gap-2">
+            <div className="w-12 h-12 rounded-full bg-brand flex items-center justify-center shrink-0">
+              <ArrowRight size={24} strokeWidth={2.2} aria-hidden="true" className="text-gray-100" />
+            </div>
+            <div>
+              <h2 className="font-heading text-2xl font-semibold text-primary-700">Orders</h2>
+              <p className="text-sm text-gray-700">Orders are created automatically when a customer approves a quotation.</p>
+            </div>
+          </div>
+        </div>
       </div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -129,7 +140,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
         {orders?.length ? (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left [&_th]:bg-[#e9eef5] [&_th]:px-[14px] [&_th]:py-[11px] [&_th]:text-[10.5px] [&_th]:font-extrabold [&_th]:uppercase [&_th]:tracking-[0.06em] [&_th]:text-[#344054] [&_td]:whitespace-nowrap [&_td]:border-t [&_td]:border-[#d5dee9] [&_td]:px-[14px] [&_td]:py-[13px] [&_td]:text-[12.5px] [&_td]:text-[#344054] [&_td:first-child]:font-semibold [&_td:first-child]:text-[#172033] [&_tbody_tr:hover_td]:bg-[#f1f5f9]">
-              <thead><tr><th>Order</th><th>Customer</th><th>Current due date</th><th>Workflow</th><th>Status</th><th /></tr></thead>
+              <thead><tr><th>Order</th><th>Customer</th><th>Current due date</th><th>Workflow</th><th>Status</th><th>Action</th></tr></thead>
               <tbody>
                 {orders.map((order) => {
                   const ref = { stage: order.workflow_stage, substep: order.workflow_substep };
