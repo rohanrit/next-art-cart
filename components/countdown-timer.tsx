@@ -28,11 +28,11 @@ function CountdownTimer({ targetDate }: CountdownTimerProps) {
     return () => clearInterval(id);
   }, [targetDate]);
 
-  if (remaining === undefined) return <span className="muted">—</span>;
-  if (remaining === null) return <span className="status-pill status-lost">Overdue</span>;
+  if (remaining === undefined) return <span className="text-[#475467]">—</span>;
+  if (remaining === null) return <span className="inline-flex items-center rounded-full border border-[#fda29b] bg-[#fee4e2] px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize text-[#b42318]">Overdue</span>;
 
   return (
-    <span className="muted" style={{ fontVariantNumeric: "tabular-nums" }}>
+    <span className="text-[#475467]" style={{ fontVariantNumeric: "tabular-nums" }}>
       {remaining.days}d {remaining.hours}h {remaining.minutes}m {remaining.seconds}s
     </span>
   );

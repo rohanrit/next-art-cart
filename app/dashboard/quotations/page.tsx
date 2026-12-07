@@ -49,25 +49,25 @@ export default async function QuotationsPage({ searchParams }: QuotationsPagePro
 
   return (
     <>
-      <div className="page-heading">
+      <div className="mb-6 flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch">
         <div><h1>Quotations</h1><p>Prepare, share, and track customer approvals.</p></div>
-        <Link className="button button-primary" href="/dashboard/leads">Choose an enquiry</Link>
+        <Link className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60" href="/dashboard/leads">Choose an enquiry</Link>
       </div>
-      <section className="panel">
+      <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]">
         {quotations?.length ? (
-          <div className="table-wrap">
-            <table className="data-table">
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left [&_th]:bg-[#e9eef5] [&_th]:px-[14px] [&_th]:py-[11px] [&_th]:text-[10.5px] [&_th]:font-extrabold [&_th]:uppercase [&_th]:tracking-[0.06em] [&_th]:text-[#344054] [&_td]:whitespace-nowrap [&_td]:border-t [&_td]:border-[#d5dee9] [&_td]:px-[14px] [&_td]:py-[13px] [&_td]:text-[12.5px] [&_td]:text-[#344054] [&_td:first-child]:font-semibold [&_td:first-child]:text-[#172033] [&_tbody_tr:hover_td]:bg-[#f1f5f9]">
               <thead><tr><th>Quotation</th><th>Customer</th><th>Created</th><th>Delivery date</th><th>Status</th></tr></thead>
               <tbody>
                 {quotations.map((quote) => {
                   const customer = customerById.get(quote.lead_id);
                   return (
                     <tr key={quote.id}>
-                      <td><Link className="table-link" href={`/dashboard/quotations/${quote.id}`}>{quote.quotation_number}</Link></td>
-                      <td>{customer?.name ?? "Customer"}<br /><span className="muted">{customer?.email}</span></td>
+                      <td><Link className="font-bold text-brand" href={`/dashboard/quotations/${quote.id}`}>{quote.quotation_number}</Link></td>
+                      <td>{customer?.name ?? "Customer"}<br /><span className="text-[#475467]">{customer?.email}</span></td>
                       <td>{formatDate(quote.created_at)}</td>
                       <td>{formatDate(quote.due_date)}</td>
-                      <td><span className={`status-pill status-${quote.status}`}>{quote.status}</span></td>
+                      <td><span className={`inline-flex items-center rounded-full border px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${quote.status === "approved" || quote.status === "completed" ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : quote.status === "submitted" || quote.status === "new" ? "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]" : quote.status === "rejected" ? "border-[#fda29b] bg-[#fee4e2] text-[#912018]" : quote.status === "draft" || quote.status === "open" ? "border-[#fec84b] bg-[#fef0c7] text-[#93370d]" : "border-transparent bg-[#f2f4f7] text-[#344054]"}`}>{quote.status}</span></td>
                     </tr>
                   );
                 })}
@@ -75,7 +75,7 @@ export default async function QuotationsPage({ searchParams }: QuotationsPagePro
             </table>
           </div>
         ) : (
-          <div className="empty-state">No quotations yet. Start by choosing an enquiry.</div>
+          <div className="px-4 py-[30px] text-center text-[12px] leading-[1.6] text-[#475467]">No quotations yet. Start by choosing an enquiry.</div>
         )}
       </section>
       <DashboardPagination

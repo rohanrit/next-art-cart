@@ -44,15 +44,15 @@ export function WorkflowControls({ orderId, nextLabel, completed }: WorkflowCont
   }
 
   return (
-    <section className="detail-card">
+    <section className="rounded-xl border border-dashboard-border bg-white p-[18px] shadow-[0_8px_24px_rgba(15,23,42,.06)] [&_h2]:mb-[14px] [&_h2]:mt-0 [&_h2]:text-[13px] [&_h2]:font-semibold [&_h2]:text-[#0f172a]">
       <h2>Update workflow</h2>
-      <p className="muted" style={{ margin: "0 0 12px", fontSize: 12, lineHeight: 1.6 }}>
+      <p className="text-[#475467]" style={{ margin: "0 0 12px", fontSize: 12, lineHeight: 1.6 }}>
         {completed ? "This order is delivered and complete." : <>Next step: <strong>{nextLabel}</strong></>}
       </p>
-      <div className="field">
+      <div className="mb-4 grid gap-[7px]">
         <label htmlFor="workflowNote">Note (required to send back)</label>
         <textarea
-          className="textarea"
+          className="min-h-[95px] w-full resize-y rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
           id="workflowNote"
           value={note}
           onChange={(event) => setNote(event.target.value)}
@@ -60,22 +60,22 @@ export function WorkflowControls({ orderId, nextLabel, completed }: WorkflowCont
           placeholder="Add a revision request, rejection reason, or progress note"
         />
       </div>
-      <div className="field">
+      <div className="mb-4 grid gap-[7px]">
         <label htmlFor="deliveryMethod">Delivery method</label>
-        <input className="input" id="deliveryMethod" value={deliveryMethod} onChange={(event) => setDeliveryMethod(event.target.value)} placeholder="Courier / pickup" />
+        <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="deliveryMethod" value={deliveryMethod} onChange={(event) => setDeliveryMethod(event.target.value)} placeholder="Courier / pickup" />
       </div>
-      <div className="field">
+      <div className="mb-4 grid gap-[7px]">
         <label htmlFor="carrierName">Carrier name</label>
-        <input className="input" id="carrierName" value={carrierName} onChange={(event) => setCarrierName(event.target.value)} />
+        <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="carrierName" value={carrierName} onChange={(event) => setCarrierName(event.target.value)} />
       </div>
-      <div className="field">
+      <div className="mb-4 grid gap-[7px]">
         <label htmlFor="trackingNumber">Tracking number</label>
-        <input className="input" id="trackingNumber" value={trackingNumber} onChange={(event) => setTrackingNumber(event.target.value)} />
+        <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="trackingNumber" value={trackingNumber} onChange={(event) => setTrackingNumber(event.target.value)} />
       </div>
-      {error && <p className="form-message form-message-error" role="alert">{error}</p>}
+      {error && <p className="my-[14px] rounded-[9px] bg-[#fff1f0] px-[13px] py-[11px] text-[12px] leading-[1.5] text-[#b42318]" role="alert">{error}</p>}
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         <button
-          className="button button-primary"
+          className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60"
           type="button"
           disabled={pending || completed}
           onClick={() => run("advance")}
@@ -83,7 +83,7 @@ export function WorkflowControls({ orderId, nextLabel, completed }: WorkflowCont
           {pending ? "Saving…" : completed ? "Order delivered" : `Advance: ${nextLabel}`}
         </button>
         <button
-          className="button button-quiet"
+          className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
           type="button"
           disabled={pending}
           onClick={() => run("return")}

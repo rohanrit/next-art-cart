@@ -15,18 +15,18 @@ export default async function EnquiryPage({ searchParams }: EnquiryPageProps) {
   const { isStaff } = await getStaffSession();
 
   return (
-    <main className="page-public-form">
-      <header className="public-header" style={{ padding: "0 0 30px" }}>
-        <Link className="brand" href="/">
-          <img className="brand-mark" src="/theartcart-logo.png" alt="TheArtCart logo" width={34} height={34} />
+    <main className="mx-auto my-[35px] mb-20 w-[min(calc(100%-32px),780px)]">
+      <header className="mx-auto flex max-w-[1160px] items-center justify-between px-7 py-[26px]" style={{ padding: "0 0 30px" }}>
+        <Link className="inline-flex items-center gap-[10px] text-[17px] font-bold tracking-[-0.03em]" href="/">
+          <img className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/theartcart-logo.png" alt="TheArtCart logo" width={34} height={34} />
           <span>TheArtCart</span>
         </Link>
-        <Link className="link-brand" href={isStaff ? "/dashboard" : "/login"}>
+        <Link className="font-bold text-brand" href={isStaff ? "/dashboard" : "/login"}>
           {isStaff ? "Dashboard" : "Team login"}
         </Link>
       </header>
-      <section className="public-form-header">
-        <p className="eyebrow">LET’S MAKE SOMETHING SPECIAL</p>
+      <section className="mb-[22px]">
+        <p className="mb-5 text-[11px] font-extrabold tracking-[0.16em] text-brand">LET’S MAKE SOMETHING SPECIAL</p>
         <h1>Tell us about your enquiry</h1>
         <p>Share your idea and delivery details. Our team will follow up with a tailored quotation.</p>
       </section>

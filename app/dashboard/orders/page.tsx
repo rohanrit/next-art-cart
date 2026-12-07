@@ -85,7 +85,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
 
   return (
     <>
-      <div className="page-heading">
+      <div className="mb-6 flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch">
         <div><h1>Orders</h1><p>Orders are created automatically when a customer approves a quotation.</p></div>
       </div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -119,16 +119,16 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
             placeholder="Search order or customer"
             aria-label="Search orders"
           />
-          <button className="button button-secondary" type="submit">Search</button>
+          <button className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-[#b8c4d4] bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]" type="submit">Search</button>
           {search ? (
-            <Link className="button button-quiet" href={ordersHref(filter)}>Clear</Link>
+            <Link className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]" href={ordersHref(filter)}>Clear</Link>
           ) : null}
         </form>
       </div>
-      <section className="panel">
+      <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]">
         {orders?.length ? (
-          <div className="table-wrap">
-            <table className="data-table">
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left [&_th]:bg-[#e9eef5] [&_th]:px-[14px] [&_th]:py-[11px] [&_th]:text-[10.5px] [&_th]:font-extrabold [&_th]:uppercase [&_th]:tracking-[0.06em] [&_th]:text-[#344054] [&_td]:whitespace-nowrap [&_td]:border-t [&_td]:border-[#d5dee9] [&_td]:px-[14px] [&_td]:py-[13px] [&_td]:text-[12.5px] [&_td]:text-[#344054] [&_td:first-child]:font-semibold [&_td:first-child]:text-[#172033] [&_tbody_tr:hover_td]:bg-[#f1f5f9]">
               <thead><tr><th>Order</th><th>Customer</th><th>Current due date</th><th>Workflow</th><th>Status</th><th /></tr></thead>
               <tbody>
                 {orders.map((order) => {
@@ -137,20 +137,20 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
                   return (
                     <tr key={order.id}>
                       <td>
-                        <Link className="table-link" href={`/dashboard/orders/${order.id}`}>{order.order_number}</Link>
-                        <br /><span className="muted">{order.delivery_city}, {order.delivery_country}</span>
+                        <Link className="font-bold text-brand" href={`/dashboard/orders/${order.id}`}>{order.order_number}</Link>
+                        <br /><span className="text-[#475467]">{order.delivery_city}, {order.delivery_country}</span>
                       </td>
-                      <td>{order.customer_name}<br /><span className="muted">{order.customer_email}</span></td>
+                      <td>{order.customer_name}<br /><span className="text-[#475467]">{order.customer_email}</span></td>
                       <td>
                         {formatDate(order.due_date)}
-                        {order.due_date_adjusted && <><br /><span className="muted">Adjusted to allow 7 working days</span></>}
+                        {order.due_date_adjusted && <><br /><span className="text-[#475467]">Adjusted to allow 7 working days</span></>}
                         <br /><CountdownTimer targetDate={order.due_date} />
                       </td>
                       <td>
                         {stageLabel(order.workflow_stage)} · {percent}%
-                        <br /><span className="muted">{currentLabel(ref)}</span>
+                        <br /><span className="text-[#475467]">{currentLabel(ref)}</span>
                       </td>
-                      <td><span className={`status-pill status-${order.status}`}>{order.status}</span></td>
+                      <td><span className={`inline-flex items-center rounded-full border px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${order.status === "approved" || order.status === "completed" ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : order.status === "submitted" || order.status === "new" ? "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]" : order.status === "rejected" ? "border-[#fda29b] bg-[#fee4e2] text-[#912018]" : order.status === "draft" || order.status === "open" ? "border-[#fec84b] bg-[#fef0c7] text-[#93370d]" : "border-transparent bg-[#f2f4f7] text-[#344054]"}`}>{order.status}</span></td>
                       <td>
                         <Link
                           className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-100"
@@ -166,7 +166,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
             </table>
           </div>
         ) : (
-          <div className="empty-state">
+          <div className="px-4 py-[30px] text-center text-[12px] leading-[1.6] text-[#475467]">
             {search || filter
               ? "No orders match the selected filters."
               : "No orders yet. An order appears here after a quotation is approved."}

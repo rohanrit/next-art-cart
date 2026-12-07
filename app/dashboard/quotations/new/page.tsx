@@ -38,29 +38,29 @@ export default async function NewQuotationPage({ searchParams }: NewQuotationPag
 
     return (
       <>
-        <div className="page-heading">
+        <div className="mb-6 flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch">
           <div><h1>New quotation</h1><p>Choose the enquiry this quotation is for.</p></div>
-          <Link className="button button-quiet" href="/dashboard/quotations">Cancel</Link>
+          <Link className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]" href="/dashboard/quotations">Cancel</Link>
         </div>
-        <section className="panel">
+        <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]">
           {leads?.length ? (
-            <div className="table-wrap">
-              <table className="data-table">
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left [&_th]:bg-[#e9eef5] [&_th]:px-[14px] [&_th]:py-[11px] [&_th]:text-[10.5px] [&_th]:font-extrabold [&_th]:uppercase [&_th]:tracking-[0.06em] [&_th]:text-[#344054] [&_td]:whitespace-nowrap [&_td]:border-t [&_td]:border-[#d5dee9] [&_td]:px-[14px] [&_td]:py-[13px] [&_td]:text-[12.5px] [&_td]:text-[#344054] [&_td:first-child]:font-semibold [&_td:first-child]:text-[#172033] [&_tbody_tr:hover_td]:bg-[#f1f5f9]">
                 <thead><tr><th>Enquiry</th><th>Customer</th><th>Needed by</th><th /></tr></thead>
                 <tbody>
                   {leads.map((item) => (
                     <tr key={item.id}>
                       <td>{item.enquiry_number}</td>
-                      <td>{item.name}<br /><span className="muted">{item.email}</span></td>
+                      <td>{item.name}<br /><span className="text-[#475467]">{item.email}</span></td>
                       <td>{formatDate(item.target_date)}</td>
-                      <td><Link className="table-link" href={`/dashboard/quotations/new?lead=${item.id}`}>Choose enquiry</Link></td>
+                      <td><Link className="font-bold text-brand" href={`/dashboard/quotations/new?lead=${item.id}`}>Choose enquiry</Link></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           ) : (
-            <div className="empty-state">There are no enquiries to quote yet. <Link className="link-brand" href="/enquiry">Open the enquiry form</Link>.</div>
+            <div className="px-4 py-[30px] text-center text-[12px] leading-[1.6] text-[#475467]">There are no enquiries to quote yet. <Link className="font-bold text-brand" href="/enquiry">Open the enquiry form</Link>.</div>
           )}
         </section>
         <DashboardPagination
@@ -94,9 +94,9 @@ export default async function NewQuotationPage({ searchParams }: NewQuotationPag
 
   return (
     <>
-      <div className="page-heading">
+      <div className="mb-6 flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch">
         <div><h1>Create quotation</h1><p>For {leadResult.data.name} · {leadResult.data.enquiry_number}</p></div>
-        <Link className="button button-quiet" href="/dashboard/leads">Cancel</Link>
+        <Link className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]" href="/dashboard/leads">Cancel</Link>
       </div>
       <NewQuotationForm lead={leadResult.data} products={productResult.data ?? []} />
     </>

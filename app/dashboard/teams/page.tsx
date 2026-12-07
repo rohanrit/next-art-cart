@@ -34,7 +34,7 @@ export default async function TeamsPage({ searchParams }: TeamsPageProps) {
 
   return (
     <>
-      <div className="page-heading"><div><h1>Teams</h1><p>View and manage team member access.</p></div></div>
+      <div className="mb-6 flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch"><div><h1>Teams</h1><p>View and manage team member access.</p></div></div>
       <TeamManager members={(data ?? []) as never} totalCount={totalCount} />
       <DashboardPagination
         basePath="/dashboard/teams"

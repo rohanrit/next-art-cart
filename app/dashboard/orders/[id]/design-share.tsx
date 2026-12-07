@@ -53,7 +53,7 @@ export function DesignShare({ orderId, label }: DesignShareProps) {
 
   return (
     <div>
-      <div className="field">
+      <div className="mb-4 grid gap-[7px]">
         <label htmlFor="designDraftUrl">Draft design image or file URL *</label>
         <div className="flex items-center gap-2">
           <input
@@ -100,7 +100,7 @@ export function DesignShare({ orderId, label }: DesignShareProps) {
 
       <button
         type="button"
-        className="mt-2 button button-primary w-full"
+        className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60"
         onClick={handleShare}
         disabled={pending || !draftUrl.trim() && selectedImages.length === 0}
       >

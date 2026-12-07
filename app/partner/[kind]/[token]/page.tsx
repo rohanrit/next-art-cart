@@ -67,11 +67,11 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
   ].filter(Boolean).join(", ");
 
   return (
-    <main className="quote-page">
-      <div className="quote-wrap">
-        <header className="public-header" style={{ maxWidth: "none", padding: 0 }}>
-          <Link className="brand" href="/">
-            <img className="brand-mark" src="/theartcart-logo.png" alt="TheArtCart logo" width={34} height={34} />
+    <main className="min-h-screen bg-[#f7f8fb] px-5 pb-[70px] pt-9">
+      <div className="mx-auto w-[min(100%,800px)]">
+        <header className="mx-auto flex max-w-[1160px] items-center justify-between px-7 py-[26px]" style={{ maxWidth: "none", padding: 0 }}>
+          <Link className="inline-flex items-center gap-[10px] text-[17px] font-bold tracking-[-0.03em]" href="/">
+            <img className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/theartcart-logo.png" alt="TheArtCart logo" width={34} height={34} />
             <span>TheArtCart</span>
           </Link>
           <span className={`status-pill ${decided ? (task.decision === "approved" ? "status-approved" : "status-rejected") : "status-submitted"}`}>
@@ -79,15 +79,15 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
           </span>
         </header>
 
-        <section className="quote-card">
-          <div className="quote-card-section">
-            <div className="quote-title-row">
+        <section className="mt-[22px] overflow-hidden rounded-2xl border border-line bg-white shadow-[0_12px_35px_#1822300a]">
+          <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
+            <div className="flex items-start justify-between gap-[18px] max-[680px]:flex-col">
               <div>
                 <h1>{title}</h1>
                 <p>{task.orderNumber} · {task.customerName}</p>
               </div>
               <div style={{ textAlign: "right" }}>
-                <span className="muted" style={{ display: "block", fontSize: 11 }}>Delivery date</span>
+                <span className="text-[#475467]" style={{ display: "block", fontSize: 11 }}>Delivery date</span>
                 <strong style={{ display: "block", marginTop: 5, fontSize: 14 }}>{formatDate(task.dueDate)}</strong>
               </div>
             </div>
@@ -96,45 +96,45 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
           {task.kind === "printing" ? (
             <>
               <div className="quote-card-section printing-draft-section">
-                <div className="printing-section-header">
+                <div className="flex items-center justify-between gap-4 max-[680px]:flex-col max-[680px]:items-start">
                   <div>
-                    <span className="printing-section-label">Approved design to print</span>
-                    <p className="muted">Use this approved artwork for all listed products.</p>
+                    <span className="block text-[13px] font-bold text-[#344054]">Approved design to print</span>
+                    <p className="text-[#475467]">Use this approved artwork for all listed products.</p>
                   </div>
                   {task.designDraftPath ? (
-                    <a className="button button-quiet" href={task.designDraftPath} target="_blank" rel="noreferrer">
+                    <a className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]" href={task.designDraftPath} target="_blank" rel="noreferrer">
                       Open full size
                     </a>
                   ) : null}
                 </div>
                 {task.designDraftPath ? (
                   /(\.(png|jpe?g|webp|gif)(\?.*)?$|^https:\/\/.*\/.*\.(png|jpe?g|webp|gif))/i.test(task.designDraftPath) ? (
-                    <div className="printing-draft-frame">
+                    <div className="grid min-h-[220px] place-items-center overflow-hidden rounded-xl border border-line bg-[#f8fafc]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={task.designDraftPath}
                         alt="Approved design for printing"
-                        className="printing-draft-preview"
+                        className="block max-h-[520px] w-full object-contain"
                       />
                     </div>
                   ) : (
-                    <p className="muted">The approved design file is available using the full-size link.</p>
+                    <p className="text-[#475467]">The approved design file is available using the full-size link.</p>
                   )
                 ) : (
-                  <div className="notice-banner">No approved design draft is attached to this order.</div>
+                  <div className="mb-[19px] rounded-[10px] border border-[#f5b84b] bg-[#fffaeb] px-[14px] py-3 text-[12px] leading-[1.5] text-[#7c2d12]">No approved design draft is attached to this order.</div>
                 )}
               </div>
 
               <div className="quote-card-section printing-products-section">
                 <h2>Products to print</h2>
-                <div className="printing-product-list">
+                <div className="grid gap-2">
                   {task.items.map((item, index) => (
-                    <div className="printing-product-row" key={`${item.code}-${index}`}>
+                    <div className="grid grid-cols-[minmax(0,1fr)_90px] items-center gap-3 rounded-[10px] border border-line bg-[#fcfcfe] px-[14px] py-3 max-[680px]:grid-cols-[minmax(0,1fr)_72px]" key={`${item.code}-${index}`}>
                       <div>
                         <strong>{item.name}</strong>
                         {item.description ? <small>{item.description}</small> : null}
                       </div>
-                      <div className="printing-quantity">
+                      <div className="grid justify-items-end gap-[3px]">
                         <span>Quantity</span>
                         <strong>{item.quantity}</strong>
                       </div>
@@ -145,14 +145,14 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
             </>
           ) : (
             <>
-              <div className="quote-card-section">
-                <div className="table-wrap">
-                  <table className="data-table">
+              <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left [&_th]:bg-[#e9eef5] [&_th]:px-[14px] [&_th]:py-[11px] [&_th]:text-[10.5px] [&_th]:font-extrabold [&_th]:uppercase [&_th]:tracking-[0.06em] [&_th]:text-[#344054] [&_td]:whitespace-nowrap [&_td]:border-t [&_td]:border-[#d5dee9] [&_td]:px-[14px] [&_td]:py-[13px] [&_td]:text-[12.5px] [&_td]:text-[#344054] [&_td:first-child]:font-semibold [&_td:first-child]:text-[#172033] [&_tbody_tr:hover_td]:bg-[#f1f5f9]">
                     <thead><tr><th>Product</th><th>Quantity</th><th>Unit price</th><th>Amount</th></tr></thead>
                     <tbody>
                       {task.items.map((item, index) => (
                         <tr key={`${item.code}-${index}`}>
-                          <td>{item.name}{item.description ? <><br /><span className="muted">{item.description}</span></> : null}</td>
+                          <td>{item.name}{item.description ? <><br /><span className="text-[#475467]">{item.description}</span></> : null}</td>
                           <td>{item.quantity}</td>
                           <td>{formatCurrency(item.unitPrice, task.currency)}</td>
                           <td>{formatCurrency(item.lineTotal, task.currency)}</td>
@@ -161,21 +161,21 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
                     </tbody>
                   </table>
                 </div>
-                <div className="quote-total">
+                <div className="flex justify-end gap-10 pt-[15px] text-[13px] font-bold text-[#344054]">
                   <span>Total</span>
                   <span>{formatCurrency(total, task.currency)}</span>
                 </div>
               </div>
-              <div className="quote-card-section">
-                <div className="detail-row"><span>Deliver to</span><strong>{address}</strong></div>
-                <div className="quote-terms" style={{ marginTop: 12 }}>{task.deliveryTerms}</div>
+              <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
+                <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]"><span>Deliver to</span><strong>{address}</strong></div>
+                <div className="rounded-[10px] bg-[#f7f6ff] p-[13px] text-[11px] leading-[1.6] text-[#5547a2]" style={{ marginTop: 12 }}>{task.deliveryTerms}</div>
               </div>
             </>
           )}
 
-          <div className="quote-card-section">
+          <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
 {decided ? (
-              <div className="order-highlight">
+              <div className="rounded-[10px] border border-[#abefc6] bg-[#ecfdf3] p-[14px] text-[12px] leading-[1.6] text-[#067647]">
                 This {task.kind} task was {task.decision}
                 {task.decisionAt ? ` on ${formatDateTime(task.decisionAt)}` : ""}.
                 {task.decisionNote ? <><br />Note: {task.decisionNote}</> : null}
@@ -185,7 +185,7 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
                 <h2 style={{ margin: "0 0 7px", fontSize: 16 }}>
                   {task.kind === "printing" ? "Confirm the printed products" : "Confirm the delivery"}
                 </h2>
-                <p className="muted" style={{ margin: "0 0 18px", fontSize: 12, lineHeight: 1.6 }}>
+                <p className="text-[#475467]" style={{ margin: "0 0 18px", fontSize: 12, lineHeight: 1.6 }}>
                   Review the items above. Approving moves the order to the next fulfilment stage.
                 </p>
                 <Suspense fallback={<div className="skeleton" style={{ height: 50 }} />}>
@@ -196,7 +196,7 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
           </div>
         </section>
 
-        <p className="muted" style={{ margin: "18px 0", textAlign: "center", fontSize: 11 }}>
+        <p className="text-[#475467]" style={{ margin: "18px 0", textAlign: "center", fontSize: 11 }}>
           This secure link is intended for the assigned {task.kind} partner.
         </p>
       </div>
