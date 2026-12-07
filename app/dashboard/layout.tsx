@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { DashboardShell } from "./dashboard-shell";
+import { DashboardSkeleton } from "@/components/dashboard-skeleton";
 import { requireStaff } from "@/lib/auth";
 
 export const instant = false;
@@ -10,7 +11,7 @@ export default function DashboardLayout({
   children,
 }: LayoutProps<"/dashboard">) {
   return (
-    <Suspense fallback={<div className="dashboard-main">Loading workspace…</div>}>
+    <Suspense fallback={<DashboardSkeleton />}>
       <AuthenticatedDashboardLayout params={params}>{children}</AuthenticatedDashboardLayout>
     </Suspense>
   );

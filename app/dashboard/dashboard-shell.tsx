@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, LogOut, Plus, Users, Building2, Package, FileText, Bell } from "lucide-react";
+import { ChevronDown, LogOut, Plus, Users, Building2, Package, Bell } from "lucide-react";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { logout } from "@/actions/auth";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { DashboardNavigation } from "@/components/dashboard-navigation";
-import { MediaLibraryModal } from "@/components/media-library-modal";
 import { Modal } from "@/components/modal";
 
 type Order = {
@@ -48,7 +47,6 @@ type DashboardShellProps = {
 
 export function DashboardShell({ children, email, name, isAdmin }: DashboardShellProps) {
   const [profileOpen, setProfileOpen] = useState(false);
-  const [galleryOpen, setGalleryOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -137,15 +135,6 @@ export function DashboardShell({ children, email, name, isAdmin }: DashboardShel
             <Plus size={16} strokeWidth={2.3} />
             New lead
           </Link>
-          <button
-            className="button button-secondary topbar-media-gallery"
-            type="button"
-            aria-label="Media gallery"
-            onClick={() => setGalleryOpen(true)}
-          >
-            <FileText size={16} strokeWidth={2.2} />
-            Media gallery
-          </button>
           <button
             className="button button-secondary topbar-notifications"
             aria-label="Notifications"
@@ -280,17 +269,6 @@ export function DashboardShell({ children, email, name, isAdmin }: DashboardShel
             </div>
           )}
         </Modal>
-        {galleryOpen ? (
-          <MediaLibraryModal
-            open={galleryOpen}
-            onClose={() => setGalleryOpen(false)}
-            value={[]}
-            onSelect={() => setGalleryOpen(false)}
-            accept="*/*"
-            multiple
-            maxSelect={10}
-          />
-        ) : null}
         <div className="dashboard-content">{children}</div>
       </main>
     </div>

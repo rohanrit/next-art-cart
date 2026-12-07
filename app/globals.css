@@ -31,7 +31,7 @@ button, input, select, textarea { font: inherit; }
 .public-home { min-height: 100vh; background: #fff; }
 .public-header { max-width: 1160px; margin: auto; padding: 26px 28px; display: flex; align-items: center; justify-content: space-between; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 750; letter-spacing: -.03em; }
-.brand-mark { display: block; width: 34px; height: 34px; border-radius: 11px; object-fit: cover; flex-shrink: 0; }
+.brand-mark { display: block; width: 34px; height: 34px; border: 0; background: #fff; object-fit: cover; flex-shrink: 0; }
 .home-hero { max-width: 920px; margin: 56px auto 80px; padding: 30px 28px 45px; text-align: center; }
 .eyebrow { margin: 0 0 20px; color: var(--brand); font-size: 11px; font-weight: 800; letter-spacing: .16em; }
 .home-hero h1 { max-width: 780px; margin: auto; font-size: clamp(42px, 7vw, 72px); line-height: 1.03; letter-spacing: -.065em; }
@@ -342,3 +342,30 @@ button, input, select, textarea { font: inherit; }
 .stat-icon-blue { background: #eef2ff; color: #4f46e5; }
 .stat-icon-cyan { background: #cffafe; color: #0e7490; }
 .stat-icon-green { background: #dcfce7; color: #15803d; }
+
+/* Dashboard loading skeleton */
+.skeleton-block {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #dce3ee;
+}
+.skeleton-block::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7), transparent);
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+.skeleton-dark.skeleton-block { background: rgba(255, 255, 255, .12); }
+.skeleton-dark.skeleton-block::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .22), transparent);
+}
+@keyframes skeleton-shimmer {
+  100% { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block::after { animation: none; }
+}
