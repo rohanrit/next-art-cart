@@ -5,11 +5,12 @@ import { DASHBOARD_PAGE_SIZE, pageCount, pageRange, parsePageParam } from "@/lib
 import { formatDate } from "@/lib/format";
 import { requireStaff } from "@/lib/auth";
 import { ArrowRight } from "lucide-react";
+import { DateFilter } from "@/components/dashboard-date-filter";
 
 export const instant = false;
 
 type QuotationsPageProps = {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; date_from?: string; date_to?: string }>;
 };
 
 function quotationsHref(page?: number) {
@@ -21,11 +22,18 @@ export default async function QuotationsPage({ searchParams }: QuotationsPagePro
   const requestedPage = parsePageParam(params.page);
   const { from, to } = pageRange(requestedPage);
   const { supabase } = await requireStaff();
-  const {
-    data: quotations,
-    error,
-    count,
-  } = await supabase.from("quotations").select("id,quotation_number,lead_id,status,due_date,created_at", { count: "exact" }).order("created_at", { ascending: false }).range(from, to);
+  const dateFrom = params.date_from;
+  const dateTo = params.date_to;
+  let query = supabase.from("quotations").select("id,quotation_number,lead_id,status,due_date,created_at", { count: "exact" }).order("created_at", { ascending: false }).range(from, to);
+
+  if (dateFrom) {
+    query = query.gte("created_at", dateFrom);
+  }
+  if (dateTo) {
+    query = query.lte("created_at", dateTo);
+  }
+
+  const { data: quotations, error, count } = await query;
 
   if (error) {
     throw new Error(`Could not load quotations: ${error.message}`);
@@ -66,6 +74,9 @@ export default async function QuotationsPage({ searchParams }: QuotationsPagePro
         >
           Choose an enquiry
         </Link>
+      </div>
+      <div className="mb-4 ml-auto max-[680px]:ml-0">
+        <DateFilter defaultFrom={dateFrom} defaultTo={dateTo} />
       </div>
       <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]">
         {quotations?.length ? (
@@ -123,7 +134,14 @@ export default async function QuotationsPage({ searchParams }: QuotationsPagePro
           <div className="px-4 py-[30px] text-center text-[12px] leading-[1.6] text-[#475467]">No quotations yet. Start by choosing an enquiry.</div>
         )}
       </section>
-      <DashboardPagination basePath="/dashboard/quotations" page={requestedPage} totalPages={totalPages} totalCount={totalCount} pageSize={DASHBOARD_PAGE_SIZE} />
+      <DashboardPagination
+        basePath="/dashboard/quotations"
+        page={requestedPage}
+        totalPages={totalPages}
+        totalCount={totalCount}
+        pageSize={DASHBOARD_PAGE_SIZE}
+        params={{ filter: undefined, date_from: dateFrom, date_to: dateTo }}
+      />
     </>
   );
 }

@@ -7,13 +7,14 @@ import { formatDate } from "@/lib/format";
 import { requireStaff } from "@/lib/auth";
 import { completionPercent, currentLabel, stageLabel } from "@/lib/order-workflow";
 import { ArrowRight } from "lucide-react";
+import { DateFilter } from "@/components/dashboard-date-filter";
 
 export const instant = false;
 
 const NEAR_DEADLINE_DAYS = 7;
 
 type OrdersPageProps = {
-  searchParams: Promise<{ filter?: string; q?: string; page?: string }>;
+  searchParams: Promise<{ filter?: string; q?: string; page?: string; date_from?: string; date_to?: string }>;
 };
 
 function isoDate(date: Date) {
@@ -53,6 +54,9 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
   const { from, to } = pageRange(requestedPage);
   const nearDeadline = isoDate(addDays(new Date(), NEAR_DEADLINE_DAYS));
   const { supabase } = await requireStaff();
+  const dateFrom = params.date_from;
+  const dateTo = params.date_to;
+  const [isLoading, setIsLoading] = useState(false);
 
   let query = supabase
     .from("orders")
@@ -68,6 +72,15 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
 
   if (search) {
     query = query.or(`order_number.ilike.%${search}%,customer_name.ilike.%${search}%,customer_email.ilike.%${search}%`);
+  }
+
+  if (dateFrom || dateTo) {
+    if (dateFrom) {
+      query = query.gte("created_at", dateFrom);
+    }
+    if (dateTo) {
+      query = query.lte("created_at", dateTo);
+    }
   }
 
   query = query
@@ -128,9 +141,18 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
             );
           })}
         </div>
+
+        <DateFilter defaultFrom={dateFrom} defaultTo={dateTo} />
         <form className="flex items-center gap-2 max-[680px]:w-full" action="/dashboard/orders" method="get">
           {filter ? <input type="hidden" name="filter" value={filter} /> : null}
-          <input className="min-h-[42px] min-w-0 flex-1 max-w-[260px] rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a] max-[680px]:max-w-none" type="text" name="q" defaultValue={search} placeholder="Search order or customer" aria-label="Search orders" />
+          <input
+            className="min-h-[42px] min-w-0 flex-1 max-w-[260px] rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a] max-[680px]:max-w-none"
+            type="text"
+            name="q"
+            defaultValue={search}
+            placeholder="Search order or customer"
+            aria-label="Search orders"
+          />
           <button
             className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-[9px] border border-[#b8c4d4] bg-white px-4 text-[13px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
             type="submit"

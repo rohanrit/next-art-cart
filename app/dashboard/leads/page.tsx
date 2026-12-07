@@ -5,11 +5,12 @@ import { DASHBOARD_PAGE_SIZE, pageCount, pageRange, parsePageParam } from "@/lib
 import { formatDate } from "@/lib/format";
 import { requireStaff } from "@/lib/auth";
 import { ArrowRight } from "lucide-react";
+import { DateFilter } from "@/components/dashboard-date-filter";
 
 export const instant = false;
 
 type LeadsPageProps = {
-  searchParams: Promise<{ filter?: string; page?: string }>;
+  searchParams: Promise<{ filter?: string; page?: string; date_from?: string; date_to?: string }>;
 };
 
 const FILTERS = [
@@ -32,10 +33,19 @@ export default async function LeadsPage({ searchParams }: LeadsPageProps) {
   const requestedPage = parsePageParam(params.page);
   const { from, to } = pageRange(requestedPage);
   const { supabase } = await requireStaff();
+  const dateFrom = params.date_from;
+  const dateTo = params.date_to;
   let query = supabase.from("leads").select("id,enquiry_number,name,email,whatsapp_number,country_code,product_interest,status,target_date,created_at,orders(id)", { count: "exact" });
 
   if (filter === "hot") query = query.eq("status", "qualified");
   if (filter === "unattained") query = query.eq("status", "new");
+
+  if (dateFrom) {
+    query = query.gte("created_at", dateFrom);
+  }
+  if (dateTo) {
+    query = query.lte("created_at", dateTo);
+  }
 
   query = query
     .order(filter === "hot" ? "target_date" : "created_at", {
@@ -95,6 +105,9 @@ export default async function LeadsPage({ searchParams }: LeadsPageProps) {
             </Link>
           );
         })}
+        <div className="ml-auto max-[680px]:ml-0">
+          <DateFilter defaultFrom={dateFrom} defaultTo={dateTo} />
+        </div>
       </div>
       <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]">
         {leads?.length ? (
@@ -164,7 +177,14 @@ export default async function LeadsPage({ searchParams }: LeadsPageProps) {
           </div>
         )}
       </section>
-      <DashboardPagination basePath="/dashboard/leads" page={requestedPage} totalPages={totalPages} totalCount={totalCount} pageSize={DASHBOARD_PAGE_SIZE} params={{ filter: filter ?? undefined }} />
+      <DashboardPagination
+        basePath="/dashboard/leads"
+        page={requestedPage}
+        totalPages={totalPages}
+        totalCount={totalCount}
+        pageSize={DASHBOARD_PAGE_SIZE}
+        params={{ filter: filter ?? undefined, date_from: dateFrom, date_to: dateTo }}
+      />
     </>
   );
 }
