@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { ArrowRight, Mail, ReceiptText, ShoppingBag } from "lucide-react";
 import { requireStaff } from "@/lib/auth";
+import { stageLabel } from "@/lib/order-workflow";
 
 export const instant = false;
 
@@ -12,14 +13,34 @@ type DashboardPageProps = {
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
   const params = await searchParams;
   const { supabase } = await requireStaff();
-  const [leadsCount, quotesCount, ordersCount, recentLeads, notifications] = await Promise.all([
+  const [
+    leadsCount,
+    quotesCount,
+    ordersCount,
+    latestLeads,
+    unattendedLeads,
+    deadlineOrders,
+    notifications,
+  ] = await Promise.all([
     supabase.from("leads").select("*", { count: "exact", head: true }),
     supabase.from("quotations").select("*", { count: "exact", head: true }),
     supabase.from("orders").select("*", { count: "exact", head: true }),
     supabase
       .from("leads")
-      .select("id,enquiry_number,name,email,status,target_date,created_at")
+      .select("id,enquiry_number,name,email,status,target_date,created_at,orders(id)")
       .order("created_at", { ascending: false })
+      .limit(5),
+    supabase
+      .from("leads")
+      .select("id,enquiry_number,name,email,status,target_date,created_at,orders(id)")
+      .eq("status", "new")
+      .order("created_at", { ascending: false })
+      .limit(5),
+    supabase
+      .from("orders")
+      .select("id,order_number,customer_name,due_date,workflow_stage,status")
+      .neq("workflow_stage", "completed")
+      .order("due_date", { ascending: true })
       .limit(5),
     supabase
       .from("admin_notifications")
@@ -28,7 +49,15 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       .limit(6),
   ]);
 
-  const results = [leadsCount, quotesCount, ordersCount, recentLeads, notifications];
+  const results = [
+    leadsCount,
+    quotesCount,
+    ordersCount,
+    latestLeads,
+    unattendedLeads,
+    deadlineOrders,
+    notifications,
+  ];
   const failed = results.find((result) => result.error);
   if (failed?.error) {
     console.error("Could not load dashboard data.", failed.error);
@@ -42,7 +71,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           <h1>Overview</h1>
           <p>Here’s what’s happening across your workflow.</p>
         </div>
-        <Link className="button button-primary" href="/dashboard/leads">View enquiries</Link>
+        <Link className="button button-primary" href="/dashboard/leads">View leads</Link>
       </div>
       {params.notificationError && (
         <div className="notice-banner" role="status">
@@ -52,10 +81,10 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       <div className="notice-banner">
         Customer emails are processed automatically every 10 minutes. If delivery is unavailable,
         check the email-provider environment variables and outbox status.
-      </div>
+      </div>  
       <section className="stats-grid" aria-label="Workflow totals">
         <article className="stat-card">
-          <span className="stat-card-heading"><span className="stat-label">Total enquiries</span><span className="stat-icon stat-icon-blue"><Mail size={18} /></span></span>
+          <span className="stat-card-heading"><span className="stat-label">Total leads</span><span className="stat-icon stat-icon-blue"><Mail size={18} /></span></span>
           <strong className="stat-value">{leadsCount.count ?? 0}</strong>
         </article>
         <article className="stat-card">
@@ -70,50 +99,105 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       <div className="dashboard-grid">
         <section className="panel">
           <div className="panel-heading">
-            <h2>Recent enquiries</h2>
-            <Link href="/dashboard/leads">All enquiries <ArrowRight size={12} strokeWidth={2.2} aria-hidden="true" /></Link>
+            <h2>Leads</h2>
+            <Link href="/dashboard/leads">All leads <ArrowRight size={12} strokeWidth={2.2} aria-hidden="true" /></Link>
           </div>
-          {recentLeads.data?.length ? (
-            <div className="table-wrap">
-              <table className="data-table">
-                <thead>
-                  <tr><th>Enquiry</th><th>Customer</th><th>Needed by</th><th>Status</th></tr>
-                </thead>
-                <tbody>
-                  {recentLeads.data.map((lead) => (
-                    <tr key={lead.id}>
-                      <td>{lead.enquiry_number}</td>
-                      <td>{lead.name}<br /><span className="muted">{lead.email}</span></td>
-                      <td>{formatDate(lead.target_date)}</td>
-                      <td><span className={`status-pill status-${lead.status}`}>{lead.status}</span></td>
-                    </tr>
+          <div className="panel-body grid gap-5">
+            <div className="grid gap-2">
+              <h3 className="m-0 text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-400">Latest leads</h3>
+              {latestLeads.data?.length ? (
+                <ul className="m-0 grid list-none gap-2 p-0">
+                  {latestLeads.data.map((lead) => (
+                    <li key={lead.id} className="flex items-start justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5">
+                      <div className="min-w-0">
+                        <p className="m-0 text-[12.5px] font-semibold text-slate-700">{lead.enquiry_number} · {lead.name}</p>
+                        <p className="m-0 mt-1 text-[10.5px] text-slate-400">
+                          Needed by {formatDate(lead.target_date)} · <span className={`status-pill status-${lead.status}`}>{lead.status}</span>
+                        </p>
+                      </div>
+                      {lead.orders && lead.orders.length > 0 ? (
+                        <Link className="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100" href={`/dashboard/orders/${lead.orders[0].id}`}>View order</Link>
+                      ) : (
+                        <Link className="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100" href={`/dashboard/quotations/new?lead=${lead.id}`}>Create quote</Link>
+                      )}
+                    </li>
                   ))}
-                </tbody>
-              </table>
+                </ul>
+              ) : (
+                <p className="m-0 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-4 text-center text-[11.5px] text-slate-400">No leads yet.</p>
+              )}
             </div>
-          ) : (
-            <div className="empty-state">No enquiries yet. New submissions will appear here.</div>
-          )}
+            <div className="grid gap-2">
+              <h3 className="m-0 text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-400">Unattended leads</h3>
+              {unattendedLeads.data?.length ? (
+                <ul className="m-0 grid list-none gap-2 p-0">
+                  {unattendedLeads.data.map((lead) => (
+                    <li key={lead.id} className="flex items-start justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5">
+                      <div className="min-w-0">
+                        <p className="m-0 text-[12.5px] font-semibold text-slate-700">{lead.enquiry_number} · {lead.name}</p>
+                        <p className="m-0 mt-1 text-[10.5px] text-slate-400">
+                          Needed by {formatDate(lead.target_date)} · <span className={`status-pill status-${lead.status}`}>{lead.status}</span>
+                        </p>
+                      </div>
+                      {lead.orders && lead.orders.length > 0 ? (
+                        <Link className="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100" href={`/dashboard/orders/${lead.orders[0].id}`}>View order</Link>
+                      ) : (
+                        <Link className="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100" href={`/dashboard/quotations/new?lead=${lead.id}`}>Create quote</Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="m-0 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-4 text-center text-[11.5px] text-slate-400">No unattended leads.</p>
+              )}
+            </div>
+          </div>
         </section>
         <section className="panel">
-          <div className="panel-heading"><h2>Admin activity</h2></div>
-          {notifications.data?.length ? (
-            <div className="panel-body notification-list">
-              {notifications.data.map((notification) => (
-                <article className="notification-item" key={notification.id}>
-                  <span className="notification-dot" />
-                  <div>
-                    <p>{notification.message}</p>
-                    <time>{formatDateTime(notification.created_at)}</time>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="empty-state">No admin activity to show.</div>
-          )}
+          <div className="panel-heading">
+            <h2>Orders</h2>
+            <Link href="/dashboard/orders">All orders <ArrowRight size={12} strokeWidth={2.2} aria-hidden="true" /></Link>
+          </div>
+          <div className="panel-body grid gap-2">
+            <h3 className="m-0 text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-400">Live orders by deadline</h3>
+            {deadlineOrders.data?.length ? (
+              <ul className="m-0 grid list-none gap-2 p-0">
+                {deadlineOrders.data.map((order) => (
+                  <li key={order.id} className="flex items-start justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5">
+                    <div className="min-w-0">
+                      <p className="m-0 text-[12.5px] font-semibold text-slate-700">{order.order_number} · {order.customer_name}</p>
+                      <p className="m-0 mt-1 text-[10.5px] text-slate-400">
+                        Due {formatDate(order.due_date)} · {stageLabel(order.workflow_stage)}
+                      </p>
+                    </div>
+                    <Link className="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100" href={`/dashboard/orders/${order.id}`}>View order</Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="m-0 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-4 text-center text-[11.5px] text-slate-400">No live orders.</p>
+            )}
+          </div>
         </section>
       </div>
+      <section className="panel mt-4">
+        <div className="panel-heading"><h2>Admin activity</h2></div>
+        {notifications.data?.length ? (
+          <div className="panel-body notification-list">
+            {notifications.data.map((notification) => (
+              <article className="notification-item" key={notification.id}>
+                <span className="notification-dot" />
+                <div>
+                  <p>{notification.message}</p>
+                  <time>{formatDateTime(notification.created_at)}</time>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state">No admin activity to show.</div>
+        )}
+      </section>
     </>
   );
 }
