@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { enquirySources } from "@/lib/enquiry-options";
 import { EnquiryForm } from "./enquiry-form";
 import { getStaffSession } from "@/lib/auth";
@@ -18,7 +19,7 @@ export default async function EnquiryPage({ searchParams }: EnquiryPageProps) {
     <main className="mx-auto my-[35px] mb-20 w-[min(calc(100%-32px),780px)]">
       <header className="mx-auto flex max-w-[1160px] items-center justify-between px-7 py-[26px]" style={{ padding: "0 0 30px" }}>
         <Link className="inline-flex items-center gap-[10px] text-[17px] font-bold tracking-[-0.03em]" href="/">
-          <img className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/theartcart-logo.png" alt="TheArtCart logo" width={34} height={34} />
+          <Image className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/theartcart-logo.png" alt="TheArtCart logo" width={34} height={34} />
           <span>TheArtCart</span>
         </Link>
         <Link className="font-bold text-brand" href={isStaff ? "/dashboard" : "/login"}>

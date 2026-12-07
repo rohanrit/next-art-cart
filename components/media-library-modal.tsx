@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type ChangeEvent } from "react";
+import Image from "next/image";
 import { Check, FileText, Search, Upload, X } from "lucide-react";
 import {
   isImageAsset,
@@ -32,18 +33,7 @@ function toPaths(value: string | string[] | null): string[] {
   return value ? [value] : [];
 }
 
-export function MediaLibraryModal({
-  open,
-  onClose,
-  value,
-  onSelect,
-  accept = "*/*",
-  disabled = false,
-  multiple = false,
-  maxSelect,
-  scope = "general",
-  projectId = null,
-}: {
+type MediaLibraryModalProps = {
   open: boolean;
   onClose: () => void;
   value: string | string[] | null;
@@ -54,19 +44,33 @@ export function MediaLibraryModal({
   maxSelect?: number;
   scope?: MediaScope;
   projectId?: string | null;
-}) {
+};
+
+export function MediaLibraryModal(props: MediaLibraryModalProps) {
+  if (!props.open) return null;
+  return <MediaLibraryModalContent {...props} />;
+}
+
+function MediaLibraryModalContent({
+  open,
+  onClose,
+  value,
+  onSelect,
+  accept = "*/*",
+  disabled = false,
+  multiple = false,
+  maxSelect,
+  scope = "general",
+  projectId = null,
+}: MediaLibraryModalProps) {
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [assets, setAssets] = useState<MediaAssetRow[]>([]);
   const [previews, setPreviews] = useState<Record<string, string | null>>({});
-  const [pendingSelection, setPendingSelection] = useState<string[]>([]);
+  const [pendingSelection, setPendingSelection] = useState<string[]>(() => toPaths(value));
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (open) setPendingSelection(toPaths(value));
-  }, [open, value]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedQuery(query), 250);
@@ -122,7 +126,10 @@ export function MediaLibraryModal({
 
   useEffect(() => {
     if (!open) return;
-    void load(true, 0);
+    const timer = window.setTimeout(() => {
+      void load(true, 0);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [open, load]);
 
   useEffect(() => {
@@ -220,7 +227,7 @@ export function MediaLibraryModal({
                     }}
                   >
                     {previewUrl && isImageAsset(asset) ? (
-                      <img className="h-[100px] w-full rounded-lg border border-slate-200 bg-white object-contain" src={previewUrl} alt={asset.file_name} />
+                      <Image className="h-[100px] w-full rounded-lg border border-slate-200 bg-white object-contain" src={previewUrl} alt={asset.file_name} width={200} height={100} />
                     ) : (
                       <span className="grid h-[100px] place-items-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-slate-400"><FileText size={22} /></span>
                     )}

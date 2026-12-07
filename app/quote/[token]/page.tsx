@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
@@ -72,7 +73,7 @@ export default async function CustomerQuotePage({ params }: CustomerQuotePagePro
       <div className="mx-auto w-[min(100%,800px)]">
         <header className="mx-auto flex max-w-[1160px] items-center justify-between px-7 py-[26px]" style={{ maxWidth: "none", padding: 0 }}>
           <Link className="inline-flex items-center gap-[10px] text-[17px] font-bold tracking-[-0.03em]" href="/">
-            <img className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/theartcart-logo.png" alt="TheArtCart logo" width={34} height={34} />
+            <Image className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/theartcart-logo.png" alt="TheArtCart logo" width={34} height={34} />
             <span>TheArtCart</span>
           </Link>
           <span className={`inline-flex items-center rounded-full border px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${approved ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]"}`}>{approved ? "Approved" : "Awaiting approval"}</span>

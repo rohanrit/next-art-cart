@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
@@ -11,6 +12,26 @@ export const instant = false;
 type PartnerPageProps = {
   params: Promise<{ kind: string; token: string }>;
 };
+
+function parseDraftUrls(value: string | null | undefined): string[] {
+  const raw = value?.trim() ?? "";
+  if (!raw) return [];
+  if (raw.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+      }
+    } catch {
+      // fall through to single value
+    }
+  }
+  return [raw];
+}
+
+function isImageUrl(url: string): boolean {
+  return /\.(png|jpe?g|gif|webp|bmp|svg)(\?.*)?$/i.test(url);
+}
 
 const taskSchema = z.object({
   kind: z.enum(["printing", "delivery"]),
@@ -56,6 +77,7 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
   const task = parsed.data;
   if (task.kind !== kind) notFound();
   const decided = task.decision !== null;
+  const draftUrls = parseDraftUrls(task.designDraftPath);
   const title = task.kind === "printing" ? "Printing approval" : "Delivery approval";
   const total = task.items.reduce((sum, item) => sum + item.lineTotal, 0);
   const address = [
@@ -71,7 +93,7 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
       <div className="mx-auto w-[min(100%,800px)]">
         <header className="mx-auto flex max-w-[1160px] items-center justify-between px-7 py-[26px]" style={{ maxWidth: "none", padding: 0 }}>
           <Link className="inline-flex items-center gap-[10px] text-[17px] font-bold tracking-[-0.03em]" href="/">
-            <img className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/theartcart-logo.png" alt="TheArtCart logo" width={34} height={34} />
+            <Image className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/theartcart-logo.png" alt="TheArtCart logo" width={34} height={34} />
             <span>TheArtCart</span>
           </Link>
           <span className={`status-pill ${decided ? (task.decision === "approved" ? "status-approved" : "status-rejected") : "status-submitted"}`}>
@@ -101,25 +123,34 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
                     <span className="block text-[13px] font-bold text-[#344054]">Approved design to print</span>
                     <p className="text-[#475467]">Use this approved artwork for all listed products.</p>
                   </div>
-                  {task.designDraftPath ? (
-                    <a className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]" href={task.designDraftPath} target="_blank" rel="noreferrer">
-                      Open full size
-                    </a>
-                  ) : null}
                 </div>
-                {task.designDraftPath ? (
-                  /(\.(png|jpe?g|webp|gif)(\?.*)?$|^https:\/\/.*\/.*\.(png|jpe?g|webp|gif))/i.test(task.designDraftPath) ? (
-                    <div className="grid min-h-[220px] place-items-center overflow-hidden rounded-xl border border-line bg-[#f8fafc]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={task.designDraftPath}
-                        alt="Approved design for printing"
-                        className="block max-h-[520px] w-full object-contain"
-                      />
-                    </div>
-                  ) : (
-                    <p className="text-[#475467]">The approved design file is available using the full-size link.</p>
-                  )
+                {draftUrls.length > 0 ? (
+                  <div className="grid gap-3">
+                    {draftUrls.map((draftUrl, index) => (
+                      <div key={`${draftUrl}-${index}`} className="grid gap-2">
+                        <a
+                          className="inline-flex min-h-11 items-center justify-center gap-[10px] justify-self-start rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
+                          href={draftUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {draftUrls.length > 1 ? `Open file ${index + 1}` : "Open full size"}
+                        </a>
+                        {isImageUrl(draftUrl) ? (
+                          <div className="grid min-h-[220px] place-items-center overflow-hidden rounded-xl border border-line bg-[#f8fafc]">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={draftUrl}
+                              alt={`Approved design ${index + 1} for printing`}
+                              className="block max-h-[520px] w-full object-contain"
+                            />
+                          </div>
+                        ) : (
+                          <p className="text-[#475467]">The approved design file is available using the full-size link.</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 ) : (
                   <div className="mb-[19px] rounded-[10px] border border-[#f5b84b] bg-[#fffaeb] px-[14px] py-3 text-[12px] leading-[1.5] text-[#7c2d12]">No approved design draft is attached to this order.</div>
                 )}

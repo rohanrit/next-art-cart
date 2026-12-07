@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -10,6 +11,26 @@ export const instant = false;
 type DesignPageProps = {
   params: Promise<{ token: string }>;
 };
+
+function parseDraftUrls(value: string): string[] {
+  const raw = value?.trim() ?? "";
+  if (!raw) return [];
+  if (raw.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+      }
+    } catch {
+      // fall through to single value
+    }
+  }
+  return [raw];
+}
+
+function isImageUrl(url: string): boolean {
+  return /\.(png|jpe?g|gif|webp|bmp|svg)(\?.*)?$/i.test(url);
+}
 
 const designTaskSchema = z.object({
   kind: z.enum(["design"]),
@@ -40,13 +61,14 @@ export default async function DesignPage({ params }: DesignPageProps) {
 
   const task = parsed.data;
   const decided = task.decision !== null;
+  const draftUrls = parseDraftUrls(task.designDraftPath);
   const title = "Design approval";
   return (
     <main className="min-h-screen bg-[#f7f8fb] px-5 pb-[70px] pt-9">
       <div className="mx-auto w-[min(100%,800px)]">
         <header className="mx-auto flex max-w-[1160px] items-center justify-between px-7 py-[26px]" style={{ maxWidth: "none", padding: 0 }}>
           <Link className="inline-flex items-center gap-[10px] text-[17px] font-bold tracking-[-0.03em]" href="/">
-            <img className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/theartcart-logo.png" alt="TheArtCart logo" width={34} height={34} />
+            <Image className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/theartcart-logo.png" alt="TheArtCart logo" width={34} height={34} />
             <span>TheArtCart</span>
           </Link>
           <span className={`status-pill ${decided ? (task.decision === "approved" ? "status-approved" : "status-rejected") : "status-submitted"}`}>
@@ -74,18 +96,31 @@ export default async function DesignPage({ params }: DesignPageProps) {
                 <span className="block text-[13px] font-bold text-[#344054]">Design draft</span>
                 <p className="muted design-section-copy">Review the artwork before approving or requesting changes.</p>
               </div>
-              <a className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]" href={task.designDraftPath} target="_blank" rel="noreferrer">
-                Open full size
-              </a>
             </div>
-            {/(\.(png|jpe?g|webp|gif)(\?.*)?$|^https:\/\/.*\/.*\.(png|jpe?g|webp|gif))/i.test(task.designDraftPath) ? (
-              <div className="grid min-h-[220px] place-items-center overflow-hidden rounded-xl border border-line bg-[#f8fafc]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={task.designDraftPath}
-                  alt="Draft design for client approval"
-                  className="block max-h-[520px] w-full object-contain"
-                />
+            {draftUrls.length > 0 ? (
+              <div className="grid gap-3">
+                {draftUrls.map((draftUrl, index) => (
+                  <div key={`${draftUrl}-${index}`} className="grid gap-2">
+                    <a
+                      className="inline-flex min-h-11 items-center justify-center gap-[10px] justify-self-start rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
+                      href={draftUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {draftUrls.length > 1 ? `Open file ${index + 1}` : "Open full size"}
+                    </a>
+                    {isImageUrl(draftUrl) ? (
+                      <div className="grid min-h-[220px] place-items-center overflow-hidden rounded-xl border border-line bg-[#f8fafc]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={draftUrl}
+                          alt={`Draft design ${index + 1} for client approval`}
+                          className="block max-h-[520px] w-full object-contain"
+                        />
+                      </div>
+                    ) : null}
+                  </div>
+                ))}
               </div>
             ) : null}
             <div className="grid grid-cols-[110px_minmax(0,1fr)] items-start gap-3 rounded-[10px] bg-[#f7f6ff] p-[13px] text-[12px] leading-[1.6] text-[#5547a2] max-[680px]:grid-cols-1 max-[680px]:gap-1">

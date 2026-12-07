@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { io } from "next/cache";
 import { ArrowRight } from "lucide-react";
 import { getStaffSession } from "@/lib/auth";
@@ -11,7 +12,7 @@ export default function Home() {
     <main className="min-h-screen bg-white">
       <header className="mx-auto flex max-w-[1160px] items-center justify-between px-7 py-[26px]">
         <Link className="inline-flex items-center gap-[10px] text-[17px] font-bold tracking-[-0.03em]" href="/">
-          <img className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/theartcart-logo.png" alt="TheArtCart logo" width={34} height={34} />
+          <Image className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/theartcart-logo.png" alt="TheArtCart logo" width={34} height={34} />
           <span>TheArtCart</span>
         </Link>
         <Suspense fallback={<HomeAccountLink isStaff={false} />}>
