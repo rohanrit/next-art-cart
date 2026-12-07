@@ -61,11 +61,11 @@ export function DateSelect({ id, name, label, defaultValue, required, disabled }
   const isoValue = year && month && safeDay ? `${year}-${month}-${safeDay}` : "";
 
   return (
-    <div className="field">
+    <div className="mb-4 grid gap-[7px]">
       {label ? <label htmlFor={`${id}-day`}>{label}</label> : null}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr 1fr", gap: 8 }}>
         <select
-          className="select"
+          className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
           id={`${id}-day`}
           value={safeDay}
           onChange={(e) => setDay(e.target.value)}
@@ -79,7 +79,7 @@ export function DateSelect({ id, name, label, defaultValue, required, disabled }
           ))}
         </select>
         <select
-          className="select"
+          className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
           id={`${id}-month`}
           value={month}
           onChange={(e) => setMonth(e.target.value)}
@@ -93,7 +93,7 @@ export function DateSelect({ id, name, label, defaultValue, required, disabled }
           ))}
         </select>
         <select
-          className="select"
+          className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
           id={`${id}-year`}
           value={year}
           onChange={(e) => setYear(e.target.value)}

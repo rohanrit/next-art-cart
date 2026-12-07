@@ -124,36 +124,36 @@ export function NewQuotationForm({ lead, products }: NewQuotationFormProps) {
   }
 
   return (
-    <form className="form-card" onSubmit={handleSubmit}>
+    <form className="rounded-2xl border border-line bg-white p-6 shadow-[0_8px_25px_#18223008] max-[680px]:p-[17px]" onSubmit={handleSubmit}>
       <input type="hidden" name="leadId" value={lead.id} />
 
-      <section className="detail-card" style={{ marginBottom: 8 }}>
+      <section className="rounded-xl border border-dashboard-border bg-white p-[18px] shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginBottom: 8 }}>
         <h2>Customer enquiry</h2>
-        <div className="detail-row"><span>Customer</span><strong>{lead.name}</strong></div>
-        <div className="detail-row"><span>Email</span><strong>{lead.email}</strong></div>
-        <div className="detail-row"><span>Needed by</span><strong>{formatDate(lead.target_date)}</strong></div>
-        <div className="detail-row"><span>Theme</span><strong>{lead.theme}</strong></div>
-        <div className="detail-row"><span>Interest</span><strong>{lead.product_interest || "—"}</strong></div>
+        <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0"><span>Customer</span><strong>{lead.name}</strong></div>
+        <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0"><span>Email</span><strong>{lead.email}</strong></div>
+        <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0"><span>Needed by</span><strong>{formatDate(lead.target_date)}</strong></div>
+        <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0"><span>Theme</span><strong>{lead.theme}</strong></div>
+        <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0"><span>Interest</span><strong>{lead.product_interest || "—"}</strong></div>
       </section>
 
-      <h2 className="form-section-title" style={{ marginTop: 24 }}>Quotation details</h2>
-      <div className="form-grid">
+      <h2 className="mb-[14px] mt-[9px] border-b border-line pb-[10px] text-[13px] font-bold" style={{ marginTop: 24 }}>Quotation details</h2>
+      <div className="grid grid-cols-2 gap-x-[14px] gap-y-0 max-[680px]:grid-cols-1">
         <DateInput id="dueDate" name="dueDate" label="Deadline *" defaultValue={lead.target_date} required />
         <DateInput id="promisedDate" name="promisedDate" label="Delivery date" />
-        <div className="field field-wide">
+        <div className="col-span-full mb-4 grid gap-[7px] max-[680px]:col-auto">
           <label htmlFor="customizationBrief">Customization brief</label>
-          <textarea className="textarea" id="customizationBrief" name="customizationBrief" maxLength={4000} />
+          <textarea className="min-h-[95px] w-full resize-y rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="customizationBrief" name="customizationBrief" maxLength={4000} />
         </div>
       </div>
 
-      <h2 className="form-section-title">Catalogue products</h2>
+      <h2 className="mb-[14px] mt-[9px] border-b border-line pb-[10px] text-[13px] font-bold">Catalogue products</h2>
       {products.length ? (
         <>
-          <div className="product-search">
-            <div className="field" style={{ marginBottom: 0 }}>
+          <div className="relative">
+            <div className="mb-4 grid gap-[7px]" style={{ marginBottom: 0 }}>
               <label htmlFor="productSearch">Search and add catalogue product</label>
               <input
-                className="input"
+                className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
                 id="productSearch"
                 value={productSearch}
                 onChange={(event) => {
@@ -166,10 +166,10 @@ export function NewQuotationForm({ lead, products }: NewQuotationFormProps) {
               />
             </div>
             {searchOpen && productSearch.trim() ? (
-              <div className="product-search-results">
+              <div className="absolute left-0 right-0 top-full z-[5] mt-1 overflow-hidden rounded-[9px] border border-line bg-white shadow-[0_12px_30px_#18223018]">
                 {filteredProducts.length ? filteredProducts.slice(0, 8).map((product) => (
                   <button
-                    className="product-search-result"
+                    className="flex w-full items-center justify-between gap-3 border-0 border-b border-[#edf0f4] bg-white px-3 py-[10px] text-left last:border-b-0 hover:bg-[#f8f7ff]"
                     type="button"
                     key={product.id}
                     onClick={() => addProduct(product.id)}
@@ -178,31 +178,31 @@ export function NewQuotationForm({ lead, products }: NewQuotationFormProps) {
                       <strong>{product.name}</strong>
                       <small>{product.product_code} · {product.category} · {formatCurrency(product.unit_price)}</small>
                     </span>
-                    <span className="add-product-label">Add</span>
+                    <span className="text-[11px] font-extrabold text-brand">Add</span>
                   </button>
                 )) : (
-                  <p className="muted product-search-empty">No matching catalogue products.</p>
+                  <p className="m-0 p-3 text-[11px] text-[#475467]">No matching catalogue products.</p>
                 )}
               </div>
             ) : null}
           </div>
 
           {selectedIds.length ? (
-            <div className="selected-product-list">
+            <div className="mt-[10px] grid gap-2">
               {selectedIds.map((id) => {
                 const product = products.find((item) => item.id === id);
                 if (!product) return null;
                 const entry = selection[id];
                 return (
-                  <div className="selected-product" key={id}>
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-[9px] border border-line bg-[#fcfcfe] px-[11px] py-[10px] max-[680px]:grid-cols-1" key={id}>
                     <input type="hidden" name="productIds" value={id} />
                     <div>
                       <strong>{product.name}</strong>
                       <small>{product.product_code} · {formatCurrency(product.unit_price)} each</small>
                     </div>
-                    <div className="selected-product-actions">
+                    <div className="flex items-center gap-2 max-[680px]:w-full">
                       <input
-                        className="input"
+                        className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
                         aria-label={`Quantity for ${product.name}`}
                         name={`quantity_${id}`}
                         type="number"
@@ -212,7 +212,7 @@ export function NewQuotationForm({ lead, products }: NewQuotationFormProps) {
                         onChange={(event) => updateSelection(id, { quantity: event.target.value })}
                       />
                       <button
-                        className="button button-quiet"
+                        className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
                         type="button"
                         onClick={() => removeProduct(id)}
                       >
@@ -228,19 +228,19 @@ export function NewQuotationForm({ lead, products }: NewQuotationFormProps) {
           )}
         </>
       ) : (
-        <div className="notice-banner">No active products are in the catalogue. Add products before creating a quotation.</div>
+        <div className="mb-[19px] rounded-[10px] border border-[#f5b84b] bg-[#fffaeb] px-[14px] py-3 text-[12px] leading-[1.5] text-[#7c2d12]">No active products are in the catalogue. Add products before creating a quotation.</div>
       )}
 
-      <h2 className="form-section-title">Pricing</h2>
-      <div className="form-grid">
-        <div className="field">
+      <h2 className="mb-[14px] mt-[9px] border-b border-line pb-[10px] text-[13px] font-bold">Pricing</h2>
+      <div className="grid grid-cols-2 gap-x-[14px] gap-y-0 max-[680px]:grid-cols-1">
+        <div className="mb-4 grid gap-[7px]">
           <label htmlFor="subtotalDisplay">Subtotal</label>
-          <input className="input" id="subtotalDisplay" value={formatCurrency(subtotal)} readOnly />
+          <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="subtotalDisplay" value={formatCurrency(subtotal)} readOnly />
         </div>
-        <div className="field">
+        <div className="mb-4 grid gap-[7px]">
           <label htmlFor="discountAmount">Discount</label>
           <input
-            className="input"
+            className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
             id="discountAmount"
             name="discountAmount"
             type="number"
@@ -250,10 +250,10 @@ export function NewQuotationForm({ lead, products }: NewQuotationFormProps) {
             onChange={(event) => setDiscount(event.target.value)}
           />
         </div>
-        <div className="field">
+        <div className="mb-4 grid gap-[7px]">
           <label htmlFor="packagingAmount">Packaging</label>
           <input
-            className="input"
+            className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
             id="packagingAmount"
             name="packagingAmount"
             type="number"
@@ -263,10 +263,10 @@ export function NewQuotationForm({ lead, products }: NewQuotationFormProps) {
             onChange={(event) => setPackaging(event.target.value)}
           />
         </div>
-        <div className="field">
+        <div className="mb-4 grid gap-[7px]">
           <label htmlFor="taxAmount">Tax</label>
           <input
-            className="input"
+            className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
             id="taxAmount"
             name="taxAmount"
             type="number"
@@ -276,20 +276,20 @@ export function NewQuotationForm({ lead, products }: NewQuotationFormProps) {
             onChange={(event) => setTax(event.target.value)}
           />
         </div>
-        <div className="field">
+        <div className="mb-4 grid gap-[7px]">
           <label htmlFor="totalDisplay">Total amount *</label>
-          <input className="input" id="totalDisplay" value={formatCurrency(total)} readOnly />
+          <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="totalDisplay" value={formatCurrency(total)} readOnly />
         </div>
       </div>
       <input type="hidden" name="subtotal" value={subtotal} />
       <input type="hidden" name="totalAmount" value={total} />
 
-      <h2 className="form-section-title">Payment &amp; terms</h2>
-      <div className="form-grid">
-        <div className="field">
+      <h2 className="mb-[14px] mt-[9px] border-b border-line pb-[10px] text-[13px] font-bold">Payment &amp; terms</h2>
+      <div className="grid grid-cols-2 gap-x-[14px] gap-y-0 max-[680px]:grid-cols-1">
+        <div className="mb-4 grid gap-[7px]">
           <label htmlFor="paymentStatus">Payment status</label>
           <select
-            className="select"
+            className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
             id="paymentStatus"
             name="paymentStatus"
             value={paymentStatus}
@@ -299,20 +299,20 @@ export function NewQuotationForm({ lead, products }: NewQuotationFormProps) {
             <option value="received">Received</option>
           </select>
         </div>
-        <div className="field field-wide">
+        <div className="col-span-full mb-4 grid gap-[7px] max-[680px]:col-auto">
           <label htmlFor="terms">Terms</label>
-          <textarea className="textarea" id="terms" name="terms" defaultValue={DEFAULT_TERMS} maxLength={4000} />
+          <textarea className="min-h-[95px] w-full resize-y rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="terms" name="terms" defaultValue={DEFAULT_TERMS} maxLength={4000} />
         </div>
-        <div className="field field-wide">
+        <div className="col-span-full mb-4 grid gap-[7px] max-[680px]:col-auto">
           <label htmlFor="notes">Internal notes</label>
-          <textarea className="textarea" id="notes" name="notes" maxLength={4000} />
+          <textarea className="min-h-[95px] w-full resize-y rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="notes" name="notes" maxLength={4000} />
         </div>
       </div>
 
-      {errorMessage && <p className="form-message form-message-error" role="alert">{errorMessage}</p>}
-      <div className="form-footer">
+      {errorMessage && <p className="my-[14px] rounded-[9px] bg-[#fff1f0] px-[13px] py-[11px] text-[12px] leading-[1.5] text-[#b42318]" role="alert">{errorMessage}</p>}
+      <div className="mt-5 flex items-center justify-between gap-3 max-[680px]:flex-col max-[680px]:items-stretch">
         <small>Quotation approval creates an order and may adjust the delivery date to allow 7 working days.</small>
-        <button className="button button-primary" type="submit" disabled={pending || !products.length}>
+        <button className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60" type="submit" disabled={pending || !products.length}>
           {pending ? "Creating…" : "Create draft quotation"}
         </button>
       </div>

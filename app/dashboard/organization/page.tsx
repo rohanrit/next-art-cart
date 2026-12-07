@@ -13,7 +13,7 @@ export default async function OrganizationPage() {
 
   return (
     <>
-      <div className="page-heading"><div><h1>Organization</h1><p>Business profile and support details.</p></div></div>
+      <div className="mb-6 flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch"><div><h1>Organization</h1><p>Business profile and support details.</p></div></div>
       <Suspense fallback={<div className="skeleton" style={{ height: 400 }} />}>
         <OrganizationForm
           organization={{

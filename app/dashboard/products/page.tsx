@@ -34,8 +34,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   }
 
   return (
-    <>
-      <div className="page-heading"><div><h1>Products</h1><p>Manage the catalogue used in quotations.</p></div></div>
+    <>      
       <ProductManager products={data ?? []} totalCount={totalCount} />
       <DashboardPagination
         basePath="/dashboard/products"

@@ -163,35 +163,23 @@ export async function shareOrderPartner(
 
 const designSchema = z.object({
   orderId: z.uuid(),
-  draftUrl: z.string().trim().max(2048),
-  selectedImages: z.array(
-    z.object({
-      id: z.string(),
-      file_name: z.string(),
-      mime_type: z.string(),
-      size_bytes: z.number(),
-    })
-  ).optional(),
+  draftUrls: z.array(z.string().trim().url().max(2048)).min(1).max(20),
 });
 
 export async function shareOrderDesign(
   orderId: string,
-  draftUrl = "",
-  selectedImages: Array<{ id: string; file_name: string; mime_type: string; size_bytes: number }> = []
+  draftUrls: string[]
 ): Promise<ShareDesignResult> {
-  const parsed = designSchema.safeParse({ orderId, draftUrl, selectedImages });
+  const parsed = designSchema.safeParse({ orderId, draftUrls });
   if (!parsed.success) {
-    return { error: "The design link request was not valid." };
-  }
-  if (!parsed.data.draftUrl && (!parsed.data.selectedImages || parsed.data.selectedImages.length === 0)) {
-    return { error: "Add the draft design image or file link before sharing." };
+    return { error: "Add at least one valid draft design file or URL before sharing." };
   }
 
   const { supabase } = await requireStaff();
+  const draftPathValue = JSON.stringify(parsed.data.draftUrls);
   const { data: token, error } = await supabase.rpc("create_design_share_token", {
     p_order_id: parsed.data.orderId,
-    p_design_draft_path: parsed.data.draftUrl,
-    p_selected_images: parsed.data.selectedImages,
+    p_design_draft_path: draftPathValue,
   });
 
   if (error || !token) {
