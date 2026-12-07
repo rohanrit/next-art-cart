@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, LogOut, Plus, Users, Building2, Package, FileText, Bell } from "lucide-react";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { logout } from "@/actions/auth";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { DashboardNavigation } from "@/components/dashboard-navigation";
 import { MediaLibraryModal } from "@/components/media-library-modal";
+import { Modal } from "@/components/modal";
 
 type Order = {
   id: string;
@@ -17,6 +18,26 @@ type Order = {
   workflow_stage: string;
   workflow_substep: string | null;
 };
+
+type Notification = {
+  id: string;
+  event_type: string | null;
+  message: string;
+  metadata: Record<string, unknown> | null;
+  created_at: string;
+  read_at: string | null;
+};
+
+function notificationHref(notification: Notification): { href: string; label: string } | null {
+  const meta = notification.metadata ?? {};
+  const orderId = typeof meta.orderId === "string" ? meta.orderId : null;
+  const quotationId = typeof meta.quotationId === "string" ? meta.quotationId : null;
+  const leadId = typeof meta.leadId === "string" ? meta.leadId : null;
+  if (orderId) return { href: `/dashboard/orders/${orderId}`, label: "View order" };
+  if (quotationId) return { href: `/dashboard/quotations/${quotationId}`, label: "View quotation" };
+  if (leadId) return { href: `/dashboard/leads`, label: "View enquiries" };
+  return null;
+}
 
 type DashboardShellProps = {
   children: React.ReactNode;
@@ -30,6 +51,7 @@ export function DashboardShell({ children, email, name, isAdmin }: DashboardShel
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [missedDeadlineOrders, setMissedDeadlineOrders] = useState<Order[]>([]);
   const profileRef = useRef<HTMLDivElement>(null);
   const initials = name
@@ -56,18 +78,30 @@ export function DashboardShell({ children, email, name, isAdmin }: DashboardShel
 
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
-    const fetchUnreadCount = async () => {
-      const { count, error } = await supabase
-        .from("admin_notifications")
-        .select("*", { count: "exact", head: true })
-        .is("read_at", null);
-      if (error) {
-        console.error("Failed to fetch notifications:", error.message);
+    const fetchNotifications = async () => {
+      const [unreadResult, listResult] = await Promise.all([
+        supabase
+          .from("admin_notifications")
+          .select("*", { count: "exact", head: true })
+          .is("read_at", null),
+        supabase
+          .from("admin_notifications")
+          .select("id, event_type, message, metadata, created_at, read_at")
+          .order("created_at", { ascending: false })
+          .limit(20),
+      ]);
+      if (unreadResult.error) {
+        console.error("Failed to fetch unread notifications:", unreadResult.error.message);
+      } else {
+        setUnreadCount(unreadResult.count ?? 0);
+      }
+      if (listResult.error) {
+        console.error("Failed to fetch notifications:", listResult.error.message);
         return;
       }
-      setUnreadCount(count ?? 0);
+      setNotifications((listResult.data ?? []) as Notification[]);
     };
-    void fetchUnreadCount();
+    void fetchNotifications();
   }, []);
 
   useEffect(() => {
@@ -118,45 +152,10 @@ export function DashboardShell({ children, email, name, isAdmin }: DashboardShel
             onClick={() => setNotificationOpen(true)}
           >
             <Bell size={16} strokeWidth={2.2} />
-            <span className="notification-badge">{unreadCount}</span>
+            {unreadCount > 0 ? (
+              <span className="notification-badge">{unreadCount > 99 ? "99+" : unreadCount}</span>
+            ) : null}
           </button>
-          {notificationOpen ? (
-            <div className="notification-modal" role="dialog">
-              <div className="modal-header">
-                <h2>Notifications</h2>
-                <button onClick={() => setNotificationOpen(false)}>×</button>
-              </div>
-              <div className="modal-body">
-                {missedDeadlineOrders.length > 0 ? (
-                  <div className="section">
-                    <h3>Missed Deadlines</h3>
-                    {missedDeadlineOrders.map((order) => (
-                      <div key={order.id} className="order-item">
-                        <span className="order-number">{order.order_number}</span>
-                        <span className="order-customer">{order.customer_name}</span>
-                        <span className="order-date">
-                          Deadline missed: {formatDate(order.due_date)}
-                        </span>
-                        <a
-                          href={`/dashboard/orders/${order.id}`}
-                          className="btn-view"
-                          target="_blank"
-                        >
-                          View Order
-                        </a>
-                      </div>
-                    ))}
-                  </div>
-                ) : null}
-                {unreadCount > 0 && unreadCount > missedDeadlineOrders.length ? (
-                  <div className="section">
-                    <h3>Other Notifications</h3>
-                    <p>You have {unreadCount - missedDeadlineOrders.length} unread notifications</p>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          ) : null}
           <div className="profile-menu" ref={profileRef}>
             <button
               className="profile-trigger"
@@ -195,6 +194,92 @@ export function DashboardShell({ children, email, name, isAdmin }: DashboardShel
             ) : null}
           </div>
         </header>
+        <Modal
+          open={notificationOpen}
+          onClose={() => setNotificationOpen(false)}
+          title="Notifications"
+          description={
+            notifications.length + missedDeadlineOrders.length > 0
+              ? `${notifications.length + missedDeadlineOrders.length} item${notifications.length + missedDeadlineOrders.length === 1 ? "" : "s"} need your attention`
+              : "You're all caught up."
+          }
+          ariaLabel="Notifications"
+        >
+          {notifications.length + missedDeadlineOrders.length === 0 ? (
+            <div className="grid place-items-center gap-1 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center">
+              <p className="m-0 text-[13px] font-semibold text-slate-600">No notifications</p>
+              <p className="m-0 text-[11.5px] text-slate-400">New activity will appear here.</p>
+            </div>
+          ) : (
+            <div className="grid gap-5">
+              {missedDeadlineOrders.length > 0 ? (
+                <section className="grid gap-2">
+                  <h3 className="m-0 text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                    Missed deadlines
+                  </h3>
+                  <ul className="m-0 grid list-none gap-2 p-0">
+                    {missedDeadlineOrders.map((order) => (
+                      <li key={order.id} className="rounded-xl border border-red-100 bg-red-50/60 p-3.5">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="m-0 text-[12.5px] font-semibold text-slate-700">
+                              {order.order_number} · {order.customer_name}
+                            </p>
+                            <time className="mt-1 block text-[10.5px] text-slate-400">
+                              Deadline missed: {formatDate(order.due_date)}
+                            </time>
+                          </div>
+                          <Link
+                            href={`/dashboard/orders/${order.id}`}
+                            onClick={() => setNotificationOpen(false)}
+                            className="shrink-0 rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-red-600 transition hover:bg-red-100"
+                          >
+                            View order
+                          </Link>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+              {notifications.length > 0 ? (
+                <section className="grid gap-2">
+                  <h3 className="m-0 text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                    Activity
+                  </h3>
+                  <ul className="m-0 grid list-none gap-2 p-0">
+                    {notifications.map((notification) => {
+                      const target = notificationHref(notification);
+                      return (
+                        <li key={notification.id} className="rounded-xl border border-slate-200 bg-white p-3.5">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="m-0 text-[12.5px] leading-relaxed text-slate-700">
+                                {notification.message}
+                              </p>
+                              <time className="mt-1.5 block text-[10.5px] text-slate-400">
+                                {formatDateTime(notification.created_at)}
+                              </time>
+                            </div>
+                            {target ? (
+                              <Link
+                                href={target.href}
+                                onClick={() => setNotificationOpen(false)}
+                                className="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100"
+                              >
+                                {target.label}
+                              </Link>
+                            ) : null}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ) : null}
+            </div>
+          )}
+        </Modal>
         {galleryOpen ? (
           <MediaLibraryModal
             open={galleryOpen}
