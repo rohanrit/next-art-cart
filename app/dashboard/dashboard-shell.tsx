@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, LogOut, Plus, Users, Building2, Bell } from "lucide-react";
+import { ArrowRight, ChevronDown, LogOut, Users, Building2, Bell } from "lucide-react";
 import { formatDate } from "@/lib/format";
 import { stageLabel } from "@/lib/order-workflow";
 import { logout } from "@/actions/auth";
@@ -97,10 +97,9 @@ export function DashboardShell({ children, email, name }: DashboardShellProps) {
       </aside>
       <main className="min-h-screen bg-dashboard-bg pb-[50px] ml-[244px] max-[900px]:ml-0 max-[900px]:pb-[35px]">
         <header className="sticky top-0 z-[2] flex min-h-[76px] items-center justify-end gap-2 border-b border-dashboard-border bg-white px-[34px] shadow-[0_4px_18px_rgba(15,23,42,.07)] max-[900px]:min-h-[58px] max-[900px]:px-[18px]">
-          <Link className="inline-flex min-h-[38px] items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60 mx-3 max-[680px]:mx-0 max-[680px]:px-[10px] max-[680px]:text-[11px]" href="/enquiry">
-            <Plus size={16} strokeWidth={2.3} />
-            New lead
-          </Link>
+          <a className="inline-flex min-h-[38px] items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60 mx-3 max-[680px]:mx-0 max-[680px]:px-[10px] max-[680px]:text-[11px]" href="/enquiry" target="_blank" rel="noopener noreferrer">
+            Open Enquiry <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" className="text-gray-100" />
+          </a>
           <button
             className="relative inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-[#b8c4d4] bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
             aria-label="Order deadlines"
@@ -133,11 +132,11 @@ export function DashboardShell({ children, email, name }: DashboardShellProps) {
                   <small>{email}</small>
                 </div>
                 <div className="h-px bg-[#edf0f4]" />
-                <Link href="/dashboard/teams" role="menuitem" onClick={() => setProfileOpen(false)}>
+                <Link className="flex items-center gap-[9px] px-[14px] py-[10px] text-[12px] font-semibold text-slate-700 transition hover:bg-slate-50" href="/dashboard/teams" role="menuitem" onClick={() => setProfileOpen(false)}>
                   <Users size={15} />
                   Teams
                 </Link>
-                <Link href="/dashboard/organization" role="menuitem" onClick={() => setProfileOpen(false)}>
+                <Link className="flex items-center gap-[9px] px-[14px] py-[10px] text-[12px] font-semibold text-slate-700 transition hover:bg-slate-50" href="/dashboard/organization" role="menuitem" onClick={() => setProfileOpen(false)}>
                   <Building2 size={15} />
                   Organization
                 </Link>

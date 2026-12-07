@@ -1,9 +1,11 @@
 "use client";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { deleteProduct, saveProduct, type ProductActionResult } from "./actions";
 import { ArrowRight, Plus } from "lucide-react";
+import { Modal } from "@/components/modal";
 
 type ProductRow = {
   id: string;
@@ -26,6 +28,8 @@ export function ProductManager({ products, totalCount }: { products: ProductRow[
   const [editing, setEditing] = useState<ProductRow | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [error, setError] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<ProductRow | null>(null);
+  const [deleteError, setDeleteError] = useState("");
 
   function submit(formData: FormData) {
     setError("");
@@ -41,12 +45,17 @@ export function ProductManager({ products, totalCount }: { products: ProductRow[
     });
   }
 
-  function remove(productId: string) {
-    if (!window.confirm("Delete this product?")) return;
+  function confirmDelete() {
+    if (!deleteTarget) return;
+    setDeleteError("");
     startTransition(async () => {
-      const result = await deleteProduct(productId);
-      if (result.error) setError(result.error);
-      else router.refresh();
+      const result = await deleteProduct(deleteTarget.id);
+      if (result.error) {
+        setDeleteError(result.error);
+        return;
+      }
+      setDeleteTarget(null);
+      router.refresh();
     });
   }
 
@@ -135,7 +144,7 @@ export function ProductManager({ products, totalCount }: { products: ProductRow[
                 type="number"
                 min="0"
                 step="0.01"
-                defaultValue={editing?.unit_price ?? "0"}
+                defaultValue={editing?.unit_price ?? ""}
                 required
               />
             </div>
@@ -192,7 +201,7 @@ export function ProductManager({ products, totalCount }: { products: ProductRow[
               type="submit"
               disabled={pending}
             >
-              {pending ? "Saving…" : "Save product"}
+              {pending && !deleteTarget ? "Saving..." : "Save product"}
             </button>
             <button
               className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
@@ -248,7 +257,14 @@ export function ProductManager({ products, totalCount }: { products: ProductRow[
                         >
                           Edit
                         </button>
-                        <button className="inline-flex min-h-8 items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3 text-[11.5px] font-semibold text-red-700 transition hover:bg-red-100" type="button" onClick={() => remove(product.id)}>
+                        <button
+                          className="inline-flex min-h-8 items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3 text-[11.5px] font-semibold text-red-700 transition hover:bg-red-100"
+                          type="button"
+                          onClick={() => {
+                            setDeleteError("");
+                            setDeleteTarget(product);
+                          }}
+                        >
                           Delete
                         </button>
                       </div>
@@ -262,6 +278,51 @@ export function ProductManager({ products, totalCount }: { products: ProductRow[
           <div className="px-4 py-[30px] text-center text-[12px] leading-[1.6] text-[#475467]">No products are in the catalogue.</div>
         )}
       </section>
+
+      <Modal
+        open={!!deleteTarget}
+        onClose={() => {
+          if (pending) return;
+          setDeleteTarget(null);
+          setDeleteError("");
+        }}
+        title="Delete product"
+        description={deleteTarget ? `Delete “${deleteTarget.name}” (${deleteTarget.product_code})? This action cannot be undone.` : undefined}
+        size="sm"
+        ariaLabel="Confirm product deletion"
+        footer={
+          <>
+            <button
+              className="inline-flex min-h-10 items-center justify-center rounded-[10px] border border-line bg-white px-4 text-[13px] font-bold text-[#344054] transition hover:bg-[#f8f8fc] disabled:cursor-wait disabled:opacity-60"
+              type="button"
+              disabled={pending}
+              onClick={() => {
+                setDeleteTarget(null);
+                setDeleteError("");
+              }}
+            >
+              Cancel
+            </button>
+            <button
+              className="inline-flex min-h-10 items-center justify-center rounded-[10px] border border-transparent bg-[#d92d20] px-4 text-[13px] font-bold text-white transition hover:bg-[#b42318] disabled:cursor-wait disabled:opacity-60"
+              type="button"
+              disabled={pending}
+              onClick={confirmDelete}
+            >
+              {pending ? "Deleting..." : "Delete product"}
+            </button>
+          </>
+        }
+      >
+        <p className="m-0 text-[13px] leading-[1.6] text-slate-600">
+          The product will be removed from the catalogue.
+        </p>
+        {deleteError ? (
+          <p className="mt-3 rounded-[9px] bg-[#fff1f0] px-[13px] py-[11px] text-[12px] leading-[1.5] text-[#b42318]" role="alert">
+            {deleteError}
+          </p>
+        ) : null}
+      </Modal>
     </>
   );
 }
