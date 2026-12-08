@@ -5,6 +5,12 @@ import { requireStaff } from "@/lib/auth";
 
 export type OrganizationActionResult = { error?: string };
 
+const optionalHttpUrl = z
+  .string()
+  .trim()
+  .max(300)
+  .refine((value) => !value || /^https?:\/\/\S+$/i.test(value), { error: "Enter a full link starting with http:// or https://." });
+
 export async function saveOrganization(formData: FormData): Promise<OrganizationActionResult> {
   const parsed = z.object({
     businessName: z.string().trim().min(1).max(160),
@@ -12,12 +18,22 @@ export async function saveOrganization(formData: FormData): Promise<Organization
     countryCode: z.string().trim().min(2).max(8),
     whatsappNumber: z.string().trim().min(1).max(40),
     gstin: z.string().trim().max(30),
+    facebookUrl: optionalHttpUrl,
+    instagramUrl: optionalHttpUrl,
+    logoPath: z.string().trim().max(500),
+    faviconPath: z.string().trim().max(500),
+    paymentQrPath: z.string().trim().max(500),
   }).safeParse({
     businessName: String(formData.get("businessName") ?? ""),
     supportEmail: String(formData.get("supportEmail") ?? ""),
     countryCode: String(formData.get("countryCode") ?? ""),
     whatsappNumber: String(formData.get("whatsappNumber") ?? ""),
     gstin: String(formData.get("gstin") ?? ""),
+    facebookUrl: String(formData.get("facebookUrl") ?? ""),
+    instagramUrl: String(formData.get("instagramUrl") ?? ""),
+    logoPath: String(formData.get("logoPath") ?? ""),
+    faviconPath: String(formData.get("faviconPath") ?? ""),
+    paymentQrPath: String(formData.get("paymentQrPath") ?? ""),
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the organization details." };
 
@@ -38,6 +54,11 @@ export async function saveOrganization(formData: FormData): Promise<Organization
       country_code: parsed.data.countryCode,
       whatsapp_number: parsed.data.whatsappNumber,
       gstin: parsed.data.gstin,
+      facebook_url: parsed.data.facebookUrl,
+      instagram_url: parsed.data.instagramUrl,
+      logo_path: parsed.data.logoPath || null,
+      favicon_path: parsed.data.faviconPath || null,
+      payment_qr_path: parsed.data.paymentQrPath || null,
       updated_by: user.id,
       updated_at: new Date().toISOString(),
     }, { onConflict: "id" });

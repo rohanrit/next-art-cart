@@ -12,7 +12,7 @@ type TeamMember = {
   user_roles: { role: "admin" | "staff" }[];
 };
 
-export function TeamManager({ members, totalCount }: { members: TeamMember[]; totalCount: number }) {
+export function TeamManager({ members, hasFilters }: { members: TeamMember[]; hasFilters: boolean }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [editing, setEditing] = useState<TeamMember | null>(null);
@@ -32,9 +32,6 @@ export function TeamManager({ members, totalCount }: { members: TeamMember[]; to
 
   return (
     <>
-      <div className="mb-[14px] flex items-center justify-between gap-4 max-[680px]:flex-col max-[680px]:items-stretch">
-        <div><h2>Team members</h2><p>{totalCount} accounts</p></div>
-      </div>
       {editing ? (
         <form className="mb-[14px] rounded-[13px] border border-dashboard-border bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,.06)]" action={submit}>
           <input type="hidden" name="memberId" value={editing.id} />
@@ -50,22 +47,60 @@ export function TeamManager({ members, totalCount }: { members: TeamMember[]; to
           </div>
         </form>
       ) : null}
-      <section className="panel template-panel">
+      <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]">
         {members.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left [&_th]:bg-[#e9eef5] [&_th]:px-[14px] [&_th]:py-[11px] [&_th]:text-[10.5px] [&_th]:font-extrabold [&_th]:uppercase [&_th]:tracking-[0.06em] [&_th]:text-[#344054] [&_td]:whitespace-nowrap [&_td]:border-t [&_td]:border-[#d5dee9] [&_td]:px-[14px] [&_td]:py-[13px] [&_td]:text-[12.5px] [&_td]:text-[#344054] [&_td:first-child]:font-semibold [&_td:first-child]:text-[#172033] [&_tbody_tr:hover_td]:bg-[#f1f5f9]"><thead><tr><th>Member</th><th>Email</th><th>Role</th><th>Status</th><th /></tr></thead><tbody>
-              {members.map((member) => (
-                <tr key={member.id}>
-                  <td>{member.full_name || "Team member"}</td>
-                  <td>{member.email}</td>
-                  <td>{member.user_roles.map((role) => role.role).join(", ") || "No role"}</td>
-                  <td><span className={`status-pill ${member.is_active ? "status-approved" : "status-draft"}`}>{member.is_active ? "Active" : "Inactive"}</span></td>
-                  <td><button className="table-link table-action" type="button" onClick={() => setEditing(member)}>Edit</button></td>
+            <table className="w-full border-collapse text-left [&_th]:bg-[#e9eef5] [&_th]:px-[14px] [&_th]:py-[11px] [&_th]:text-[10.5px] [&_th]:font-extrabold [&_th]:uppercase [&_th]:tracking-[0.06em] [&_th]:text-[#344054] [&_td]:whitespace-nowrap [&_td]:border-t [&_td]:border-[#d5dee9] [&_td]:px-[14px] [&_td]:py-[13px] [&_td]:text-[12.5px] [&_td]:text-[#344054] [&_td:first-child]:font-semibold [&_td:first-child]:text-[#172033] [&_tbody_tr:hover_td]:bg-[#f1f5f9]">
+              <thead>
+                <tr>
+                  <th>Member</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Action</th>
                 </tr>
-              ))}
-            </tbody></table>
+              </thead>
+              <tbody>
+                {members.map((member) => (
+                  <tr key={member.id}>
+                    <td>{member.full_name || "Team member"}</td>
+                    <td>{member.email}</td>
+                    <td>
+                      <div className="flex flex-wrap gap-1.5">
+                        {member.user_roles.length ? (
+                          member.user_roles.map((entry) => (
+                            <span
+                              key={entry.role}
+                              className={`inline-flex items-center rounded-full border px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${entry.role === "admin" ? "border-[#c7d2fe] bg-[#eef2ff] text-[#4338ca]" : "border-slate-300 bg-slate-50 text-slate-600"}`}
+                            >
+                              {entry.role}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-[#475467]">No role</span>
+                        )}
+                      </div>
+                    </td>
+                    <td>
+                      <span className={`inline-flex items-center rounded-full border px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${member.is_active ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : "border-[#fec84b] bg-[#fef0c7] text-[#93370d]"}`}>
+                        {member.is_active ? "Active" : "Inactive"}
+                      </span>
+                    </td>
+                    <td>
+                      <button className="inline-flex min-h-8 items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-3 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-100" type="button" onClick={() => setEditing(member)}>
+                        Edit
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        ) : <div className="px-4 py-[30px] text-center text-[12px] leading-[1.6] text-[#475467]">No team members found.</div>}
+        ) : (
+          <div className="px-4 py-[30px] text-center text-[12px] leading-[1.6] text-[#475467]">
+            {hasFilters ? "No team members match the selected filters." : "No team members found."}
+          </div>
+        )}
       </section>
     </>
   );

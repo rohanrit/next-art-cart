@@ -1,3 +1,6 @@
+-- ============================================================
+-- Source: 20261221000000_complete_media_assets_migration.sql
+-- ============================================================
 -- Consolidated schema migration for TheArtCart CRM
 -- Generated from the ordered migration set through 20261219000000.
 -- Apply this file once to a fresh database.
@@ -2674,3 +2677,63 @@ with check (bucket_id = 'crm-private');
 -- -------------------------------------------------
 -- End of media assets migration.
 -- -------------------------------------------------
+
+-- ============================================================
+-- Source: 20261222000000_design_drafts_bucket.sql
+-- ============================================================
+-- Public bucket for order design drafts shared with customers/partners.
+insert into storage.buckets (id, name, public)
+values ('design-drafts', 'design-drafts', true)
+on conflict (id) do update set public = true;
+
+drop policy if exists design_drafts_staff_manage on storage.objects;
+create policy design_drafts_staff_manage on storage.objects
+for all to authenticated
+using (
+  bucket_id = 'design-drafts'
+  and (public.has_role(auth.uid(), 'admin') or public.has_role(auth.uid(), 'staff'))
+)
+with check (
+  bucket_id = 'design-drafts'
+  and (public.has_role(auth.uid(), 'admin') or public.has_role(auth.uid(), 'staff'))
+);
+
+drop policy if exists design_drafts_public_read on storage.objects;
+create policy design_drafts_public_read on storage.objects
+for select to anon, authenticated
+using (bucket_id = 'design-drafts');
+
+-- ============================================================
+-- Source: 20261223000000_brand_settings.sql
+-- ============================================================
+-- Brand settings: social links and branding assets stored on business_settings.
+alter table public.business_settings
+  add column if not exists facebook_url text not null default '',
+  add column if not exists instagram_url text not null default '',
+  add column if not exists logo_path text,
+  add column if not exists favicon_path text,
+  add column if not exists payment_qr_path text;
+
+-- Public read access to the branding fields only (business_settings itself is staff-only).
+create or replace function public.get_public_brand_settings()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'businessName', coalesce(bs.business_name, 'TheArtCart'),
+    'facebookUrl', coalesce(bs.facebook_url, ''),
+    'instagramUrl', coalesce(bs.instagram_url, ''),
+    'hasLogo', coalesce(bs.logo_path, '') <> '',
+    'hasFavicon', coalesce(bs.favicon_path, '') <> '',
+    'hasPaymentQr', coalesce(bs.payment_qr_path, '') <> ''
+  )
+  from public.business_settings bs
+  where bs.id = 1;
+$$;
+
+revoke all on function public.get_public_brand_settings() from public, anon, authenticated;
+grant execute on function public.get_public_brand_settings() to anon, authenticated, service_role;
+

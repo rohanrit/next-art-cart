@@ -35,9 +35,13 @@ type DashboardShellProps = {
   children: React.ReactNode;
   email: string;
   name: string;
+  brandVersion?: string | null;
 };
 
-export function DashboardShell({ children, email, name }: DashboardShellProps) {
+export function DashboardShell({ children, email, name, brandVersion }: DashboardShellProps) {
+  const logoSrc = brandVersion
+    ? `/api/branding/logo?v=${encodeURIComponent(brandVersion)}`
+    : "/api/branding/logo";
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [deadlineOrders, setDeadlineOrders] = useState<Order[]>([]);
@@ -90,7 +94,7 @@ export function DashboardShell({ children, email, name }: DashboardShellProps) {
     <div className="min-h-screen bg-dashboard-bg">
       <aside className="fixed inset-y-0 left-0 z-[3] flex w-[244px] flex-col border-r border-[var(--dashboard-border)] bg-dashboard-sidebar px-4 py-6 text-white shadow-[8px_0_24px_rgba(15,23,42,.08)] max-[900px]:static max-[900px]:w-auto max-[900px]:border-r-0 max-[900px]:border-b max-[900px]:border-line max-[900px]:px-[18px] max-[900px]:py-[14px]">
         <Link className="inline-flex items-center gap-[10px] text-[17px] font-bold tracking-[-0.03em]" href="/dashboard">
-          <Image className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/theartcart-logo.png" alt="TheArtCart logo" width={34} height={34} priority />
+          <Image unoptimized className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src={logoSrc} alt="TheArtCart logo" width={34} height={34} priority />
           <span>TheArtCart</span>
         </Link>
         <DashboardNavigation />

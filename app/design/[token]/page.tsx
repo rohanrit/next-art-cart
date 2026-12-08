@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { DesignDecisionForm } from "./approval-form";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { SiteFooter } from "@/components/site-footer";
 
 export const instant = false;
 
@@ -68,7 +69,7 @@ export default async function DesignPage({ params }: DesignPageProps) {
       <div className="mx-auto w-[min(100%,800px)]">
         <header className="mx-auto flex max-w-[1160px] items-center justify-between px-7 py-[26px]" style={{ maxWidth: "none", padding: 0 }}>
           <Link className="inline-flex items-center gap-[10px] text-[17px] font-bold tracking-[-0.03em]" href="/">
-            <Image className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/theartcart-logo.png" alt="TheArtCart logo" width={34} height={34} />
+            <Image unoptimized className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/api/branding/logo" alt="TheArtCart logo" width={34} height={34} />
             <span>TheArtCart</span>
           </Link>
           <span className={`status-pill ${decided ? (task.decision === "approved" ? "status-approved" : "status-rejected") : "status-submitted"}`}>
@@ -151,6 +152,7 @@ export default async function DesignPage({ params }: DesignPageProps) {
         <p className="text-[#475467]" style={{ margin: "18px 0", textAlign: "center", fontSize: 11 }}>
           This secure link is intended for the assigned client.
         </p>
+        <SiteFooter />
       </div>
     </main>
   );

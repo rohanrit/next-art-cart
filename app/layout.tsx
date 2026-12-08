@@ -16,13 +16,9 @@ export const metadata: Metadata = {
   title: "TheArtCart | Made for your moments",
   description: "Enquire, review a quotation, and approve your TheArtCart order.",
   icons: {
-    icon: [
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-      { url: "/android-chrome-192x192.png", sizes: "192x192", type: "image/png" },
-      { url: "/android-chrome-512x512.png", sizes: "512x512", type: "image/png" },
-    ],
-    apple: [{ url: "/apple-icon.png", sizes: "192x192", type: "image/png" }],
-    shortcut: ["/favicon-16x16.png"],
+    icon: [{ url: "/api/branding/favicon" }],
+    apple: [{ url: "/api/branding/favicon" }],
+    shortcut: ["/api/branding/favicon"],
   },
   manifest: "/manifest.webmanifest",
 };
