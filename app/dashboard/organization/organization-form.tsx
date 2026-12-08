@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { formatDateTime } from "@/lib/format";
+import { MediaField } from "@/components/media-field";
 import { saveOrganization, type OrganizationActionResult } from "./actions";
 
 type Organization = {
@@ -11,6 +12,11 @@ type Organization = {
   country_code: string;
   whatsapp_number: string;
   gstin: string;
+  facebook_url: string;
+  instagram_url: string;
+  logo_path: string;
+  favicon_path: string;
+  payment_qr_path: string;
 };
 
 const inputClass =
@@ -32,6 +38,9 @@ export function OrganizationForm({
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [logoPath, setLogoPath] = useState(organization.logo_path);
+  const [faviconPath, setFaviconPath] = useState(organization.favicon_path);
+  const [paymentQrPath, setPaymentQrPath] = useState(organization.payment_qr_path);
 
   function submit(formData: FormData) {
     setError("");
@@ -71,6 +80,15 @@ export function OrganizationForm({
         <div className="col-span-full mb-4 grid gap-[7px] max-[680px]:col-auto"><label htmlFor="supportEmail">Support email</label><input className={inputClass} id="supportEmail" name="supportEmail" type="email" defaultValue={organization.support_email} disabled={!isAdmin} required /></div>
         <div className="mb-4 grid gap-[7px]"><label htmlFor="countryCode">Country code</label><input className={inputClass} id="countryCode" name="countryCode" defaultValue={organization.country_code} disabled={!isAdmin} required /></div>
         <div className="mb-4 grid gap-[7px]"><label htmlFor="whatsappNumber">WhatsApp number</label><input className={inputClass} id="whatsappNumber" name="whatsappNumber" defaultValue={organization.whatsapp_number} disabled={!isAdmin} required /></div>
+        <h3 className={sectionHeading}>Social links</h3>
+        <div className="mb-4 grid gap-[7px]"><label htmlFor="facebookUrl">Facebook URL</label><input className={inputClass} id="facebookUrl" name="facebookUrl" type="url" placeholder="https://facebook.com/your-page" defaultValue={organization.facebook_url} disabled={!isAdmin} /></div>
+        <div className="mb-4 grid gap-[7px]"><label htmlFor="instagramUrl">Instagram URL</label><input className={inputClass} id="instagramUrl" name="instagramUrl" type="url" placeholder="https://instagram.com/your-page" defaultValue={organization.instagram_url} disabled={!isAdmin} /></div>
+        <h3 className={sectionHeading}>Brand assets</h3>
+        <MediaField id="logoPath" label="Logo" value={logoPath} onChange={setLogoPath} disabled={!isAdmin} hint="Shown in the site header and shared pages." />
+        <MediaField id="faviconPath" label="Favicon" value={faviconPath} onChange={setFaviconPath} disabled={!isAdmin} hint="Browser tab icon. A square PNG works best." />
+        <div className="col-span-full max-[680px]:col-auto">
+          <MediaField id="paymentQrPath" label="Payment QR" value={paymentQrPath} onChange={setPaymentQrPath} disabled={!isAdmin} hint="Displayed to customers on shared quotations." />
+        </div>
       </div>
       {error ? <p className="my-[14px] rounded-[9px] bg-[#fff1f0] px-[13px] py-[11px] text-[12px] leading-[1.5] text-[#b42318]" role="alert">{error}</p> : null}
       {success ? <p className="my-[14px] rounded-[9px] bg-[#ecfdf3] px-[13px] py-[11px] text-[12px] leading-[1.5] text-[#067647]" role="status">{success}</p> : null}

@@ -21,16 +21,24 @@ async function AuthenticatedDashboardLayout({
 }: Pick<LayoutProps<"/dashboard">, "children">) {
   await io();
   const { supabase, user } = await requireStaff();
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("email,full_name,is_active")
-    .eq("id", user.id)
-    .maybeSingle();
+  const [{ data: profile }, { data: brand }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("email,full_name,is_active")
+      .eq("id", user.id)
+      .maybeSingle(),
+    supabase
+      .from("business_settings")
+      .select("updated_at")
+      .eq("id", 1)
+      .maybeSingle(),
+  ]);
 
   return (
     <DashboardShell
       email={profile?.email ?? user.email ?? "Team member"}
       name={profile?.full_name || user.email || "Team member"}
+      brandVersion={brand?.updated_at ?? null}
     >
       {children}
     </DashboardShell>

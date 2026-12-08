@@ -4,6 +4,7 @@ import Image from "next/image";
 import { io } from "next/cache";
 import { ArrowRight } from "lucide-react";
 import { getStaffSession } from "@/lib/auth";
+import { SiteFooter } from "@/components/site-footer";
 
 export const instant = false;
 
@@ -12,7 +13,7 @@ export default function Home() {
     <main className="min-h-screen bg-white">
       <header className="mx-auto flex max-w-[1160px] items-center justify-between px-7 py-[26px]">
         <Link className="inline-flex items-center gap-[10px] text-[17px] font-bold tracking-[-0.03em]" href="/">
-          <Image className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/theartcart-logo.png" alt="TheArtCart logo" width={34} height={34} />
+          <Image unoptimized className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/api/branding/logo" alt="TheArtCart logo" width={34} height={34} />
           <span>TheArtCart</span>
         </Link>
         <Suspense fallback={<HomeAccountLink isStaff={false} />}>
@@ -53,6 +54,7 @@ export default function Home() {
           <p className="mt-0 text-[13px] leading-[1.65] text-[#475467]">Approve the quotation securely and we’ll create your order.</p>
         </article>
       </section>
+      <SiteFooter />
     </main>
   );
 }

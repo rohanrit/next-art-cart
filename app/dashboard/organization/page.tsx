@@ -36,6 +36,11 @@ export default async function OrganizationPage() {
             country_code: settings?.country_code ?? "IN",
             whatsapp_number: settings?.whatsapp_number ?? "",
             gstin: settings?.gstin ?? "",
+            facebook_url: settings?.facebook_url ?? "",
+            instagram_url: settings?.instagram_url ?? "",
+            logo_path: settings?.logo_path ?? "",
+            favicon_path: settings?.favicon_path ?? "",
+            payment_qr_path: settings?.payment_qr_path ?? "",
           }}
           isAdmin={Boolean(roles?.some((role) => role.role === "admin"))}
           updatedAt={settings?.updated_at ?? null}

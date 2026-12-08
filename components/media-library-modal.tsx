@@ -11,6 +11,7 @@ import {
   type MediaAssetRow,
   type MediaScope,
 } from "@/lib/media";
+import { FALLBACK_IMAGE } from "@/lib/image-assets";
 
 const PAGE_SIZE = 24;
 const secondaryButtonClass = "inline-flex h-[38px] items-center justify-center gap-[7px] rounded-lg border border-slate-200 bg-white px-3.5 font-sans text-[13px] font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50";
@@ -226,8 +227,8 @@ function MediaLibraryModalContent({
                       });
                     }}
                   >
-                    {previewUrl && isImageAsset(asset) ? (
-                      <Image className="h-[100px] w-full rounded-lg border border-slate-200 bg-white object-contain" src={previewUrl} alt={asset.file_name} width={200} height={100} />
+                    {isImageAsset(asset) ? (
+                      <Image unoptimized className="h-[100px] w-full rounded-lg border border-slate-200 bg-white object-contain" src={previewUrl ?? FALLBACK_IMAGE} alt={asset.file_name} width={200} height={100} />
                     ) : (
                       <span className="grid h-[100px] place-items-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-slate-400"><FileText size={22} /></span>
                     )}
