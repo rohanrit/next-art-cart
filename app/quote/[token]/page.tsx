@@ -7,6 +7,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getPublicBrandSettings } from "@/lib/branding";
 import { SiteFooter } from "@/components/site-footer";
 import { ApprovalForm } from "./approval-form";
+import { PaymentQr } from "./payment-qr";
 
 export const instant = false;
 
@@ -85,8 +86,10 @@ export default async function CustomerQuotePage({ params }: CustomerQuotePagePro
           <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
             <div className="flex items-start justify-between gap-[18px] max-[680px]:flex-col">
               <div>
-                <h1>Quotation {quote.quotationNumber}</h1>
-                <p>Prepared for {quote.customerName} · Shared {formatDateTime(quote.submittedAt)}</p>
+                <h1><span className="text-[12px] text-[#475467]">Quotation</span> <strong>{quote.quotationNumber}</strong></h1>
+                <p className="text-[12px] text-[#475467]">
+                  Prepared for <span className="font-bold capitalize">{quote.customerName}</span> · Shared <strong>{formatDateTime(quote.submittedAt)}</strong>
+                </p>
               </div>
               <div style={{ textAlign: "right" }}>
                 <span className="text-[#475467]" style={{ display: "block", fontSize: 11 }}>Proposed delivery date</span>
@@ -95,7 +98,7 @@ export default async function CustomerQuotePage({ params }: CustomerQuotePagePro
             </div>
           </div>
           <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto border border-[#d5dee9] rounded-2xl">
               <table className="w-full border-collapse text-left [&_th]:bg-[#e9eef5] [&_th]:px-[14px] [&_th]:py-[11px] [&_th]:text-[10.5px] [&_th]:font-extrabold [&_th]:uppercase [&_th]:tracking-[0.06em] [&_th]:text-[#344054] [&_td]:whitespace-nowrap [&_td]:border-t [&_td]:border-[#d5dee9] [&_td]:px-[14px] [&_td]:py-[13px] [&_td]:text-[12.5px] [&_td]:text-[#344054] [&_td:first-child]:font-semibold [&_td:first-child]:text-[#172033] [&_tbody_tr:hover_td]:bg-[#f1f5f9]">
                 <thead><tr><th>Product</th><th>Quantity</th><th>Unit price</th><th>Amount</th></tr></thead>
                 <tbody>
@@ -110,23 +113,26 @@ export default async function CustomerQuotePage({ params }: CustomerQuotePagePro
                 </tbody>
               </table>
             </div>
-            {hasAdjustments ? (
-              <div style={{ marginTop: 12 }}>
-                <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]"><span>Subtotal</span><strong>{formatCurrency(subtotal, quote.currency)}</strong></div>
-                <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]"><span>Discount</span><strong>{formatCurrency(discount, quote.currency)}</strong></div>
-                <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]"><span>Packaging</span><strong>{formatCurrency(packaging, quote.currency)}</strong></div>
-                <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]"><span>Tax</span><strong>{formatCurrency(tax, quote.currency)}</strong></div>
+            <div className="border border-[#d5dee9] rounded-2xl p-[12px] mt-[15px]">
+              {hasAdjustments ? (
+                <>
+                  <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]"><span>Subtotal</span><strong>{formatCurrency(subtotal, quote.currency)}</strong></div>
+                  <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]"><span>Discount</span><strong>{formatCurrency(discount, quote.currency)}</strong></div>
+                  <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]"><span>Packaging</span><strong>{formatCurrency(packaging, quote.currency)}</strong></div>
+                  <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]"><span>Tax</span><strong>{formatCurrency(tax, quote.currency)}</strong></div>
+                </>
+              ) : null}
+              <div className="flex justify-end gap-10 pt-[15px] text-[13px] font-bold text-[#344054]">
+                <span>Total</span>
+                <span>{formatCurrency(total, quote.currency)}</span>
               </div>
-            ) : null}
-            <div className="flex justify-end gap-10 pt-[15px] text-[13px] font-bold text-[#344054]">
-              <span>Total</span>
-              <span>{formatCurrency(total, quote.currency)}</span>
             </div>
           </div>
           <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
             {quote.customizationBrief ? (
+              
               <p className="text-[#475467]" style={{ margin: "0 0 12px", fontSize: 12, lineHeight: 1.65 }}>
-                {quote.customizationBrief}
+                <strong>Customization:</strong> {quote.customizationBrief}
               </p>
             ) : null}
             <div className="rounded-[10px] bg-[#f7f6ff] p-[13px] text-[11px] leading-[1.6] text-[#5547a2]">{quote.deliveryTerms}</div>
@@ -136,32 +142,29 @@ export default async function CustomerQuotePage({ params }: CustomerQuotePagePro
               </p>
             ) : null}
           </div>
-          <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
-            {approved ? (
-              <div className="rounded-[10px] border border-[#abefc6] bg-[#ecfdf3] p-[14px] text-[12px] leading-[1.6] text-[#067647]">
-                Thank you, {quote.customerName}. Your quotation has been approved
-                {quote.approvedAt ? ` on ${formatDateTime(quote.approvedAt)}` : ""}.
-                <br />We’ll contact you with any delivery-date adjustment.
-              </div>
-            ) : (
-              <>
-                <h2 style={{ margin: "0 0 7px", fontSize: 16 }}>Ready to proceed?</h2>
-                <p className="text-[#475467]" style={{ margin: "0 0 18px", fontSize: 12, lineHeight: 1.6 }}>
-                  Approving creates your order using the delivery date above. If fewer than 7 working days remain, the date may be adjusted.
-                </p>
-                <ApprovalForm token={token} />
-              </>
-            )}
-          </div>
-          {brand.hasPaymentQr ? (
-            <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
+          <div className="grid grid-cols-2 items-start gap-[18px] border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:grid-cols-1 max-[680px]:p-[18px]">
+            <div>
               <h2 style={{ margin: "0 0 7px", fontSize: 16 }}>Payment</h2>
-              <p className="text-[#475467]" style={{ margin: "0 0 14px", fontSize: 12, lineHeight: 1.6 }}>
-                Scan the QR code below to make your payment. Keep the payment confirmation for your records.
-              </p>
-              <Image unoptimized className="rounded-xl border border-line bg-white p-2" src="/api/branding/payment-qr" alt="Payment QR code" width={180} height={180} />
+              <PaymentQr initialHasQr={brand.hasPaymentQr} />
             </div>
-          ) : null}
+            <div>
+              {approved ? (
+                <div className="rounded-[10px] border border-[#abefc6] bg-[#ecfdf3] p-[14px] text-[12px] leading-[1.6] text-[#067647]">
+                  Thank you, {quote.customerName}. Your quotation has been approved
+                  {quote.approvedAt ? ` on ${formatDateTime(quote.approvedAt)}` : ""}.
+                  <br />We’ll contact you with any delivery-date adjustment.
+                </div>
+              ) : (
+                <>
+                  <h2 style={{ margin: "0 0 7px", fontSize: 16 }}>Ready to proceed?</h2>
+                  <p className="text-[#475467]" style={{ margin: "0 0 18px", fontSize: 12, lineHeight: 1.6 }}>
+                    Approving creates your order using the delivery date above. If fewer than 7 working days remain, the date may be adjusted.
+                  </p>
+                  <ApprovalForm token={token} />
+                </>
+              )}
+            </div>
+          </div>
         </section>
         <p className="text-[#475467]" style={{ margin: "18px 0", textAlign: "center", fontSize: 11 }}>
           This secure link is intended for the customer named on the quotation.

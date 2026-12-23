@@ -22,7 +22,7 @@ export default async function QuotationDetailPage({ params }: QuotationDetailPro
   if (quoteError) throw new Error(`Could not load quotation: ${quoteError.message}`);
   if (!quote) notFound();
 
-  const [leadResult, itemsResult, orderResult] = await Promise.all([
+  const [leadResult, itemsResult, orderResult, tokensResult] = await Promise.all([
     supabase.from("leads").select("*").eq("id", quote.lead_id).single(),
     supabase.from("quotation_items").select("*").eq("quotation_id", id).order("sort_order"),
     supabase
@@ -30,10 +30,17 @@ export default async function QuotationDetailPage({ params }: QuotationDetailPro
       .select("id, order_number")
       .eq("quotation_id", id)
       .maybeSingle(),
+    supabase
+      .from("quotation_share_tokens")
+      .select("id, token, expires_at, viewed_at, created_at")
+      .eq("quotation_id", id)
+      .is("revoked_at", null)
+      .order("created_at", { ascending: false }),
   ]);
   if (leadResult.error) throw new Error(`Could not load customer details: ${leadResult.error.message}`);
   if (itemsResult.error) throw new Error(`Could not load quotation products: ${itemsResult.error.message}`);
   if (orderResult.error) throw new Error(`Could not load related order: ${orderResult.error.message}`);
+  if (tokensResult.error) throw new Error(`Could not load share links: ${tokensResult.error.message}`);
 
   const relatedOrder = orderResult.data;
   const canEdit = quote.status === "draft" && quote.payment_status !== "received";
@@ -143,6 +150,11 @@ export default async function QuotationDetailPage({ params }: QuotationDetailPro
               quotationId={quote.id}
               quotationNumber={quote.quotation_number}
               customerEmail={leadResult.data.email}
+              tokens={(tokensResult.data ?? []).flatMap((token) =>
+                token.token
+                  ? [{ id: token.id, token: token.token, expiresAt: token.expires_at, viewedAt: token.viewed_at }]
+                  : []
+              )}
             />
           )}
         </div>

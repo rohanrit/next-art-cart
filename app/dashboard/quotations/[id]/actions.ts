@@ -77,3 +77,32 @@ export async function shareQuotation(quotationId: string): Promise<ShareQuotatio
 
   return { token };
 }
+
+export async function regenerateQuotationShareLink(quotationId: string): Promise<ShareQuotationResult> {
+  const parsedId = z.uuid().safeParse(quotationId);
+  if (!parsedId.success) {
+    return { error: "Invalid quotation." };
+  }
+
+  const { supabase } = await requireStaff();
+  const { data: tokens, error: tokensError } = await supabase
+    .from("quotation_share_tokens")
+    .select("id")
+    .eq("quotation_id", parsedId.data)
+    .is("revoked_at", null);
+
+  if (tokensError) {
+    console.error("Could not load quotation share links.", tokensError);
+    return { error: "The existing share links could not be loaded." };
+  }
+
+  for (const token of tokens ?? []) {
+    const { error: revokeError } = await supabase.rpc("revoke_quotation_share_token", { p_token_id: token.id });
+    if (revokeError) {
+      console.error("Could not revoke quotation share link.", revokeError);
+      return { error: "The existing share link could not be revoked." };
+    }
+  }
+
+  return shareQuotation(parsedId.data);
+}
