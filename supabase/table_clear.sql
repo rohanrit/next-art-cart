@@ -26,9 +26,10 @@ BEGIN
   END LOOP;
 
   -- RESTART IDENTITY must come after the table list, before CASCADE.
-  sql := rtrim(sql, ', ') || ' RESTART IDENTITY CASCADE;';
-
-  EXECUTE sql;
+  IF sql <> 'TRUNCATE ' THEN
+    sql := rtrim(sql, ', ') || ' RESTART IDENTITY CASCADE;';
+    EXECUTE sql;
+  END IF;
 
   RAISE NOTICE 'Successfully truncated all tables except the specified ones';
 END $$;
