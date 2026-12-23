@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { requireStaff } from "@/lib/auth";
-import { nextStep, prevStep } from "@/lib/order-workflow";
+import { nextStep, prevStep, workflowTimeline } from "@/lib/order-workflow";
 
 export type WorkflowActionResult = { error?: string };
 export type SharePartnerResult = { token?: string; error?: string };
@@ -56,6 +56,50 @@ export async function advancePackagingStage(
   if (rpcError) {
     console.error("Could not update the order packaging stage.", rpcError);
     return { error: "The packaging stage could not be updated." };
+  }
+
+  return {};
+}
+
+export async function generateDeliveryDocument(orderId: string): Promise<WorkflowActionResult> {
+  const parsedId = z.uuid().safeParse(orderId);
+  if (!parsedId.success) {
+    return { error: "Invalid order." };
+  }
+
+  const { supabase } = await requireStaff();
+  const { data: order, error } = await supabase
+    .from("orders")
+    .select("id,workflow_stage,workflow_substep")
+    .eq("id", parsedId.data)
+    .maybeSingle();
+
+  if (error || !order) {
+    console.error("Could not load the order for the delivery document.", error);
+    return { error: "The order could not be found." };
+  }
+
+  if (order.workflow_stage !== "packaging") {
+    return { error: "Delivery documents are prepared during the Packaging stage." };
+  }
+
+  const documentsStep = workflowTimeline({ stage: order.workflow_stage, substep: order.workflow_substep })
+    .flatMap((stage) => stage.steps)
+    .find((step) => step.substep === "packaging_documents");
+
+  if (documentsStep?.status === "current") {
+    const target = nextStep({ stage: order.workflow_stage, substep: order.workflow_substep });
+    const { error: rpcError } = await supabase.rpc("advance_order_stage", {
+      p_order_id: order.id,
+      p_stage: target.stage,
+      p_substep: target.substep,
+      p_action: "advance",
+      p_note: "Delivery document generated",
+    });
+    if (rpcError) {
+      console.error("Could not complete the delivery document step.", rpcError);
+      return { error: "The delivery document step could not be updated." };
+    }
   }
 
   return {};

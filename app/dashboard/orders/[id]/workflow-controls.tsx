@@ -14,7 +14,7 @@ export function WorkflowControls({ orderId, nextLabel, completed }: WorkflowCont
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [note, setNote] = useState("");
-  const [deliveryMethod, setDeliveryMethod] = useState("");
+  const [deliveryMethod, setDeliveryMethod] = useState<"courier" | "pickup">("courier");
   const [carrierName, setCarrierName] = useState("");
   const [trackingNumber, setTrackingNumber] = useState("");
   const [error, setError] = useState("");
@@ -61,8 +61,28 @@ export function WorkflowControls({ orderId, nextLabel, completed }: WorkflowCont
         />
       </div>
       <div className="mb-4 grid gap-[7px]">
-        <label htmlFor="deliveryMethod">Delivery method</label>
-        <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="deliveryMethod" value={deliveryMethod} onChange={(event) => setDeliveryMethod(event.target.value)} placeholder="Courier / pickup" />
+        <span id="deliveryMethodLabel" className="text-[12px] font-bold text-[#344054]">Delivery method</span>
+        <div
+          className="inline-flex w-fit rounded-[9px] border border-[#cbd5e1] bg-white p-1"
+          role="group"
+          aria-labelledby="deliveryMethodLabel"
+        >
+          {(["courier", "pickup"] as const).map((method) => (
+            <button
+              key={method}
+              className={`min-h-8 rounded-[7px] px-4 text-[12.5px] font-bold capitalize transition duration-150 ${
+                deliveryMethod === method
+                  ? "bg-brand text-white shadow-[0_2px_8px_#5946d233]"
+                  : "text-[#344054] hover:bg-[#f8f8fc]"
+              }`}
+              type="button"
+              aria-pressed={deliveryMethod === method}
+              onClick={() => setDeliveryMethod(method)}
+            >
+              {method}
+            </button>
+          ))}
+        </div>
       </div>
       <div className="mb-4 grid gap-[7px]">
         <label htmlFor="carrierName">Carrier name</label>

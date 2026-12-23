@@ -33,8 +33,8 @@ export const STAGES: StageConfig[] = [
     label: "Packaging",
     weight: 10,
     steps: [
-      { substep: "packaging_verify", label: "Verify products" },
       { substep: "packaging_documents", label: "Prepare documents" },
+      { substep: "packaging_verify", label: "Verify products" },
       { substep: "packaging_finalize", label: "Finalize packing" },
     ],
   },
@@ -81,8 +81,8 @@ export function completionPercent(ref: WorkflowRef): number {
       if (substep === "printing_approved") return 40;
       return 20;
     case "packaging":
-      if (substep === "packaging_verify") return 40;
-      if (substep === "packaging_documents") return 45;
+      if (substep === "packaging_documents") return 40;
+      if (substep === "packaging_verify") return 45;
       if (substep === "packaging_finalize") return 50;
       return 40;
     case "delivery":

@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import { CountdownTimer } from "@/components/countdown-timer";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import { requireStaff } from "@/lib/auth";
-import { completionPercent, currentLabel, stageLabel, stepLabel, workflowTimeline } from "@/lib/order-workflow";
+import { completionPercent, currentLabel, nextStepLabel, stageLabel, stepLabel, workflowTimeline } from "@/lib/order-workflow";
 import { PartnerShare } from "./partner-share";
 import { DesignShare } from "./design-share";
 import { PackagingShare } from "./packaging-share";
+import { DeliveryChecklist } from "./delivery-checklist";
+import { WorkflowControls } from "./workflow-controls";
 import { LiveOrderUpdates } from "./live-order-updates";
 
 export const instant = false;
@@ -272,7 +274,10 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
       <div className="grid grid-cols-2 gap-4 max-[680px]:grid-cols-1">
         <section className="rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]">
           <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px] [&_h2]:m-0 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:text-[#0f172a] [&_a]:text-[11px] [&_a]:font-bold [&_a]:text-brand">
-            <h2>Fulfilment stages</h2>
+            <h2>Fulfilment stages </h2>
+            <p style={{ margin: "0 0 8px", fontSize: 12, fontWeight: 700, letterSpacing: ".04em", textTransform: "uppercase" }}>
+                  100%
+                </p>
           </div>
           <div style={{ padding: 18, display: "grid", gap: 18 }}>
             {timeline.map((stage) => (
@@ -390,12 +395,42 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
         <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px] [&_h2]:m-0 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:text-[#0f172a] [&_a]:text-[11px] [&_a]:font-bold [&_a]:text-brand">
           <h2>Packaging controls</h2>
         </div>
-        <div style={{ padding: 18 }}>
-          {order.workflow_stage === "packaging" ? (
-            <PackagingShare orderId={order.id} />
+        <div>
+          {order.workflow_stage === "packaging" || order.workflow_stage === "delivery" || order.workflow_stage === "completed" ? (
+            <PackagingShare
+              orderId={order.id}
+              workflow={ref}
+              canUpdate={order.workflow_stage === "packaging"}
+            />
           ) : (
             <p className="text-[#475467]" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
               Packaging controls become available while the order is in the Packaging stage.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginTop: 16 }}>
+        <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px] [&_h2]:m-0 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:text-[#0f172a] [&_a]:text-[11px] [&_a]:font-bold [&_a]:text-brand">
+          <h2>Delivery confirmation</h2>
+        </div>
+        <div style={{ padding: 18 }}>
+          {order.workflow_stage === "delivery" || order.workflow_stage === "completed" ? (
+            <div className="grid gap-5">
+              <DeliveryChecklist
+                workflow={ref}
+                deliveryApproved={partnerTokens.some((token) => token.kind === "delivery" && token.decision === "approved")}
+                deliveryMethod={order.delivery_method}
+                carrierName={order.carrier_name}
+                trackingNumber={order.tracking_number}
+              />
+              {order.workflow_stage === "delivery" ? (
+                <WorkflowControls orderId={order.id} nextLabel={nextStepLabel(ref)} completed={false} />
+              ) : null}
+            </div>
+          ) : (
+            <p className="text-[#475467]" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
+              Delivery confirmation becomes available once the order reaches the Delivery stage.
             </p>
           )}
         </div>
