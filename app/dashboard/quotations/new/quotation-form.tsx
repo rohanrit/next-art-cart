@@ -167,6 +167,9 @@ export function NewQuotationForm({ lead, products, frequentProductIds, quotation
           setErrorMessage(result.error ?? "The quotation could not be saved.");
           return;
         }
+        if (!quotation) {
+          window.dispatchEvent(new Event("unattended-leads:refresh"));
+        }
         router.push(`/dashboard/quotations/${result.quotationId}`);
         router.refresh();
       } catch (error) {

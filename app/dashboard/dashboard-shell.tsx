@@ -73,6 +73,9 @@ export function DashboardShell({ children, email, name, brandVersion }: Dashboar
       setUnattendedLeads((data ?? []) as Lead[]);
     };
     void fetchUnattendedLeads();
+    const handleRefresh = () => void fetchUnattendedLeads();
+    window.addEventListener("unattended-leads:refresh", handleRefresh);
+    return () => window.removeEventListener("unattended-leads:refresh", handleRefresh);
   }, []);
 
   return (

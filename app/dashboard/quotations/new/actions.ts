@@ -135,6 +135,15 @@ export async function createQuotation(formData: FormData): Promise<CreateQuotati
     };
   }
 
+  const { error: leadUpdateError } = await supabase
+    .from("leads")
+    .update({ status: "contacted" })
+    .eq("id", parsed.data.leadId)
+    .eq("status", "new");
+  if (leadUpdateError) {
+    console.error("Quotation was created but the enquiry status could not be updated.", leadUpdateError);
+  }
+
   return { quotationId: quotation.id };
 }
 
