@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, Loader2, Upload, X } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { DraftPreview } from "@/components/draft-preview";
+import { DraftGallery, isImageUrl } from "@/components/draft-gallery";
 import { regenerateDesignShare, shareOrderDesign } from "./actions";
 import { ShareLinkList, type ShareLinkToken } from "./share-link-list";
 
@@ -12,10 +12,6 @@ const DESIGN_BUCKET = "design-drafts";
 
 function safeFileName(name: string): string {
   return name.trim().replace(/[^a-zA-Z0-9._-]+/g, "_") || "file";
-}
-
-function isImageUrl(url: string): boolean {
-  return /\.(png|jpe?g|gif|webp|bmp|svg)(\?.*)?$/i.test(url);
 }
 
 function fileNameFromUrl(url: string): string {
@@ -121,11 +117,13 @@ export function DesignShare({ orderId, label, tokens, latestDraftUrls = [], canC
     });
   }
 
+  const gallery = latestDraftUrls.length > 1;
+
   return (
-    <div className="flex items-start gap-4 max-[680px]:flex-col">
+    <div className={gallery ? "grid gap-4" : "flex items-start gap-4 max-[680px]:flex-col"}>
       {latestDraftUrls.length ? (
-        <div className="w-[200px] shrink-0 max-[680px]:w-full">
-          <DraftPreview url={latestDraftUrls[0]} label="Latest design draft" />
+        <div className={gallery ? "" : "w-[200px] shrink-0 max-[680px]:w-full"}>
+          <DraftGallery urls={latestDraftUrls} label="Latest design draft" />
         </div>
       ) : null}
       <div className="grid min-w-0 flex-1 gap-4">

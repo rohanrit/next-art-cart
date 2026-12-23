@@ -3,12 +3,11 @@ import { notFound } from "next/navigation";
 import { CountdownTimer } from "@/components/countdown-timer";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import { requireStaff } from "@/lib/auth";
-import { completionPercent, currentLabel, nextStepLabel, stageLabel, stepLabel, workflowTimeline } from "@/lib/order-workflow";
+import { completionPercent, currentLabel, stageLabel, stepLabel, workflowTimeline } from "@/lib/order-workflow";
 import { PartnerShare } from "./partner-share";
 import { DesignShare } from "./design-share";
 import { PackagingShare } from "./packaging-share";
-import { DeliveryChecklist } from "./delivery-checklist";
-import { WorkflowControls } from "./workflow-controls";
+import { DeliverySteps } from "./delivery-steps";
 import { LiveOrderUpdates } from "./live-order-updates";
 
 export const instant = false;
@@ -55,7 +54,11 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
   const [itemsResult, eventsResult, quotationResult, designTokensResult, partnerTokensResult] = await Promise.all([
     supabase.from("order_items").select("*").eq("order_id", id).order("created_at"),
     supabase.from("order_stage_events").select("*").eq("order_id", id).order("created_at", { ascending: false }),
-    supabase.from("quotations").select("id, quotation_number").eq("id", order.quotation_id).maybeSingle(),
+    supabase
+      .from("quotations")
+      .select("id, quotation_number, delivery_terms, customization_brief")
+      .eq("id", order.quotation_id)
+      .maybeSingle(),
     supabase
       .from("design_share_tokens")
       .select("id, token, expires_at, viewed_at, decision, design_draft_path, created_at")
@@ -103,6 +106,8 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
         }]
       : []
   );
+  const printingPartnerTokens = partnerTokens.filter((token) => token.kind === "printing");
+  const deliveryPartnerTokens = partnerTokens.filter((token) => token.kind === "delivery");
   const total = items.reduce((sum, item) => sum + Number(item.line_total), 0);
 
   const ref = { stage: order.workflow_stage, substep: order.workflow_substep };
@@ -370,22 +375,17 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
           <h2>Partner approvals</h2>
         </div>
         <div style={{ padding: 18 }}>
-          {order.workflow_stage === "printing" || order.workflow_stage === "delivery" || partnerTokens.length ? (
+          {order.workflow_stage === "printing" || printingPartnerTokens.length ? (
             <PartnerShare
               orderId={order.id}
-              tokens={partnerTokens}
+              tokens={printingPartnerTokens}
               approvedDraftUrls={approvedDesignDraftUrls}
-              activeKind={
-                order.workflow_stage === "printing"
-                  ? "printing"
-                  : order.workflow_stage === "delivery"
-                    ? "delivery"
-                    : null
-              }
+              activeKind={order.workflow_stage === "printing" ? "printing" : null}
             />
           ) : (
             <p className="text-[#475467]" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
-              Secure partner approval links become available while the order is in the Printing and Delivery stages.
+              Secure printing approval links become available while the order is in the Printing stage. The delivery
+              partner link is created under the Delivery section.
             </p>
           )}
         </div>
@@ -393,7 +393,7 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
       
       <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginTop: 16 }}>
         <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px] [&_h2]:m-0 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:text-[#0f172a] [&_a]:text-[11px] [&_a]:font-bold [&_a]:text-brand">
-          <h2>Packaging controls</h2>
+          <h2>Packaging</h2>
         </div>
         <div>
           {order.workflow_stage === "packaging" || order.workflow_stage === "delivery" || order.workflow_stage === "completed" ? (
@@ -401,10 +401,28 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
               orderId={order.id}
               workflow={ref}
               canUpdate={order.workflow_stage === "packaging"}
+              items={items.map((item) => ({
+                id: item.id,
+                product_name: item.product_name,
+                product_code: item.product_code,
+                quantity: item.quantity,
+              }))}
+              customer={{
+                name: order.customer_name,
+                whatsapp: order.whatsapp_number,
+                email: order.customer_email,
+                address: [order.delivery_area, order.delivery_city, order.delivery_state, order.delivery_pincode, order.delivery_country]
+                  .filter(Boolean)
+                  .join(", "),
+              }}
+              requirements={{
+                deliveryTerms: relatedQuotation?.delivery_terms ?? "",
+                customizationBrief: relatedQuotation?.customization_brief ?? "",
+              }}
             />
           ) : (
-            <p className="text-[#475467]" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
-              Packaging controls become available while the order is in the Packaging stage.
+            <p className="p-4 text-[#475467]" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
+              Packaging verification becomes available once the order reaches the Packaging stage.
             </p>
           )}
         </div>
@@ -412,25 +430,25 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
 
       <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginTop: 16 }}>
         <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px] [&_h2]:m-0 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:text-[#0f172a] [&_a]:text-[11px] [&_a]:font-bold [&_a]:text-brand">
-          <h2>Delivery confirmation</h2>
+          <h2>Delivery</h2>
         </div>
-        <div style={{ padding: 18 }}>
+        <div>
           {order.workflow_stage === "delivery" || order.workflow_stage === "completed" ? (
-            <div className="grid gap-5">
-              <DeliveryChecklist
+            <div className="p-4">
+              <DeliverySteps
+                orderId={order.id}
                 workflow={ref}
-                deliveryApproved={partnerTokens.some((token) => token.kind === "delivery" && token.decision === "approved")}
                 deliveryMethod={order.delivery_method}
                 carrierName={order.carrier_name}
                 trackingNumber={order.tracking_number}
+                dispatchedAt={order.dispatched_at}
+                deliveryApproved={partnerTokens.some((token) => token.kind === "delivery" && token.decision === "approved")}
+                deliveryTokens={deliveryPartnerTokens}
               />
-              {order.workflow_stage === "delivery" ? (
-                <WorkflowControls orderId={order.id} nextLabel={nextStepLabel(ref)} completed={false} />
-              ) : null}
             </div>
           ) : (
-            <p className="text-[#475467]" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
-              Delivery confirmation becomes available once the order reaches the Delivery stage.
+            <p className="p-4 text-[#475467]" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
+              Delivery steps become available once the order reaches the Delivery stage.
             </p>
           )}
         </div>

@@ -1,9 +1,13 @@
 -- ============================================================
--- Source: 20261221000000_complete_media_assets_migration.sql
+-- Complete consolidated database migration for TheArtCart CRM
+-- Generated from all migrations in chronological order through 20261227000002.
+-- Apply this single file once to a fresh Supabase database.
 -- ============================================================
--- Consolidated schema migration for TheArtCart CRM
--- Generated from the ordered migration set through 20261219000000.
--- Apply this file once to a fresh database.
+
+-- ============================================================
+-- Source: 20261221000000_complete_all_migrations.sql
+-- ============================================================
+-- Source: 20261221000000_complete_media_assets_migration.sql
 
 -- Source: 20261203000000_complete_schema.sql
 create extension if not exists pgcrypto with schema extensions;
@@ -22,19 +26,19 @@ create type public.admin_notification_event as enum (
   'quotation_submitted',
   'customer_viewed_quotation',
   'quotation_approved',
-  'order_created'
+  'order_created',
+  'partner_task_viewed',
+  'partner_task_decided',
+  'order_at_risk',
+  'stage_overdue',
+  'deadline_passed',
+  'approval_loop_repeat',
+  'design_approved',
+  'design_rejected',
+  'design_task_viewed'
 );
-create type public.customer_email_event as enum ('enquiry_received', 'quotation_shared', 'order_created');
 
-alter type public.admin_notification_event add value if not exists 'partner_task_viewed';
-alter type public.admin_notification_event add value if not exists 'partner_task_decided';
-alter type public.admin_notification_event add value if not exists 'order_at_risk';
-alter type public.admin_notification_event add value if not exists 'stage_overdue';
-alter type public.admin_notification_event add value if not exists 'deadline_passed';
-alter type public.admin_notification_event add value if not exists 'approval_loop_repeat';
-alter type public.admin_notification_event add value if not exists 'design_approved';
-alter type public.admin_notification_event add value if not exists 'design_rejected';
-alter type public.admin_notification_event add value if not exists 'design_task_viewed';
+create type public.customer_email_event as enum ('enquiry_received', 'quotation_shared', 'order_created');
 
 create sequence public.enquiry_number_seq;
 create sequence public.quotation_number_seq;
@@ -468,144 +472,6 @@ begin
   return v_lead_id;
 end;
 $$;
-create function public.create_quotation_share_token(
-  p_quotation_id uuid,
-  p_expires_at timestamptz default (now() + interval '7 days')
-)
-returns text
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_token text;
-  v_status public.quotation_status;
-begin
-  if coalesce(auth.role(), '') <> 'service_role'
-    and not (
-    public.has_role(auth.uid(), 'admin') or
-    public.has_role(auth.uid(), 'staff')
-    ) then
-    raise exception 'Not authorized to create quotation links';
-  end if;
-
-  if p_expires_at is null or p_expires_at <= now() or p_expires_at > now() + interval '30 days' then
-    raise exception 'Quotation link expiry must be within the next 30 days';
-  end if;
-
-  select q.status into v_status
-  from public.quotations q
-  where q.id = p_quotation_id
-  for update;
-
-  if not found or v_status <> 'submitted' then
-    raise exception 'Only submitted quotations can be shared';
-  end if;
-
-  v_token := encode(extensions.gen_random_bytes(32), 'hex');
-
-  insert into public.quotation_share_tokens (quotation_id, token_hash, expires_at, created_by)
-  values (
-    p_quotation_id,
-    extensions.digest(v_token, 'sha256'),
-    p_expires_at,
-    (select p.id from public.profiles p where p.id = auth.uid() and p.is_active)
-  );
-
-  return v_token;
-end;
-$$;
-create function public.get_customer_quotation(p_token text)
-returns jsonb
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_result jsonb;
-  v_token_id uuid;
-  v_first_view_token_id uuid;
-begin
-  if p_token is null or length(p_token) <> 64 then
-    raise exception 'Invalid or expired quotation link';
-  end if;
-
-  select st.id into v_token_id
-  from public.quotation_share_tokens st
-  join public.quotations q on q.id = st.quotation_id
-  where st.token_hash = extensions.digest(p_token, 'sha256')
-    and st.revoked_at is null
-    and st.expires_at > now()
-    and q.status in ('submitted', 'approved');
-
-  if not found then
-    raise exception 'Invalid or expired quotation link';
-  end if;
-
-  select jsonb_build_object(
-    'quotationNumber', q.quotation_number,
-    'status', q.status,
-    'dueDate', q.due_date,
-    'deliveryTerms', q.delivery_terms,
-    'orderNumber', (
-      select o.order_number from public.orders o where o.quotation_id = q.id
-    ),
-    'currency', q.currency,
-    'submittedAt', q.submitted_at,
-    'approvedAt', q.approved_at,
-    'customerMessage', q.customer_message,
-    'documentStoragePath', q.document_storage_path,
-    'customerName', l.name,
-    'total', coalesce(sum(qi.line_total), 0),
-    'items', coalesce(
-      jsonb_agg(
-        jsonb_build_object(
-          'name', qi.product_name,
-          'description', qi.description,
-          'quantity', qi.quantity,
-          'unitPrice', qi.unit_price,
-          'lineTotal', qi.line_total
-        ) order by qi.sort_order, qi.created_at
-      ) filter (where qi.id is not null),
-      '[]'::jsonb
-    )
-  )
-  into v_result
-  from public.quotation_share_tokens st
-  join public.quotations q on q.id = st.quotation_id
-  join public.leads l on l.id = q.lead_id
-  left join public.quotation_items qi on qi.quotation_id = q.id
-  where st.token_hash = extensions.digest(p_token, 'sha256')
-    and st.revoked_at is null
-    and st.expires_at > now()
-    and q.status in ('submitted', 'approved')
-  group by q.id, l.id;
-
-  if v_result is null then
-    raise exception 'Invalid or expired quotation link';
-  end if;
-
-  update public.quotation_share_tokens
-  set viewed_at = now()
-  where id = v_token_id
-    and viewed_at is null
-  returning id into v_first_view_token_id;
-
-  if found then
-    insert into public.admin_notifications (recipient_id, event_type, message, metadata)
-    select p.id, 'customer_viewed_quotation',
-           'Customer viewed quotation ' || q.quotation_number,
-           jsonb_build_object('quotationId', q.id, 'quotationNumber', q.quotation_number, 'leadId', q.lead_id)
-    from public.quotation_share_tokens st
-    join public.quotations q on q.id = st.quotation_id
-    join public.user_roles ur on ur.role = 'admin'
-    join public.profiles p on p.id = ur.user_id and p.is_active
-    where st.id = v_first_view_token_id;
-  end if;
-
-  return v_result;
-end;
-$$;
 create function public.approve_customer_quotation(p_token text, p_approver_name text)
 returns uuid
 language plpgsql
@@ -691,51 +557,6 @@ begin
   if not found then
     raise exception 'Quotation link not found';
   end if;
-end;
-$$;
-create function public.submit_quotation(p_quotation_id uuid)
-returns void
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_status public.quotation_status;
-  v_document_path text;
-begin
-  if not (
-    public.has_role(auth.uid(), 'admin') or
-    public.has_role(auth.uid(), 'staff')
-  ) then
-    raise exception 'Not authorized to submit quotations';
-  end if;
-
-  select q.status, q.document_storage_path
-  into v_status, v_document_path
-  from public.quotations q
-  where q.id = p_quotation_id
-  for update;
-
-  if not found or v_status <> 'draft' then
-    raise exception 'Only draft quotations can be submitted';
-  end if;
-
-  if nullif(btrim(coalesce(v_document_path, '')), '') is null then
-    raise exception 'Attach a quotation document before submitting';
-  end if;
-
-  if not exists (
-    select 1
-    from public.quotation_items qi
-    where qi.quotation_id = p_quotation_id
-  ) then
-    raise exception 'Add at least one product before submitting';
-  end if;
-
-  update public.quotations
-  set status = 'submitted',
-      submitted_at = now()
-  where id = p_quotation_id;
 end;
 $$;
 create function public.log_dashboard_access()
@@ -1104,41 +925,6 @@ grant usage, select on sequence public.quotation_number_seq to authenticated;
 grant select, update on public.customer_email_outbox to service_role;
 grant usage on schema public to anon, authenticated, service_role;
 
-revoke all on function public.set_updated_at() from public, anon, authenticated;
-revoke all on function public.add_working_days(date, integer) from public, anon, authenticated;
-revoke all on function public.generate_enquiry_number() from public, anon, authenticated;
-revoke all on function public.generate_quotation_number() from public, anon, authenticated;
-revoke all on function public.generate_order_number() from public, anon, authenticated;
-revoke all on function public.on_lead_created() from public, anon, authenticated;
-revoke all on function public.on_quotation_status_changed() from public, anon, authenticated;
-revoke all on function public.has_role(uuid, public.app_role) from public, anon, authenticated;
-revoke all on function public.submit_lead(
-  text, text, text, text, text, text, text, text, text, date, date, text, text[], text, text, text
-) from public, anon, authenticated;
-revoke all on function public.create_quotation_share_token(uuid, timestamptz) from public, anon, authenticated;
-revoke all on function public.get_customer_quotation(text) from public, anon, authenticated;
-revoke all on function public.approve_customer_quotation(text, text) from public, anon, authenticated;
-revoke all on function public.revoke_quotation_share_token(uuid) from public, anon, authenticated;
-revoke all on function public.submit_quotation(uuid) from public, anon, authenticated;
-revoke all on function public.log_dashboard_access() from public, anon, authenticated;
-
-grant execute on function public.has_role(uuid, public.app_role) to authenticated;
-grant execute on function public.has_role(uuid, public.app_role) to service_role;
-grant execute on function public.generate_enquiry_number() to authenticated;
-grant execute on function public.generate_quotation_number() to authenticated;
-grant execute on function public.submit_lead(
-  text, text, text, text, text, text, text, text, text, date, date, text, text[], text, text, text
-) to anon, authenticated;
-grant execute on function public.create_quotation_share_token(uuid, timestamptz) to authenticated;
-grant execute on function public.create_quotation_share_token(uuid, timestamptz) to service_role;
-grant execute on function public.get_customer_quotation(text) to anon, authenticated;
-grant execute on function public.approve_customer_quotation(text, text) to anon, authenticated;
-grant execute on function public.revoke_quotation_share_token(uuid) to authenticated;
-grant execute on function public.submit_quotation(uuid) to authenticated;
-grant execute on function public.log_dashboard_access() to authenticated;
-revoke all on function public.activate_new_user(uuid, text, text) from public, anon, authenticated;
-grant execute on function public.activate_new_user(uuid, text, text) to anon, authenticated, service_role;
-
 
 insert into storage.buckets (id, name, public)
 values ('quotation-files', 'quotation-files', false)
@@ -1343,60 +1129,6 @@ using (public.has_role(auth.uid(), 'admin') or public.has_role(auth.uid(), 'staf
 
 grant select on public.order_stage_events to authenticated;
 
-create or replace function public.advance_order_stage(
-  p_order_id uuid,
-  p_stage text,
-  p_substep text,
-  p_action text,
-  p_note text default ''
-)
-returns void
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_exists boolean;
-begin
-  if not (
-    public.has_role(auth.uid(), 'admin') or
-    public.has_role(auth.uid(), 'staff')
-  ) then
-    raise exception 'Not authorized to update orders';
-  end if;
-
-  if p_stage not in ('design', 'printing', 'packaging', 'delivery', 'completed') then
-    raise exception 'Invalid workflow stage';
-  end if;
-
-  if p_action not in ('advance', 'return', 'complete') then
-    raise exception 'Invalid workflow action';
-  end if;
-
-  select true into v_exists from public.orders where id = p_order_id for update;
-  if not coalesce(v_exists, false) then
-    raise exception 'Order not found';
-  end if;
-
-  update public.orders
-  set workflow_stage = p_stage,
-      workflow_substep = p_substep,
-      stage_updated_at = now(),
-      completed_at = case when p_stage = 'completed' then now() else completed_at end,
-      status = case
-        when p_stage = 'completed' then 'completed'::public.order_status
-        else 'new'::public.order_status
-      end,
-      rejection_reason = case when p_action = 'return' then coalesce(p_note, '') else rejection_reason end
-  where id = p_order_id;
-
-  insert into public.order_stage_events (order_id, stage, substep, action, note, created_by)
-  values (p_order_id, p_stage, p_substep, p_action, coalesce(btrim(coalesce(p_note, '')), ''), auth.uid());
-end;
-$$;
-
-grant execute on function public.advance_order_stage(uuid, text, text, text, text) to authenticated;
-
 -- Source: 20261205025000_partner_notification_events.sql
 
 -- Source: 20261205030000_order_partner_approvals.sql
@@ -1426,67 +1158,6 @@ for select to authenticated
 using (public.has_role(auth.uid(), 'admin') or public.has_role(auth.uid(), 'staff'));
 
 grant select on public.order_partner_tokens to authenticated;
-
-create or replace function public.create_order_partner_token(
-  p_order_id uuid,
-  p_kind text,
-  p_expires_at timestamptz default (now() + interval '7 days')
-)
-returns text
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_token text;
-  v_stage text;
-begin
-  if not (
-    public.has_role(auth.uid(), 'admin') or
-    public.has_role(auth.uid(), 'staff')
-  ) then
-    raise exception 'Not authorized to create partner links';
-  end if;
-
-  if p_kind not in ('printing', 'delivery') then
-    raise exception 'Invalid partner type';
-  end if;
-
-  if p_expires_at is null or p_expires_at <= now() or p_expires_at > now() + interval '30 days' then
-    raise exception 'Partner link expiry must be within the next 30 days';
-  end if;
-
-  select o.workflow_stage into v_stage
-  from public.orders o
-  where o.id = p_order_id
-  for update;
-
-  if not found then
-    raise exception 'Order not found';
-  end if;
-
-  if p_kind = 'printing' and v_stage <> 'printing' then
-    raise exception 'Printing links can only be created while the order is in printing';
-  end if;
-
-  if p_kind = 'delivery' and v_stage <> 'delivery' then
-    raise exception 'Delivery links can only be created while the order is in delivery';
-  end if;
-
-  v_token := encode(extensions.gen_random_bytes(32), 'hex');
-
-  insert into public.order_partner_tokens (order_id, partner_kind, token_hash, expires_at, created_by)
-  values (
-    p_order_id,
-    p_kind,
-    extensions.digest(v_token, 'sha256'),
-    p_expires_at,
-    (select p.id from public.profiles p where p.id = auth.uid() and p.is_active)
-  );
-
-  return v_token;
-end;
-$$;
 
 create or replace function public.get_order_partner_task(p_token text)
 returns jsonb
@@ -1586,127 +1257,6 @@ begin
 end;
 $$;
 
-create or replace function public.decide_order_partner_task(
-  p_token text,
-  p_decision text,
-  p_note text default ''
-)
-returns uuid
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_token_id uuid;
-  v_order_id uuid;
-  v_kind text;
-  v_existing_decision text;
-  v_order_number text;
-  v_stage text;
-  v_substep text;
-  v_new_stage text;
-  v_new_substep text;
-begin
-  if p_token is null or length(p_token) <> 64 then
-    raise exception 'Invalid or expired partner link';
-  end if;
-
-  if p_decision not in ('approved', 'rejected') then
-    raise exception 'Invalid partner decision';
-  end if;
-
-  select t.id, t.order_id, t.partner_kind, t.decision
-  into v_token_id, v_order_id, v_kind, v_existing_decision
-  from public.order_partner_tokens t
-  where t.token_hash = extensions.digest(p_token, 'sha256')
-    and t.revoked_at is null
-    and t.expires_at > now()
-  for update;
-
-  if not found then
-    raise exception 'Invalid or expired partner link';
-  end if;
-
-  if v_existing_decision is not null then
-    raise exception 'This partner task has already been decided';
-  end if;
-
-  select o.order_number, o.workflow_stage, o.workflow_substep
-  into v_order_number, v_stage, v_substep
-  from public.orders o
-  where o.id = v_order_id
-  for update;
-
-  if not found then
-    raise exception 'Order not found';
-  end if;
-
-  if p_decision = 'approved' then
-    if v_kind = 'printing' then
-      v_new_stage := 'packaging';
-      v_new_substep := 'packaging_verify';
-    else
-      v_new_stage := 'completed';
-      v_new_substep := 'completed';
-    end if;
-
-    update public.orders
-    set workflow_stage = v_new_stage,
-        workflow_substep = v_new_substep,
-        stage_updated_at = now(),
-        completed_at = case when v_new_stage = 'completed' then now() else completed_at end,
-        status = case
-          when v_new_stage = 'completed' then 'completed'::public.order_status
-          else 'new'::public.order_status
-        end
-    where id = v_order_id;
-
-    insert into public.order_stage_events (order_id, stage, substep, action, note)
-    values (
-      v_order_id, v_new_stage, v_new_substep,
-      case when v_new_stage = 'completed' then 'complete' else 'advance' end,
-      coalesce(btrim(coalesce(p_note, '')), 'Approved by ' || v_kind || ' partner')
-    );
-  else
-    update public.orders
-    set rejection_reason = coalesce(nullif(btrim(coalesce(p_note, '')), ''), rejection_reason)
-    where id = v_order_id;
-
-    insert into public.order_stage_events (order_id, stage, substep, action, note)
-    values (
-      v_order_id, v_stage, v_substep, 'return',
-      coalesce(nullif(btrim(coalesce(p_note, '')), ''), 'Rejected by ' || v_kind || ' partner')
-    );
-  end if;
-
-  update public.order_partner_tokens
-  set decision = p_decision,
-      decision_note = coalesce(btrim(coalesce(p_note, '')), ''),
-      decision_at = now(),
-      last_used_at = now()
-  where id = v_token_id;
-
-  insert into public.admin_notifications (recipient_id, event_type, message, metadata)
-  select p.id, 'partner_task_decided',
-         'Partner ' || p_decision || ' ' || v_kind || ' task for ' || v_order_number,
-         jsonb_build_object(
-           'orderId', v_order_id,
-           'orderNumber', v_order_number,
-           'kind', v_kind,
-           'decision', p_decision
-         )
-  from public.user_roles ur
-  join public.profiles p on p.id = ur.user_id and p.is_active
-  where ur.role = 'admin';
-
-  return v_order_id;
-end;
-$$;
-
-grant execute on function public.create_order_partner_token(uuid, text, timestamptz) to authenticated;
-grant execute on function public.get_order_partner_task(text) to anon, authenticated;
-grant execute on function public.decide_order_partner_task(text, text, text) to anon, authenticated;
-
 -- Source: 20261212000000_design_share_tokens.sql
 create table if not exists public.design_share_tokens (
   id uuid primary key default gen_random_uuid(),
@@ -1727,218 +1277,6 @@ using (public.has_role(auth.uid(), 'admin') or public.has_role(auth.uid(), 'staf
 
 grant select on public.design_share_tokens to authenticated;
 
-create or replace function public.create_design_share_token(
-  p_order_id uuid,
-  p_design_draft_path text default ''
-)
-returns text
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_token text;
-  v_stage text;
-  v_min_due_date date;
-begin
-  if not (
-    public.has_role(auth.uid(), 'admin') or
-    public.has_role(auth.uid(), 'staff')
-  ) then
-    raise exception 'Not authorized to create design links';
-  end if;
-
-  select o.workflow_stage into v_stage
-  from public.orders o
-  where o.id = p_order_id
-  for update;
-
-  if not found then
-    raise exception 'Order not found';
-  end if;
-
-  if v_stage <> 'design' then
-    raise exception 'Design links can only be created while the order is in the Design stage';
-  end if;
-
-  if btrim(coalesce(p_design_draft_path, '')) = '' then
-    raise exception 'A draft design image or file link is required';
-  end if;
-
-  v_token := encode(extensions.gen_random_bytes(32), 'hex');
-
-  insert into public.design_share_tokens (order_id, token_hash, design_draft_path, expires_at, created_by)
-  values (
-    p_order_id,
-    extensions.digest(v_token, 'sha256'),
-    p_design_draft_path,
-    now() + interval '7 days',
-    (select p.id from public.profiles p where p.id = auth.uid() and p.is_active)
-  );
-
-  return v_token;
-end;
-$$;
-
-create or replace function public.get_design_task(p_token text)
-returns jsonb
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_result jsonb;
-  v_token_id uuid;
-begin
-  if p_token is null or length(p_token) <> 64 then
-    raise exception 'Invalid or expired design link';
-  end if;
-
-  select t.id into v_token_id
-  from public.design_share_tokens t
-  where t.token_hash = extensions.digest(p_token, 'sha256')
-    and t.revoked_at is null
-    and t.expires_at > now();
-
-  if not found then
-    raise exception 'Invalid or expired design link';
-  end if;
-
-  select jsonb_build_object(
-    'orderNumber', o.order_number,
-    'customerName', o.customer_name,
-    'dueDate', o.due_date,
-    'designDraftPath', t.design_draft_path,
-    'currency', q.currency,
-    'deliveryTerms', q.delivery_terms
-  )
-  into v_result
-  from public.design_share_tokens t
-  join public.orders o on o.id = t.order_id
-  join public.quotations q on q.id = o.quotation_id
-  where t.token_hash = extensions.digest(p_token, 'sha256')
-    and t.revoked_at is null
-    and t.expires_at > now();
-
-  if v_result is null then
-    raise exception 'Invalid or expired design link';
-  end if;
-
-  update public.design_share_tokens
-  set viewed_at = now()
-  where id = v_token_id
-    and viewed_at is null;
-
-  insert into public.admin_notifications (recipient_id, event_type, message, metadata)
-  select p.id, 'design_task_viewed',
-         'Client viewed design task for ' || o.order_number,
-         jsonb_build_object('orderId', o.id, 'orderNumber', o.order_number)
-  from public.user_roles ur
-  join public.profiles p on p.id = ur.user_id and p.is_active
-  where ur.role = 'admin';
-
-  return v_result;
-end;
-$$;
-
-create or replace function public.decide_design_task(
-  p_token text,
-  p_decision text,
-  p_note text default ''
-)
-returns uuid
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_token_id uuid;
-  v_order_id uuid;
-  v_kind text default 'design';
-  v_order_number text;
-  v_stage text;
-  v_substep text;
-  v_rejection_reason text;
-begin
-  if p_token is null or length(p_token) <> 64 then
-    raise exception 'Invalid or expired design link';
-  end if;
-
-  if p_decision not in ('approved', 'rejected') then
-    raise exception 'Invalid design decision';
-  end if;
-
-  select t.id, t.order_id, o.order_number, o.workflow_stage, o.workflow_substep
-  into v_token_id, v_order_id, v_order_number, v_stage, v_substep
-  from public.design_share_tokens t
-  join public.orders o on o.id = t.order_id
-  where t.token_hash = extensions.digest(p_token, 'sha256')
-    and t.revoked_at is null
-    and t.expires_at > now()
-  for update;
-
-  if not found then
-    raise exception 'Invalid or expired design link';
-  end if;
-
-  if p_decision = 'approved' then
-    update public.orders
-    set workflow_stage = 'printing',
-        workflow_substep = 'design_approved',
-        stage_updated_at = now(),
-        status = 'new'::public.order_status
-    where id = v_order_id;
-
-    insert into public.order_stage_events (order_id, stage, substep, action, note)
-    values (
-      v_order_id, 'printing', 'design_approved', 'advance',
-      coalesce(btrim(coalesce(p_note, '')), 'Design approved by client')
-    );
-
-    insert into public.admin_notifications (recipient_id, event_type, message, metadata)
-    select p.id, 'design_approved',
-           'Client approved design for ' || v_order_number,
-           jsonb_build_object('orderId', v_order_id, 'orderNumber', v_order_number)
-    from public.user_roles ur
-    join public.profiles p on p.id = ur.user_id and p.is_active
-    where ur.role = 'admin';
-  else
-    v_rejection_reason := coalesce(nullif(btrim(coalesce(p_note, '')), ''), null);
-
-    update public.orders
-    set rejection_reason = v_rejection_reason
-    where id = v_order_id;
-
-    insert into public.order_stage_events (order_id, stage, substep, action, note)
-    values (
-      v_order_id, v_stage, v_substep, 'return',
-      coalesce(btrim(coalesce(p_note, '')), 'Design revision requested by client')
-    );
-
-    insert into public.admin_notifications (recipient_id, event_type, message, metadata)
-    select p.id, 'design_rejected',
-           'Client rejected design for ' || v_order_number,
-           jsonb_build_object('orderId', v_order_id, 'orderNumber', v_order_number)
-    from public.user_roles ur
-    join public.profiles p on p.id = ur.user_id and p.is_active
-    where ur.role = 'admin';
-  end if;
-
-  update public.design_share_tokens
-  set decision = p_decision,
-      decision_note = coalesce(btrim(coalesce(p_note, '')), ''),
-      decision_at = now(),
-      last_used_at = now()
-  where id = v_token_id;
-
-  return v_order_id;
-end;
-$$;
-
-grant execute on function public.create_design_share_token(uuid, text) to authenticated;
-grant execute on function public.get_design_task(text) to anon, authenticated;
-grant execute on function public.decide_design_task(text, text, text) to anon, authenticated;
-
 -- Source: 20261218000000_delay_notification_events.sql
 
 -- Source: 20261219000000_workflow_alignment.sql
@@ -1954,66 +1292,6 @@ alter table public.design_share_tokens
 alter table public.design_share_tokens
   add constraint design_share_tokens_decision_check
   check (decision in ('approved', 'rejected'));
-
-create or replace function public.create_design_share_token(
-  p_order_id uuid,
-  p_design_draft_path text default ''
-)
-returns text
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_token text;
-  v_stage text;
-begin
-  if not (
-    public.has_role(auth.uid(), 'admin') or
-    public.has_role(auth.uid(), 'staff')
-  ) then
-    raise exception 'Not authorized to create design links';
-  end if;
-
-  select o.workflow_stage into v_stage
-  from public.orders o
-  where o.id = p_order_id
-  for update;
-
-  if not found then
-    raise exception 'Order not found';
-  end if;
-
-  if v_stage <> 'design' then
-    raise exception 'Design links can only be created while the order is in the Design stage';
-  end if;
-
-  if btrim(coalesce(p_design_draft_path, '')) = '' then
-    raise exception 'A draft design image or file link is required';
-  end if;
-
-  update public.design_share_tokens
-  set revoked_at = coalesce(revoked_at, now())
-  where order_id = p_order_id
-    and revoked_at is null
-    and decision is null;
-
-  v_token := encode(extensions.gen_random_bytes(32), 'hex');
-
-  insert into public.design_share_tokens (
-    order_id, token_hash, design_draft_path, expires_at, created_by
-  )
-  values (
-    p_order_id,
-    extensions.digest(v_token, 'sha256'),
-    coalesce(p_design_draft_path, ''),
-    now() + interval '7 days',
-    (select p.id from public.profiles p where p.id = auth.uid() and p.is_active)
-  );
-
-  return v_token;
-end;
-$$;
 
 create or replace function public.get_design_task(p_token text)
 returns jsonb
@@ -2192,6 +1470,624 @@ begin
 end;
 $$;
 
+create or replace function public.update_order_delivery_details(
+  p_order_id uuid,
+  p_delivery_method text default '',
+  p_carrier_name text default '',
+  p_tracking_number text default '',
+  p_dispatch_notes text default ''
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not (
+    public.has_role(auth.uid(), 'admin') or
+    public.has_role(auth.uid(), 'staff')
+  ) then
+    raise exception 'Not authorized to update delivery details';
+  end if;
+
+  update public.orders
+  set delivery_method = btrim(coalesce(p_delivery_method, '')),
+      carrier_name = btrim(coalesce(p_carrier_name, '')),
+      tracking_number = btrim(coalesce(p_tracking_number, '')),
+      dispatch_notes = btrim(coalesce(p_dispatch_notes, '')),
+      dispatched_at = coalesce(dispatched_at, now()),
+      updated_at = now()
+  where id = p_order_id;
+
+  if not found then
+    raise exception 'Order not found';
+  end if;
+end;
+$$;
+
+alter table public.profiles
+  add column if not exists phone text,
+  add column if not exists country_code text;
+
+create table if not exists public.business_settings (
+  id integer primary key default 1 check (id = 1),
+  business_name text not null default 'TheArtCart',
+  support_email text not null default '',
+  country_code text not null default 'IN',
+  whatsapp_number text not null default '',
+  gstin text not null default '',
+  updated_by uuid references public.profiles(id) on delete set null,
+  updated_at timestamptz not null default now()
+);
+
+insert into public.business_settings (id)
+values (1)
+on conflict (id) do nothing;
+
+alter table public.business_settings enable row level security;
+
+create policy business_settings_read_internal on public.business_settings
+for select to authenticated
+using (public.has_role(auth.uid(), 'admin') or public.has_role(auth.uid(), 'staff'));
+
+create policy business_settings_manage_admin on public.business_settings
+for all to authenticated
+using (public.has_role(auth.uid(), 'admin'))
+with check (public.has_role(auth.uid(), 'admin'));
+
+create policy profiles_update_admin on public.profiles
+for update to authenticated
+using (public.has_role(auth.uid(), 'admin'))
+with check (public.has_role(auth.uid(), 'admin'));
+
+create policy user_roles_manage_admin on public.user_roles
+for all to authenticated
+using (public.has_role(auth.uid(), 'admin'))
+with check (public.has_role(auth.uid(), 'admin'));
+grant insert, update on public.business_settings to authenticated;
+grant update on public.profiles to authenticated;
+grant insert, update, delete on public.user_roles to authenticated;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'orders'
+  ) then
+    alter publication supabase_realtime add table public.orders;
+  end if;
+
+  if not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'order_stage_events'
+  ) then
+    alter publication supabase_realtime add table public.order_stage_events;
+  end if;
+
+  if not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'design_share_tokens'
+  ) then
+    alter publication supabase_realtime add table public.design_share_tokens;
+  end if;
+
+  if not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'order_partner_tokens'
+  ) then
+    alter publication supabase_realtime add table public.order_partner_tokens;
+  end if;
+end;
+$$;
+
+-- Source: 20261220000000_media_assets_table.sql
+-- Media assets table for TheArtCart CMS.
+-- Stores uploaded files/documents used across the platform (quotes, designs, orders, general).
+create table if not exists public.media_assets (
+  id uuid primary key default gen_random_uuid(),
+  storage_path text not null,
+  bucket_id text not null,
+  file_name text not null,
+  mime_type text not null,
+  size_bytes integer not null check (size_bytes > 0),
+  checksum text,
+  scope text not null default 'general',
+  project_id uuid references public.profiles(id) on delete set null,
+  uploaded_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists media_assets_scope_idx on public.media_assets (scope);
+create index if not exists media_assets_project_id_idx on public.media_assets (project_id);
+create index if not exists media_assets_uploaded_by_idx on public.media_assets (uploaded_by);
+create index if not exists media_assets_created_at_idx on public.media_assets (created_at desc);
+
+-- Row level security + simple policies for authenticated dashboard users.
+alter table public.media_assets enable row level security;
+
+drop policy if exists media_assets_select_authenticated on public.media_assets;
+create policy media_assets_select_authenticated on public.media_assets
+for select to authenticated
+using (true);
+
+drop policy if exists media_assets_insert_authenticated on public.media_assets;
+create policy media_assets_insert_authenticated on public.media_assets
+for insert to authenticated
+with check (true);
+
+drop policy if exists media_assets_update_authenticated on public.media_assets;
+create policy media_assets_update_authenticated on public.media_assets
+for update to authenticated
+using (true)
+with check (true);
+
+drop policy if exists media_assets_delete_authenticated on public.media_assets;
+create policy media_assets_delete_authenticated on public.media_assets
+for delete to authenticated
+using (true);
+
+-- Table privileges: fixes "permission denied for table media_assets" (42501).
+grant select, insert, update, delete on public.media_assets to authenticated;
+
+-- Storage bucket used by lib/media.ts (MEDIA_BUCKET = 'crm-private').
+insert into storage.buckets (id, name, public)
+values ('crm-private', 'crm-private', false)
+on conflict (id) do update set public = false;
+
+-- Simple storage policies for easy uploads/reads by authenticated users.
+drop policy if exists media_assets_manage_objects on storage.objects;
+create policy media_assets_manage_objects on storage.objects
+for all to authenticated
+using (bucket_id = 'crm-private')
+with check (bucket_id = 'crm-private');
+
+-- -------------------------------------------------
+-- End of media assets migration.
+-- -------------------------------------------------
+
+-- ============================================================
+-- Source: 20261222000000_design_drafts_bucket.sql
+-- ============================================================
+-- Public bucket for order design drafts shared with customers/partners.
+insert into storage.buckets (id, name, public)
+values ('design-drafts', 'design-drafts', true)
+on conflict (id) do update set public = true;
+
+drop policy if exists design_drafts_staff_manage on storage.objects;
+create policy design_drafts_staff_manage on storage.objects
+for all to authenticated
+using (
+  bucket_id = 'design-drafts'
+  and (public.has_role(auth.uid(), 'admin') or public.has_role(auth.uid(), 'staff'))
+)
+with check (
+  bucket_id = 'design-drafts'
+  and (public.has_role(auth.uid(), 'admin') or public.has_role(auth.uid(), 'staff'))
+);
+
+drop policy if exists design_drafts_public_read on storage.objects;
+create policy design_drafts_public_read on storage.objects
+for select to anon, authenticated
+using (bucket_id = 'design-drafts');
+
+-- ============================================================
+-- Source: 20261223000000_brand_settings.sql
+-- ============================================================
+-- Brand settings: social links and branding assets stored on business_settings.
+alter table public.business_settings
+  add column if not exists facebook_url text not null default '',
+  add column if not exists instagram_url text not null default '',
+  add column if not exists logo_path text,
+  add column if not exists favicon_path text,
+  add column if not exists payment_qr_path text;
+
+-- Public read access to the branding fields only (business_settings itself is staff-only).
+create or replace function public.get_public_brand_settings()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'businessName', coalesce(bs.business_name, 'TheArtCart'),
+    'facebookUrl', coalesce(bs.facebook_url, ''),
+    'instagramUrl', coalesce(bs.instagram_url, ''),
+    'hasLogo', coalesce(bs.logo_path, '') <> '',
+    'hasFavicon', coalesce(bs.favicon_path, '') <> '',
+    'hasPaymentQr', coalesce(bs.payment_qr_path, '') <> ''
+  )
+  from public.business_settings bs
+  where bs.id = 1;
+$$;
+
+-- ============================================================
+-- Source: 20261223000000_quotation_share_token_persistence.sql
+-- ============================================================
+-- Persist the raw quotation share token so staff can re-open generated links
+-- after a page refresh, and allow internal readers to list them.
+
+alter table public.quotation_share_tokens
+  add column if not exists token text;
+
+drop policy if exists quotation_share_tokens_read_internal on public.quotation_share_tokens;
+create policy quotation_share_tokens_read_internal on public.quotation_share_tokens
+for select to authenticated
+using (public.has_role(auth.uid(), 'admin') or public.has_role(auth.uid(), 'staff'));
+
+grant select on public.quotation_share_tokens to authenticated;
+
+create or replace function public.create_quotation_share_token(
+  p_quotation_id uuid,
+  p_expires_at timestamptz default (now() + interval '7 days')
+)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_token text;
+  v_status public.quotation_status;
+begin
+  if coalesce(auth.role(), '') <> 'service_role'
+    and not (
+    public.has_role(auth.uid(), 'admin') or
+    public.has_role(auth.uid(), 'staff')
+    ) then
+    raise exception 'Not authorized to create quotation links';
+  end if;
+
+  if p_expires_at is null or p_expires_at <= now() or p_expires_at > now() + interval '30 days' then
+    raise exception 'Quotation link expiry must be within the next 30 days';
+  end if;
+
+  select q.status into v_status
+  from public.quotations q
+  where q.id = p_quotation_id
+  for update;
+
+  if not found or v_status <> 'submitted' then
+    raise exception 'Only submitted quotations can be shared';
+  end if;
+
+  v_token := encode(extensions.gen_random_bytes(32), 'hex');
+
+  insert into public.quotation_share_tokens (quotation_id, token_hash, token, expires_at, created_by)
+  values (
+    p_quotation_id,
+    extensions.digest(v_token, 'sha256'),
+    v_token,
+    p_expires_at,
+    (select p.id from public.profiles p where p.id = auth.uid() and p.is_active)
+  );
+
+  return v_token;
+end;
+$$;
+
+-- ============================================================
+-- Source: 20261225000000_order_share_token_persistence.sql
+-- ============================================================
+-- Persist the raw design/partner share tokens so staff can re-open generated
+-- links after a page refresh, and add revoke helpers used when regenerating.
+
+alter table public.design_share_tokens
+  add column if not exists token text;
+
+alter table public.order_partner_tokens
+  add column if not exists token text;
+
+create or replace function public.create_design_share_token(
+  p_order_id uuid,
+  p_design_draft_path text default ''
+)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_token text;
+  v_stage text;
+begin
+  if not (
+    public.has_role(auth.uid(), 'admin') or
+    public.has_role(auth.uid(), 'staff')
+  ) then
+    raise exception 'Not authorized to create design links';
+  end if;
+
+  select o.workflow_stage into v_stage
+  from public.orders o
+  where o.id = p_order_id
+  for update;
+
+  if not found then
+    raise exception 'Order not found';
+  end if;
+
+  if v_stage <> 'design' then
+    raise exception 'Design links can only be created while the order is in the Design stage';
+  end if;
+
+  if btrim(coalesce(p_design_draft_path, '')) = '' then
+    raise exception 'A draft design image or file link is required';
+  end if;
+
+  update public.design_share_tokens
+  set revoked_at = coalesce(revoked_at, now())
+  where order_id = p_order_id
+    and revoked_at is null
+    and decision is null;
+
+  v_token := encode(extensions.gen_random_bytes(32), 'hex');
+
+  insert into public.design_share_tokens (
+    order_id, token_hash, token, design_draft_path, expires_at, created_by
+  )
+  values (
+    p_order_id,
+    extensions.digest(v_token, 'sha256'),
+    v_token,
+    coalesce(p_design_draft_path, ''),
+    now() + interval '7 days',
+    (select p.id from public.profiles p where p.id = auth.uid() and p.is_active)
+  );
+
+  return v_token;
+end;
+$$;
+
+create or replace function public.create_order_partner_token(
+  p_order_id uuid,
+  p_kind text,
+  p_expires_at timestamptz default (now() + interval '7 days')
+)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_token text;
+  v_stage text;
+begin
+  if not (
+    public.has_role(auth.uid(), 'admin') or
+    public.has_role(auth.uid(), 'staff')
+  ) then
+    raise exception 'Not authorized to create partner links';
+  end if;
+
+  if p_kind not in ('printing', 'delivery') then
+    raise exception 'Invalid partner type';
+  end if;
+
+  if p_expires_at is null or p_expires_at <= now() or p_expires_at > now() + interval '30 days' then
+    raise exception 'Partner link expiry must be within the next 30 days';
+  end if;
+
+  select o.workflow_stage into v_stage
+  from public.orders o
+  where o.id = p_order_id
+  for update;
+
+  if not found then
+    raise exception 'Order not found';
+  end if;
+
+  if p_kind = 'printing' and v_stage <> 'printing' then
+    raise exception 'Printing links can only be created while the order is in printing';
+  end if;
+
+  if p_kind = 'delivery' and v_stage <> 'delivery' then
+    raise exception 'Delivery links can only be created while the order is in delivery';
+  end if;
+
+  v_token := encode(extensions.gen_random_bytes(32), 'hex');
+
+  insert into public.order_partner_tokens (order_id, partner_kind, token_hash, token, expires_at, created_by)
+  values (
+    p_order_id,
+    p_kind,
+    extensions.digest(v_token, 'sha256'),
+    v_token,
+    p_expires_at,
+    (select p.id from public.profiles p where p.id = auth.uid() and p.is_active)
+  );
+
+  return v_token;
+end;
+$$;
+
+create or replace function public.revoke_design_share_token(p_token_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not (
+    public.has_role(auth.uid(), 'admin') or
+    public.has_role(auth.uid(), 'staff')
+  ) then
+    raise exception 'Not authorized to revoke design links';
+  end if;
+
+  update public.design_share_tokens
+  set revoked_at = coalesce(revoked_at, now())
+  where id = p_token_id;
+
+  if not found then
+    raise exception 'Design link not found';
+  end if;
+end;
+$$;
+
+create or replace function public.revoke_order_partner_token(p_token_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not (
+    public.has_role(auth.uid(), 'admin') or
+    public.has_role(auth.uid(), 'staff')
+  ) then
+    raise exception 'Not authorized to revoke partner links';
+  end if;
+
+  update public.order_partner_tokens
+  set revoked_at = coalesce(revoked_at, now())
+  where id = p_token_id;
+
+  if not found then
+    raise exception 'Partner link not found';
+  end if;
+end;
+$$;
+
+-- ============================================================
+-- Source: 20261226000000_partner_approval_packaging_substep.sql
+-- ============================================================
+-- Keep the partner-approval landing substep aligned with the reordered packaging
+-- checklist: Verify products is now the first packaging step.
+
+create or replace function public.decide_order_partner_task(
+  p_token text,
+  p_decision text,
+  p_note text default ''
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_token_id uuid;
+  v_order_id uuid;
+  v_kind text;
+  v_existing_decision text;
+  v_order_number text;
+  v_stage text;
+  v_substep text;
+  v_new_stage text;
+  v_new_substep text;
+begin
+  if p_token is null or length(p_token) <> 64 then
+    raise exception 'Invalid or expired partner link';
+  end if;
+
+  if p_decision not in ('approved', 'rejected') then
+    raise exception 'Invalid partner decision';
+  end if;
+
+  select t.id, t.order_id, t.partner_kind, t.decision
+  into v_token_id, v_order_id, v_kind, v_existing_decision
+  from public.order_partner_tokens t
+  where t.token_hash = extensions.digest(p_token, 'sha256')
+    and t.revoked_at is null
+    and t.expires_at > now()
+  for update;
+
+  if not found then
+    raise exception 'Invalid or expired partner link';
+  end if;
+
+  if v_existing_decision is not null then
+    raise exception 'This partner task has already been decided';
+  end if;
+
+  select o.order_number, o.workflow_stage, o.workflow_substep
+  into v_order_number, v_stage, v_substep
+  from public.orders o
+  where o.id = v_order_id
+  for update;
+
+  if not found then
+    raise exception 'Order not found';
+  end if;
+
+  if p_decision = 'approved' then
+    if v_kind = 'printing' then
+      v_new_stage := 'packaging';
+      v_new_substep := 'packaging_verify_products';
+    else
+      v_new_stage := 'completed';
+      v_new_substep := 'completed';
+    end if;
+
+    update public.orders
+    set workflow_stage = v_new_stage,
+        workflow_substep = v_new_substep,
+        stage_updated_at = now(),
+        completed_at = case when v_new_stage = 'completed' then now() else completed_at end,
+        status = case
+          when v_new_stage = 'completed' then 'completed'::public.order_status
+          else 'new'::public.order_status
+        end
+    where id = v_order_id;
+
+    insert into public.order_stage_events (order_id, stage, substep, action, note)
+    values (
+      v_order_id, v_new_stage, v_new_substep,
+      case when v_new_stage = 'completed' then 'complete' else 'advance' end,
+      coalesce(btrim(coalesce(p_note, '')), 'Approved by ' || v_kind || ' partner')
+    );
+  else
+    update public.orders
+    set rejection_reason = coalesce(nullif(btrim(coalesce(p_note, '')), ''), rejection_reason)
+    where id = v_order_id;
+
+    insert into public.order_stage_events (order_id, stage, substep, action, note)
+    values (
+      v_order_id, v_stage, v_substep, 'return',
+      coalesce(nullif(btrim(coalesce(p_note, '')), ''), 'Rejected by ' || v_kind || ' partner')
+    );
+  end if;
+
+  update public.order_partner_tokens
+  set decision = p_decision,
+      decision_note = coalesce(btrim(coalesce(p_note, '')), ''),
+      decision_at = now(),
+      last_used_at = now()
+  where id = v_token_id;
+
+  insert into public.admin_notifications (recipient_id, event_type, message, metadata)
+  select p.id, 'partner_task_decided',
+         'Partner ' || p_decision || ' ' || v_kind || ' task for ' || v_order_number,
+         jsonb_build_object(
+           'orderId', v_order_id,
+           'orderNumber', v_order_number,
+           'kind', v_kind,
+           'decision', p_decision
+         )
+  from public.user_roles ur
+  join public.profiles p on p.id = ur.user_id and p.is_active
+  where ur.role = 'admin';
+
+  return v_order_id;
+end;
+$$;
+
+-- ============================================================
+-- Source: 20261227000001_deadline_progress_substeps.sql
+-- ============================================================
+-- Align check_order_deadlines progress mapping with the 2-step packaging and delivery workflow.
 create or replace function public.check_order_deadlines(p_order_id uuid)
 returns void
 language plpgsql
@@ -2263,17 +2159,15 @@ begin
       end;
     when 'packaging' then
       v_actual_progress := case v_substep
-        when 'packaging_verify' then 40
-        when 'packaging_documents' then 45
-        when 'packaging_finalize' then 50
+        when 'packaging_verify_products' then 40
+        when 'packaging_verify_client' then 50
         else 40
       end;
     when 'delivery' then
       v_actual_progress := case v_substep
         when 'delivery_dispatch' then 50
         when 'delivery_track' then 75
-        when 'delivery_approved' then 100
-        else 50
+                else 50
       end;
   end case;
 
@@ -2366,6 +2260,12 @@ begin
 end;
 $$;
 
+-- ============================================================
+-- Source: 20261227000002_allow_delivery_advances.sql
+-- ============================================================
+-- Allow staff/admin to advance delivery steps (dispatch, document generation,
+-- tracking) while keeping printing advances tied to the secure partner link.
+
 create or replace function public.advance_order_stage(
   p_order_id uuid,
   p_stage text,
@@ -2415,9 +2315,8 @@ begin
     raise exception 'Design decisions must be recorded through the secure design approval link';
   end if;
 
-  if p_action = 'advance'
-    and v_current_stage in ('printing', 'delivery') then
-    raise exception 'Printing and delivery advances require their secure partner approval links';
+  if p_action = 'advance' and v_current_stage = 'printing' then
+    raise exception 'Printing advances require the secure printing partner approval link';
   end if;
 
   if p_action = 'return' and btrim(coalesce(p_note, '')) = '' then
@@ -2453,287 +2352,53 @@ begin
 end;
 $$;
 
-grant execute on function public.create_design_share_token(uuid, text) to authenticated, service_role;
-grant execute on function public.get_design_task(text) to anon, authenticated, service_role;
-grant execute on function public.decide_design_task(text, text, text) to anon, authenticated, service_role;
-grant execute on function public.check_order_deadlines(uuid) to authenticated, service_role;
+-- ============================================================
+-- Function privileges (deduplicated; applied after all definitions)
+-- ============================================================
+
+revoke all on function public.activate_new_user(uuid, text, text) from anon, authenticated, public;
+revoke all on function public.add_working_days(date, integer) from anon, authenticated, public;
+revoke all on function public.approve_customer_quotation(text, text) from anon, authenticated, public;
+revoke all on function public.create_quotation_share_token(uuid, timestamptz) from anon, authenticated, public;
+revoke all on function public.generate_enquiry_number() from anon, authenticated, public;
+revoke all on function public.generate_order_number() from anon, authenticated, public;
+revoke all on function public.generate_quotation_number() from anon, authenticated, public;
+revoke all on function public.get_customer_quotation(text) from anon, authenticated, public;
+revoke all on function public.get_public_brand_settings() from anon, authenticated, public;
+revoke all on function public.has_role(uuid, public.app_role) from anon, authenticated, public;
+revoke all on function public.log_dashboard_access() from anon, authenticated, public;
+revoke all on function public.on_lead_created() from anon, authenticated, public;
+revoke all on function public.on_quotation_status_changed() from anon, authenticated, public;
+revoke all on function public.revoke_design_share_token(uuid) from anon, authenticated, public;
+revoke all on function public.revoke_order_partner_token(uuid) from anon, authenticated, public;
+revoke all on function public.revoke_quotation_share_token(uuid) from anon, authenticated, public;
+revoke all on function public.set_updated_at() from anon, authenticated, public;
+revoke all on function public.submit_lead(text, text, text, text, text, text, text, text, text, date, date, text, text[], text, text, text) from anon, authenticated, public;
+revoke all on function public.submit_quotation(uuid) from anon, authenticated, public;
+grant execute on function public.activate_new_user(uuid, text, text) to anon, authenticated, service_role;
 grant execute on function public.advance_order_stage(uuid, text, text, text, text) to authenticated, service_role;
-
-create or replace function public.update_order_delivery_details(
-  p_order_id uuid,
-  p_delivery_method text default '',
-  p_carrier_name text default '',
-  p_tracking_number text default '',
-  p_dispatch_notes text default ''
-)
-returns void
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  if not (
-    public.has_role(auth.uid(), 'admin') or
-    public.has_role(auth.uid(), 'staff')
-  ) then
-    raise exception 'Not authorized to update delivery details';
-  end if;
-
-  update public.orders
-  set delivery_method = btrim(coalesce(p_delivery_method, '')),
-      carrier_name = btrim(coalesce(p_carrier_name, '')),
-      tracking_number = btrim(coalesce(p_tracking_number, '')),
-      dispatch_notes = btrim(coalesce(p_dispatch_notes, '')),
-      dispatched_at = coalesce(dispatched_at, now()),
-      updated_at = now()
-  where id = p_order_id;
-
-  if not found then
-    raise exception 'Order not found';
-  end if;
-end;
-$$;
-
-grant execute on function public.update_order_delivery_details(uuid, text, text, text, text)
-  to authenticated, service_role;
-
-alter table public.profiles
-  add column if not exists phone text,
-  add column if not exists country_code text;
-
-create table if not exists public.business_settings (
-  id integer primary key default 1 check (id = 1),
-  business_name text not null default 'TheArtCart',
-  support_email text not null default '',
-  country_code text not null default 'IN',
-  whatsapp_number text not null default '',
-  gstin text not null default '',
-  updated_by uuid references public.profiles(id) on delete set null,
-  updated_at timestamptz not null default now()
-);
-
-insert into public.business_settings (id)
-values (1)
-on conflict (id) do nothing;
-
-alter table public.business_settings enable row level security;
-
-create policy business_settings_read_internal on public.business_settings
-for select to authenticated
-using (public.has_role(auth.uid(), 'admin') or public.has_role(auth.uid(), 'staff'));
-
-create policy business_settings_manage_admin on public.business_settings
-for all to authenticated
-using (public.has_role(auth.uid(), 'admin'))
-with check (public.has_role(auth.uid(), 'admin'));
-
-create policy profiles_update_admin on public.profiles
-for update to authenticated
-using (public.has_role(auth.uid(), 'admin'))
-with check (public.has_role(auth.uid(), 'admin'));
-
-create policy user_roles_manage_admin on public.user_roles
-for all to authenticated
-using (public.has_role(auth.uid(), 'admin'))
-with check (public.has_role(auth.uid(), 'admin'));
-
-grant select on public.business_settings to authenticated;
-grant insert, update on public.business_settings to authenticated;
-grant update on public.profiles to authenticated;
-grant insert, update, delete on public.user_roles to authenticated;
-
-do $$
-begin
-  if not exists (
-    select 1
-    from pg_publication_tables
-    where pubname = 'supabase_realtime'
-      and schemaname = 'public'
-      and tablename = 'orders'
-  ) then
-    alter publication supabase_realtime add table public.orders;
-  end if;
-
-  if not exists (
-    select 1
-    from pg_publication_tables
-    where pubname = 'supabase_realtime'
-      and schemaname = 'public'
-      and tablename = 'order_stage_events'
-  ) then
-    alter publication supabase_realtime add table public.order_stage_events;
-  end if;
-
-  if not exists (
-    select 1
-    from pg_publication_tables
-    where pubname = 'supabase_realtime'
-      and schemaname = 'public'
-      and tablename = 'design_share_tokens'
-  ) then
-    alter publication supabase_realtime add table public.design_share_tokens;
-  end if;
-
-  if not exists (
-    select 1
-    from pg_publication_tables
-    where pubname = 'supabase_realtime'
-      and schemaname = 'public'
-      and tablename = 'order_partner_tokens'
-  ) then
-    alter publication supabase_realtime add table public.order_partner_tokens;
-  end if;
-end;
-$$;
-
--- Source: 20261220000000_media_assets_table.sql
--- Media assets table for TheArtCart CMS.
--- Stores uploaded files/documents used across the platform (quotes, designs, orders, general).
-create table if not exists public.media_assets (
-  id uuid primary key default gen_random_uuid(),
-  storage_path text not null,
-  bucket_id text not null,
-  file_name text not null,
-  mime_type text not null,
-  size_bytes integer not null check (size_bytes > 0),
-  checksum text,
-  scope text not null default 'general',
-  project_id uuid references public.profiles(id) on delete set null,
-  uploaded_by uuid references auth.users(id) on delete set null,
-  created_at timestamptz not null default now()
-);
-
-create index if not exists media_assets_scope_idx on public.media_assets (scope);
-create index if not exists media_assets_project_id_idx on public.media_assets (project_id);
-create index if not exists media_assets_uploaded_by_idx on public.media_assets (uploaded_by);
-create index if not exists media_assets_created_at_idx on public.media_assets (created_at desc);
-
-
--- -------------------------------------------------
--- Media assets table, RLS, grants and storage (merged from
--- 20261220000000_media_assets_table.sql + 20261221000000_media_assets_permissions.sql)
--- Kept intentionally simple so uploads work reliably while other updates land.
--- -------------------------------------------------
-
--- 1. Media assets table (idempotent; already created above by the base schema).
-create table if not exists public.media_assets (
-  id uuid primary key default gen_random_uuid(),
-  storage_path text not null,
-  bucket_id text not null,
-  file_name text not null,
-  mime_type text not null,
-  size_bytes integer not null check (size_bytes > 0),
-  checksum text,
-  scope text not null default 'general',
-  project_id uuid references public.profiles(id) on delete set null,
-  uploaded_by uuid references auth.users(id) on delete set null,
-  created_at timestamptz not null default now()
-);
-
-create index if not exists media_assets_scope_idx on public.media_assets (scope);
-create index if not exists media_assets_project_id_idx on public.media_assets (project_id);
-create index if not exists media_assets_uploaded_by_idx on public.media_assets (uploaded_by);
-create index if not exists media_assets_created_at_idx on public.media_assets (created_at desc);
-
--- 2. Row level security + simple policies for authenticated dashboard users.
-alter table public.media_assets enable row level security;
-
-drop policy if exists media_assets_select_authenticated on public.media_assets;
-create policy media_assets_select_authenticated on public.media_assets
-for select to authenticated
-using (true);
-
-drop policy if exists media_assets_insert_authenticated on public.media_assets;
-create policy media_assets_insert_authenticated on public.media_assets
-for insert to authenticated
-with check (true);
-
-drop policy if exists media_assets_update_authenticated on public.media_assets;
-create policy media_assets_update_authenticated on public.media_assets
-for update to authenticated
-using (true)
-with check (true);
-
-drop policy if exists media_assets_delete_authenticated on public.media_assets;
-create policy media_assets_delete_authenticated on public.media_assets
-for delete to authenticated
-using (true);
-
--- 3. Table privileges: fixes "permission denied for table media_assets" (42501).
-grant select, insert, update, delete on public.media_assets to authenticated;
-
--- 4. Storage bucket used by lib/media.ts (MEDIA_BUCKET = 'crm-private').
-insert into storage.buckets (id, name, public)
-values ('crm-private', 'crm-private', false)
-on conflict (id) do update set public = false;
-
--- 5. Simple storage policies for easy uploads/reads by authenticated users.
-drop policy if exists media_assets_manage_objects on storage.objects;
-create policy media_assets_manage_objects on storage.objects
-for all to authenticated
-using (bucket_id = 'crm-private')
-with check (bucket_id = 'crm-private');
-
--- -------------------------------------------------
--- End of media assets migration.
--- -------------------------------------------------
-
--- ============================================================
--- Source: 20261222000000_design_drafts_bucket.sql
--- ============================================================
--- Public bucket for order design drafts shared with customers/partners.
-insert into storage.buckets (id, name, public)
-values ('design-drafts', 'design-drafts', true)
-on conflict (id) do update set public = true;
-
-drop policy if exists design_drafts_staff_manage on storage.objects;
-create policy design_drafts_staff_manage on storage.objects
-for all to authenticated
-using (
-  bucket_id = 'design-drafts'
-  and (public.has_role(auth.uid(), 'admin') or public.has_role(auth.uid(), 'staff'))
-)
-with check (
-  bucket_id = 'design-drafts'
-  and (public.has_role(auth.uid(), 'admin') or public.has_role(auth.uid(), 'staff'))
-);
-
-drop policy if exists design_drafts_public_read on storage.objects;
-create policy design_drafts_public_read on storage.objects
-for select to anon, authenticated
-using (bucket_id = 'design-drafts');
-
--- ============================================================
--- Source: 20261223000000_brand_settings.sql
--- ============================================================
--- Brand settings: social links and branding assets stored on business_settings.
-alter table public.business_settings
-  add column if not exists facebook_url text not null default '',
-  add column if not exists instagram_url text not null default '',
-  add column if not exists logo_path text,
-  add column if not exists favicon_path text,
-  add column if not exists payment_qr_path text;
-
--- Public read access to the branding fields only (business_settings itself is staff-only).
-create or replace function public.get_public_brand_settings()
-returns jsonb
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select jsonb_build_object(
-    'businessName', coalesce(bs.business_name, 'TheArtCart'),
-    'facebookUrl', coalesce(bs.facebook_url, ''),
-    'instagramUrl', coalesce(bs.instagram_url, ''),
-    'hasLogo', coalesce(bs.logo_path, '') <> '',
-    'hasFavicon', coalesce(bs.favicon_path, '') <> '',
-    'hasPaymentQr', coalesce(bs.payment_qr_path, '') <> ''
-  )
-  from public.business_settings bs
-  where bs.id = 1;
-$$;
-
-revoke all on function public.get_public_brand_settings() from public, anon, authenticated;
+grant execute on function public.approve_customer_quotation(text, text) to anon, authenticated;
+grant execute on function public.check_order_deadlines(uuid) to authenticated, service_role;
+grant execute on function public.create_design_share_token(uuid, text) to authenticated, service_role;
+grant execute on function public.create_order_partner_token(uuid, text, timestamptz) to authenticated;
+grant execute on function public.create_quotation_share_token(uuid, timestamptz) to authenticated, service_role;
+grant execute on function public.decide_design_task(text, text, text) to anon, authenticated, service_role;
+grant execute on function public.decide_order_partner_task(text, text, text) to anon, authenticated;
+grant execute on function public.generate_enquiry_number() to authenticated;
+grant execute on function public.generate_quotation_number() to authenticated;
+grant execute on function public.get_customer_quotation(text) to anon, authenticated;
+grant execute on function public.get_design_task(text) to anon, authenticated, service_role;
+grant execute on function public.get_order_partner_task(text) to anon, authenticated;
 grant execute on function public.get_public_brand_settings() to anon, authenticated, service_role;
+grant execute on function public.has_role(uuid, public.app_role) to authenticated, service_role;
+grant execute on function public.log_dashboard_access() to authenticated;
+grant execute on function public.revoke_design_share_token(uuid) to authenticated;
+grant execute on function public.revoke_order_partner_token(uuid) to authenticated;
+grant execute on function public.revoke_quotation_share_token(uuid) to authenticated;
+grant execute on function public.submit_lead(text, text, text, text, text, text, text, text, text, date, date, text, text[], text, text, text) to anon, authenticated;
+grant execute on function public.submit_quotation(uuid) to authenticated;
+grant execute on function public.update_order_delivery_details(uuid, text, text, text, text) to authenticated, service_role;
 
+-- Source: 20261224000000_business_settings_service_role_grant.sql
+-- Service-role client (/api/branding/[asset]) bypasses RLS but still needs table privileges.
+grant select on public.business_settings to authenticated, service_role;

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { regeneratePartnerShare, shareOrderPartner } from "./actions";
-import { DraftPreview } from "@/components/draft-preview";
+import { DraftGallery } from "@/components/draft-gallery";
 import { ShareLinkList, type ShareLinkToken } from "./share-link-list";
 
 type PartnerKind = "printing" | "delivery";
@@ -51,11 +51,13 @@ export function PartnerShare({ orderId, tokens, approvedDraftUrls = [], activeKi
     });
   }
 
+  const gallery = approvedDraftUrls.length > 1;
+
   return (
-    <div className="flex items-start gap-4 max-[680px]:flex-col">
+    <div className={gallery ? "grid gap-4" : "flex items-start gap-4 max-[680px]:flex-col"}>
       {approvedDraftUrls.length ? (
-        <div className="w-[200px] shrink-0 max-[680px]:w-full">
-          <DraftPreview url={approvedDraftUrls[0]} label="Approved design" />
+        <div className={gallery ? "" : "w-[200px] shrink-0 max-[680px]:w-full"}>
+          <DraftGallery urls={approvedDraftUrls} label="Approved design" />
         </div>
       ) : null}
       <div className="grid min-w-0 flex-1 gap-4">

@@ -61,17 +61,39 @@ export async function advancePackagingStage(
   return {};
 }
 
-export async function generateDeliveryDocument(orderId: string): Promise<WorkflowActionResult> {
-  const parsedId = z.uuid().safeParse(orderId);
-  if (!parsedId.success) {
-    return { error: "Invalid order." };
+const deliveryDocumentSchema = z.object({
+  orderId: z.uuid(),
+  deliveryMethod: z.enum(["courier", "pickup"]).default("courier"),
+  carrierName: z.string().max(160).default(""),
+  trackingNumber: z.string().max(160).default(""),
+  notes: z.string().max(1000).default(""),
+});
+
+export async function generateDeliveryDocument(input: {
+  orderId: string;
+  deliveryMethod?: "courier" | "pickup";
+  carrierName?: string;
+  trackingNumber?: string;
+  notes?: string;
+}): Promise<WorkflowActionResult> {
+  const parsed = deliveryDocumentSchema.safeParse(input);
+  if (!parsed.success) {
+    return { error: "The delivery document request was not valid." };
+  }
+
+  const { orderId, deliveryMethod, notes } = parsed.data;
+  const carrierName = parsed.data.carrierName.trim();
+  const trackingNumber = parsed.data.trackingNumber.trim();
+
+  if (deliveryMethod === "courier" && (!carrierName || !trackingNumber)) {
+    return { error: "Courier partner name and tracking number are required to generate the delivery document." };
   }
 
   const { supabase } = await requireStaff();
   const { data: order, error } = await supabase
     .from("orders")
     .select("id,workflow_stage,workflow_substep")
-    .eq("id", parsedId.data)
+    .eq("id", orderId)
     .maybeSingle();
 
   if (error || !order) {
@@ -79,27 +101,36 @@ export async function generateDeliveryDocument(orderId: string): Promise<Workflo
     return { error: "The order could not be found." };
   }
 
-  if (order.workflow_stage !== "packaging") {
-    return { error: "Delivery documents are prepared during the Packaging stage." };
+  if (order.workflow_stage !== "delivery" || order.workflow_substep !== "delivery_dispatch") {
+    if (order.workflow_stage === "delivery" || order.workflow_stage === "completed") return {};
+    return { error: "The delivery document can only be generated at the Dispatch step." };
   }
 
-  const documentsStep = workflowTimeline({ stage: order.workflow_stage, substep: order.workflow_substep })
-    .flatMap((stage) => stage.steps)
-    .find((step) => step.substep === "packaging_documents");
+  // Use the already-deployed dispatch-details RPC so courier name, tracking
+  // number and notes are persisted before the delivery document is opened.
+  const { error: detailsError } = await supabase.rpc("update_order_delivery_details", {
+    p_order_id: order.id,
+    p_delivery_method: deliveryMethod,
+    p_carrier_name: carrierName,
+    p_tracking_number: trackingNumber,
+    p_dispatch_notes: notes,
+  });
+  if (detailsError) {
+    console.error("Could not save the dispatch details for the delivery document.", detailsError);
+    return { error: "The courier details could not be saved." };
+  }
 
-  if (documentsStep?.status === "current") {
-    const target = nextStep({ stage: order.workflow_stage, substep: order.workflow_substep });
-    const { error: rpcError } = await supabase.rpc("advance_order_stage", {
-      p_order_id: order.id,
-      p_stage: target.stage,
-      p_substep: target.substep,
-      p_action: "advance",
-      p_note: "Delivery document generated",
-    });
-    if (rpcError) {
-      console.error("Could not complete the delivery document step.", rpcError);
-      return { error: "The delivery document step could not be updated." };
-    }
+  const target = nextStep({ stage: order.workflow_stage, substep: order.workflow_substep });
+  const { error: rpcError } = await supabase.rpc("advance_order_stage", {
+    p_order_id: order.id,
+    p_stage: target.stage,
+    p_substep: target.substep,
+    p_action: "advance",
+    p_note: "Delivery document generated",
+  });
+  if (rpcError) {
+    console.error("Could not complete the dispatch step.", rpcError);
+    return { error: "The dispatch step could not be updated." };
   }
 
   return {};
@@ -112,6 +143,7 @@ const inputSchema = z.object({
   deliveryMethod: z.string().max(80).default(""),
   carrierName: z.string().max(160).default(""),
   trackingNumber: z.string().max(160).default(""),
+  saveDeliveryDetails: z.boolean().default(true),
 });
 
 export async function advanceOrderStage(input: {
@@ -121,6 +153,7 @@ export async function advanceOrderStage(input: {
   deliveryMethod?: string;
   carrierName?: string;
   trackingNumber?: string;
+  saveDeliveryDetails?: boolean;
 }): Promise<WorkflowActionResult> {
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) {
@@ -160,7 +193,7 @@ export async function advanceOrderStage(input: {
     return { error: "The order stage could not be updated." };
   }
 
-  if (order.workflow_stage === "delivery") {
+  if (order.workflow_stage === "delivery" && parsed.data.saveDeliveryDetails) {
     const { error: trackingError } = await supabase.rpc("update_order_delivery_details", {
       p_order_id: order.id,
       p_delivery_method: parsed.data.deliveryMethod,

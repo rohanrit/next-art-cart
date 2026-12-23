@@ -97,7 +97,14 @@ export default async function DeliveryDocumentPage({ params }: DeliveryDocumentP
             <div>
               <h2 className="m-0 mb-[10px] text-[12px] font-bold uppercase tracking-[0.06em] text-[#344054]">Delivery details</h2>
               <DetailRow label="Due date" value={formatDate(order.due_date)} />
-              <DetailRow label="Delivery method" value={order.delivery_method} />
+              <DetailRow
+                label="Delivery method"
+                value={
+                  order.delivery_method
+                    ? order.delivery_method.charAt(0).toUpperCase() + order.delivery_method.slice(1)
+                    : ""
+                }
+              />
               <DetailRow label="Carrier" value={order.carrier_name} />
               <DetailRow label="Tracking number" value={order.tracking_number} />
               {order.dispatched_at ? <DetailRow label="Dispatched" value={formatDate(order.dispatched_at)} /> : null}

@@ -7,7 +7,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { PartnerDecisionForm } from "./approval-form";
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/site-footer";
-import { DraftPreview } from "@/components/draft-preview";
+import { DraftGallery } from "@/components/draft-gallery";
 
 export const instant = false;
 
@@ -29,10 +29,6 @@ function parseDraftUrls(value: string | null | undefined): string[] {
     }
   }
   return [raw];
-}
-
-function isImageUrl(url: string): boolean {
-  return /\.(png|jpe?g|gif|webp|bmp|svg)(\?.*)?$/i.test(url);
 }
 
 const taskSchema = z.object({
@@ -120,32 +116,18 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
           {task.kind === "printing" ? (
             <>
               <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
-                <div className="flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch">
+                <div className={draftUrls.length > 1 ? "grid gap-4" : "flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch"}>
                   <div className="min-w-0">
                     <span className="block text-[13px] font-bold text-[#344054]">Approved design to print</span>
                     <p className="text-[#475467]">Use this approved artwork for all listed products.</p>
                   </div>
                   {draftUrls.length > 0 ? (
-                    <div className="grid w-[260px] shrink-0 gap-3 max-[680px]:w-full">
-                      {draftUrls.map((draftUrl, index) =>
-                        isImageUrl(draftUrl) ? (
-                          <DraftPreview
-                            key={`${draftUrl}-${index}`}
-                            url={draftUrl}
-                            label={`Approved design ${index + 1} for printing`}
-                          />
-                        ) : (
-                          <a
-                            key={`${draftUrl}-${index}`}
-                            className="inline-flex min-h-11 items-center justify-center gap-[10px] justify-self-start rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
-                            href={draftUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            Open file {index + 1}
-                          </a>
-                        )
-                      )}
+                    <div className={draftUrls.length === 1 ? "grid w-[260px] shrink-0 gap-3 max-[680px]:w-full" : ""}>
+                      <DraftGallery
+                        urls={draftUrls}
+                        label="Approved design for printing"
+                        fileLinkLabel="Open file"
+                      />
                     </div>
                   ) : null}
                 </div>

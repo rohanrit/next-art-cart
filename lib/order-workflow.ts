@@ -1,4 +1,4 @@
-export type StageKey = "design" | "printing" | "packaging" | "delivery" | "completed";
+﻿export type StageKey = "design" | "printing" | "packaging" | "delivery" | "completed";
 
 export type WorkflowRef = { stage?: string | null; substep?: string | null };
 
@@ -14,9 +14,7 @@ export const STAGES: StageConfig[] = [
     key: "design",
     label: "Design",
     weight: 20,
-    steps: [
-      { substep: "design_draft", label: "Prepare and share design draft" },
-    ],
+    steps: [{ substep: "design_draft", label: "Prepare and share design draft" }],
   },
   {
     key: "printing",
@@ -33,9 +31,8 @@ export const STAGES: StageConfig[] = [
     label: "Packaging",
     weight: 10,
     steps: [
-      { substep: "packaging_documents", label: "Prepare documents" },
-      { substep: "packaging_verify", label: "Verify products" },
-      { substep: "packaging_finalize", label: "Finalize packing" },
+      { substep: "packaging_verify_products", label: "Verify products" },
+      { substep: "packaging_verify_client", label: "Verify client details and requirements" },
     ],
   },
   {
@@ -43,9 +40,8 @@ export const STAGES: StageConfig[] = [
     label: "Delivery",
     weight: 50,
     steps: [
-      { substep: "delivery_dispatch", label: "Dispatch or pickup" },
-      { substep: "delivery_track", label: "Track delivery" },
-      { substep: "delivery_approved", label: "Delivery approval" },
+      { substep: "delivery_dispatch", label: "Dispatch / generate delivery document" },
+      { substep: "delivery_track", label: "Track delivery and partner approval" },
     ],
   },
 ];
@@ -54,7 +50,7 @@ type FlatStep = { stage: StageConfig["key"]; substep: string; label: string };
 
 function flatten(): FlatStep[] {
   return STAGES.flatMap((stage) =>
-    stage.steps.map((step) => ({ stage: stage.key, substep: step.substep, label: step.label }))
+    stage.steps.map((step) => ({ stage: stage.key, substep: step.substep, label: step.label })),
   );
 }
 
@@ -81,14 +77,12 @@ export function completionPercent(ref: WorkflowRef): number {
       if (substep === "printing_approved") return 40;
       return 20;
     case "packaging":
-      if (substep === "packaging_documents") return 40;
-      if (substep === "packaging_verify") return 45;
-      if (substep === "packaging_finalize") return 50;
+      if (substep === "packaging_verify_products") return 40;
+      if (substep === "packaging_verify_client") return 50;
       return 40;
     case "delivery":
       if (substep === "delivery_dispatch") return 50;
       if (substep === "delivery_track") return 75;
-      if (substep === "delivery_approved") return 100;
       return 50;
     default:
       return 0;
@@ -109,10 +103,7 @@ export function stageLabel(stage?: string | null): string {
 export function stepLabel(stage?: string | null, substep?: string | null): string {
   if ((stage ?? "") === "completed") return "Order delivered";
   const flat = flatten();
-  return (
-    flat.find((step) => step.stage === stage && step.substep === substep)?.label ??
-    (substep ?? "")
-  );
+  return flat.find((step) => step.stage === stage && step.substep === substep)?.label ?? (substep ?? "");
 }
 
 export function nextStep(ref: WorkflowRef): { stage: StageKey; substep: string } {
