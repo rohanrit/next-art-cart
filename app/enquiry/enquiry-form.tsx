@@ -23,7 +23,7 @@ export function EnquiryForm({ source, referralCode }: EnquiryFormProps) {
         <p className="text-[#475467]" style={{ fontSize: 13, lineHeight: 1.6 }}>
           A member of our team will contact you using the details you provided.
         </p>
-        <Link className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]" href="/">Back to TheArtCart</Link>
+        <Link className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc] mt-3" href="/">Back to TheArtCart</Link>
       </section>
     );
   }
