@@ -23,7 +23,7 @@ export function ApprovalForm({ token }: { token: string }) {
       </div>
       {state.message && (
         <p
-          className={`form-message ${state.status === "success" ? "form-message-success" : "form-message-error"}`}
+          className={`rounded-[9px] px-[13px] py-[11px] text-[12px] leading-[1.5] ${state.status === "success" ? "bg-[#ecfdf3] text-[#067647]" : "bg-[#fff1f0] text-[#b42318]"}`}
           role={state.status === "success" ? "status" : "alert"}
         >
           {state.message}

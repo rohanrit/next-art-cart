@@ -5,31 +5,20 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, LogOut, Users, Building2, Bell } from "lucide-react";
 import { formatDate } from "@/lib/format";
-import { stageLabel } from "@/lib/order-workflow";
 import { logout } from "@/actions/auth";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { DashboardNavigation } from "@/components/dashboard-navigation";
 import { Modal } from "@/components/modal";
 
-type Order = {
+type Lead = {
   id: string;
-  order_number: string;
-  customer_name: string;
-  due_date: string;
-  workflow_stage: string;
+  enquiry_number: string;
+  name: string;
+  email: string;
+  status: string;
+  target_date: string;
+  orders: { id: string }[] | null;
 };
-
-const NEAR_DEADLINE_DAYS = 7;
-
-function isoDate(date: Date) {
-  return date.toISOString().slice(0, 10);
-}
-
-function addDays(date: Date, days: number) {
-  const next = new Date(date);
-  next.setDate(next.getDate() + days);
-  return next;
-}
 
 type DashboardShellProps = {
   children: React.ReactNode;
@@ -44,7 +33,7 @@ export function DashboardShell({ children, email, name, brandVersion }: Dashboar
     : "/api/branding/logo";
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
-  const [deadlineOrders, setDeadlineOrders] = useState<Order[]>([]);
+  const [unattendedLeads, setUnattendedLeads] = useState<Lead[]>([]);
   const profileRef = useRef<HTMLDivElement>(null);
   const initials = name
     .split(/\s+/)
@@ -70,25 +59,24 @@ export function DashboardShell({ children, email, name, brandVersion }: Dashboar
 
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
-    const fetchDeadlineOrders = async () => {
+    const fetchUnattendedLeads = async () => {
       const { data, error } = await supabase
-        .from("orders")
-        .select("id, order_number, customer_name, due_date, workflow_stage")
-        .neq("workflow_stage", "completed")
-        .order("due_date", { ascending: true });
+        .from("leads")
+        .select("id, enquiry_number, name, email, status, target_date, orders(id)")
+        .eq("status", "new")
+        .order("created_at", { ascending: false });
       if (error) {
-        console.error("Failed to fetch order deadlines:", error.message);
-        setDeadlineOrders([]);
+        console.error("Failed to fetch unattended leads:", error.message);
+        setUnattendedLeads([]);
         return;
       }
-      setDeadlineOrders((data ?? []) as Order[]);
+      setUnattendedLeads((data ?? []) as Lead[]);
     };
-    void fetchDeadlineOrders();
+    void fetchUnattendedLeads();
+    const handleRefresh = () => void fetchUnattendedLeads();
+    window.addEventListener("unattended-leads:refresh", handleRefresh);
+    return () => window.removeEventListener("unattended-leads:refresh", handleRefresh);
   }, []);
-
-  const todayIso = isoDate(new Date());
-  const nearDeadlineIso = isoDate(addDays(new Date(), NEAR_DEADLINE_DAYS));
-  const nearDeadlineCount = deadlineOrders.filter((order) => order.due_date <= nearDeadlineIso).length;
 
   return (
     <div className="min-h-screen bg-dashboard-bg">
@@ -106,12 +94,12 @@ export function DashboardShell({ children, email, name, brandVersion }: Dashboar
           </a>
           <button
             className="relative inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-[#b8c4d4] bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
-            aria-label="Order deadlines"
+            aria-label="Unattended leads"
             onClick={() => setNotificationOpen(true)}
           >
             <Bell size={16} strokeWidth={2.2} />
-            {nearDeadlineCount > 0 ? (
-              <span className="absolute -right-[7px] -top-[7px] grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#b42318] px-[5px] text-[10px] font-bold leading-none text-white shadow-[0_0_0_2px_#fff]">{nearDeadlineCount > 99 ? "99+" : nearDeadlineCount}</span>
+            {unattendedLeads.length > 0 ? (
+              <span className="absolute -right-[7px] -top-[7px] grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#b42318] px-[5px] text-[10px] font-bold leading-none text-white shadow-[0_0_0_2px_#fff]">{unattendedLeads.length > 99 ? "99+" : unattendedLeads.length}</span>
             ) : null}
           </button>
           <div className="relative" ref={profileRef}>
@@ -155,63 +143,55 @@ export function DashboardShell({ children, email, name, brandVersion }: Dashboar
         <Modal
           open={notificationOpen}
           onClose={() => setNotificationOpen(false)}
-          title="Order deadlines"
+          title="Unattended leads"
           description={
-            deadlineOrders.length > 0
-              ? `${deadlineOrders.length} active order${deadlineOrders.length === 1 ? "" : "s"} · nearest deadline first`
-              : "No active orders right now."
+            unattendedLeads.length > 0
+              ? `${unattendedLeads.length} new lead${unattendedLeads.length === 1 ? "" : "s"} awaiting attention · newest first`
+              : "No unattended leads right now."
           }
-          ariaLabel="Order deadlines"
+          ariaLabel="Unattended leads"
         >
-          {deadlineOrders.length === 0 ? (
+          {unattendedLeads.length === 0 ? (
             <div className="grid place-items-center gap-1 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-10 text-center">
-              <p className="m-0 text-[13.5px] font-semibold text-slate-700">No active orders</p>
-              <p className="m-0 text-[12px] text-slate-600">Orders will appear here sorted by their deadline.</p>
+              <p className="m-0 text-[13.5px] font-semibold text-slate-700">No unattended leads</p>
+              <p className="m-0 text-[12px] text-slate-600">New leads will appear here as soon as they arrive.</p>
             </div>
           ) : (
             <ul className="m-0 grid list-none gap-2 p-0">
-              {deadlineOrders.map((order) => {
-                const overdue = order.due_date < todayIso;
-                const nearDeadline = !overdue && order.due_date <= nearDeadlineIso;
-                return (
-                  <li
-                    key={order.id}
-                    className={`rounded-xl border p-3.5 ${
-                      overdue
-                        ? "border-red-100 bg-red-50/60"
-                        : nearDeadline
-                          ? "border-amber-100 bg-amber-50/60"
-                          : "border-slate-200 bg-white"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="m-0 text-[13px] font-semibold text-slate-900">
-                          {order.order_number} · {order.customer_name}
-                        </p>
-                        <time className="mt-1 block text-[11.5px] text-slate-600">
-                          Due {formatDate(order.due_date)}
-                          {overdue ? " · Overdue" : nearDeadline ? " · Near deadline" : ""}
-                        </time>
-                        <span className="mt-1 block text-[11.5px] text-slate-600">
-                          {stageLabel(order.workflow_stage)}
-                        </span>
-                      </div>
-                      <Link
-                        href={`/dashboard/orders/${order.id}`}
-                        onClick={() => setNotificationOpen(false)}
-                        className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ${
-                          overdue
-                            ? "border-red-200 bg-white text-red-700 hover:bg-red-100"
-                            : "border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100"
-                        }`}
+              {unattendedLeads.map((lead) => (
+                <li key={lead.id} className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5">
+                  <div className="min-w-0">
+                    <p className="m-0 text-[13px] font-semibold text-slate-900">
+                      {lead.enquiry_number} · {lead.name}
+                    </p>
+                    <p className="m-0 mt-1 text-[11.5px] text-slate-600">
+                      Needed by {formatDate(lead.target_date)} ·{" "}
+                      <span
+                        className={`inline-flex items-center rounded-full border px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${lead.status === "approved" || lead.status === "completed" ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : lead.status === "submitted" || lead.status === "new" ? "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]" : lead.status === "rejected" ? "border-[#fda29b] bg-[#fee4e2] text-[#912018]" : lead.status === "draft" || lead.status === "open" ? "border-[#fec84b] bg-[#fef0c7] text-[#93370d]" : "border-transparent bg-[#f2f4f7] text-[#344054]"}`}
                       >
-                        View order
-                      </Link>
-                    </div>
-                  </li>
-                );
-              })}
+                        {lead.status}
+                      </span>
+                    </p>
+                  </div>
+                  {lead.orders && lead.orders.length > 0 ? (
+                    <Link
+                      className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100"
+                      href={`/dashboard/orders/${lead.orders[0].id}`}
+                      onClick={() => setNotificationOpen(false)}
+                    >
+                      View order
+                    </Link>
+                  ) : (
+                    <Link
+                      className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100"
+                      href={`/dashboard/quotations/new?lead=${lead.id}`}
+                      onClick={() => setNotificationOpen(false)}
+                    >
+                      Create quote
+                    </Link>
+                  )}
+                </li>
+              ))}
             </ul>
           )}
         </Modal>

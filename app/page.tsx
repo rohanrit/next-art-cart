@@ -38,17 +38,17 @@ export default function Home() {
         </div>
       </section>
       <section className="mx-auto grid max-w-[1050px] grid-cols-3 gap-[22px] px-7 pb-[90px] max-[680px]:grid-cols-1" aria-label="How it works">
-        <article>
+        <article className="flex flex-col gap-[6px] border-[1px] border-[#eaecf0] rounded-[10px] p-[15px] max-[680px]:pt-[30px] shadow-[0_8px_25px_#18223008]">
           <span className="text-[12px] font-extrabold tracking-[0.1em] text-brand">01</span>
           <h2 className="mb-2 text-[17px] tracking-[-.02em]">Share your idea</h2>
           <p className="mt-0 text-[13px] leading-[1.65] text-[#475467]">Send your requirements and delivery details through our enquiry form.</p>
         </article>
-        <article>
+        <article className="flex flex-col gap-[6px] border-[1px] border-[#eaecf0] rounded-[10px] p-[15px] max-[680px]:pt-[30px] shadow-[0_8px_25px_#18223008]">
           <span className="text-[12px] font-extrabold tracking-[0.1em] text-brand">02</span>
           <h2 className="mb-2 text-[17px] tracking-[-.02em]">Review your quote</h2>
           <p className="mt-0 text-[13px] leading-[1.65] text-[#475467]">We’ll prepare a quotation with products, pricing, and a delivery date.</p>
         </article>
-        <article>
+        <article className="flex flex-col gap-[6px] border-[1px] border-[#eaecf0] rounded-[10px] p-[15px] max-[680px]:pt-[30px] shadow-[0_8px_25px_#18223008]">
           <span className="text-[12px] font-extrabold tracking-[0.1em] text-brand">03</span>
           <h2 className="mb-2 text-[17px] tracking-[-.02em]">Approve online</h2>
           <p className="mt-0 text-[13px] leading-[1.65] text-[#475467]">Approve the quotation securely and we’ll create your order.</p>

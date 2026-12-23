@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { updateTag } from "next/cache";
 import { requireStaff } from "@/lib/auth";
 
 export type OrganizationActionResult = { error?: string };
@@ -66,5 +67,7 @@ export async function saveOrganization(formData: FormData): Promise<Organization
     console.error("Could not update organization settings.", error);
     return { error: "Organization settings could not be saved." };
   }
+  // Refresh cached branding assets (logo, favicon, payment QR) on the next request.
+  updateTag("branding");
   return {};
 }

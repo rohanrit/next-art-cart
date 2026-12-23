@@ -284,8 +284,8 @@ begin
         v_substep := case v_stage
           when 'design' then 'design_draft'
           when 'printing' then 'printing_approved'
-          when 'packaging' then 'packaging_finalize'
-          when 'delivery' then 'delivery_approved'
+          when 'packaging' then case when v_i % 2 = 0 then 'packaging_verify_client' else 'packaging_verify_products' end
+          when 'delivery' then case when v_i % 2 = 0 then 'delivery_track' else 'delivery_dispatch' end
           when 'completed' then 'completed'
         end;
 
@@ -378,9 +378,16 @@ begin
           insert into public.order_stage_events (
             order_id, stage, substep, action, note, created_by, created_at
           ) values (
-            v_order_id, 'packaging', 'packaging_finalize', 'advance',
-            'Products verified and packed for dispatch.',
+            v_order_id, 'packaging', 'packaging_verify_products', 'advance',
+            'Products and quantities verified.',
             v_admin_id, v_quote_approved + interval '5 days'
+          );
+          insert into public.order_stage_events (
+            order_id, stage, substep, action, note, created_by, created_at
+          ) values (
+            v_order_id, 'packaging', 'packaging_verify_client', 'advance',
+            'Client details and customization requirements verified.',
+            v_admin_id, v_quote_approved + interval '5 days 12 hours'
           );
         end if;
 
@@ -389,14 +396,14 @@ begin
             order_id, stage, substep, action, note, created_by, created_at
           ) values (
             v_order_id, 'delivery', 'delivery_dispatch', 'advance',
-            'Order dispatched to the customer.',
+            'Courier details saved and delivery document generated.',
             v_admin_id, v_quote_approved + interval '6 days'
           );
           insert into public.order_stage_events (
             order_id, stage, substep, action, note, created_by, created_at
           ) values (
-            v_order_id, 'delivery', 'delivery_approved', 'advance',
-            'Delivery confirmed with the customer.',
+            v_order_id, 'delivery', 'delivery_track', 'advance',
+            'Delivery partner link shared for tracking and approval.',
             v_admin_id, v_quote_approved + interval '7 days'
           );
         end if;

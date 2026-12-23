@@ -74,7 +74,7 @@ export default async function NewQuotationPage({ searchParams }: NewQuotationPag
     );
   }
 
-  const [leadResult, productResult] = await Promise.all([
+  const [leadResult, productResult, usageResult] = await Promise.all([
     supabase
       .from("leads")
       .select("id,enquiry_number,name,email,target_date,theme,product_interest")
@@ -86,11 +86,23 @@ export default async function NewQuotationPage({ searchParams }: NewQuotationPag
       .eq("is_active", true)
       .order("sort_order", { ascending: true })
       .order("name", { ascending: true }),
+    supabase.from("quotation_items").select("product_id"),
   ]);
 
   if (leadResult.error) throw new Error(`Could not load enquiry: ${leadResult.error.message}`);
   if (productResult.error) throw new Error(`Could not load products: ${productResult.error.message}`);
+  if (usageResult.error) console.error(`Could not load product usage: ${usageResult.error.message}`);
   if (!leadResult.data) notFound();
+
+  const usageCounts = new Map<string, number>();
+  for (const item of usageResult.data ?? []) {
+    usageCounts.set(item.product_id, (usageCounts.get(item.product_id) ?? 0) + 1);
+  }
+  const products = productResult.data ?? [];
+  const frequentProductIds = [...products]
+    .sort((a, b) => (usageCounts.get(b.id) ?? 0) - (usageCounts.get(a.id) ?? 0))
+    .slice(0, 10)
+    .map((product) => product.id);
 
   return (
     <>
@@ -98,7 +110,7 @@ export default async function NewQuotationPage({ searchParams }: NewQuotationPag
         <div><h1>Create quotation</h1><p>For {leadResult.data.name} · {leadResult.data.enquiry_number}</p></div>
         <Link className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]" href="/dashboard/leads">Cancel</Link>
       </div>
-      <NewQuotationForm lead={leadResult.data} products={productResult.data ?? []} />
+      <NewQuotationForm lead={leadResult.data} products={products} frequentProductIds={frequentProductIds} />
     </>
   );
 }

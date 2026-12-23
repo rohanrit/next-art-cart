@@ -4,14 +4,13 @@ import { redirect } from "next/navigation";
 import { Users } from "lucide-react";
 import { DashboardLoader } from "@/components/dashboard-loader";
 import { DashboardPagination } from "@/components/dashboard-pagination";
-import { DateFilter } from "@/components/dashboard-date-filter";
 import { DASHBOARD_PAGE_SIZE, pageCount, pageRange, parsePageParam } from "@/lib/pagination";
 import { requireStaff } from "@/lib/auth";
 import { TeamManager } from "./team-manager";
 
 export const instant = false;
 
-type TeamsSearchParams = { filter?: string; q?: string; page?: string; date_from?: string; date_to?: string };
+type TeamsSearchParams = { filter?: string; q?: string; page?: string };
 
 type TeamsPageProps = {
   searchParams: Promise<TeamsSearchParams>;
@@ -23,12 +22,10 @@ const FILTERS = [
   { key: "inactive", label: "Inactive", title: "Inactive team members" },
 ] as const;
 
-function teamsHref(filter?: string | null, q?: string, page?: number, dateFrom?: string, dateTo?: string) {
+function teamsHref(filter?: string | null, q?: string, page?: number) {
   const params = new URLSearchParams();
   if (filter) params.set("filter", filter);
   if (q) params.set("q", q);
-  if (dateFrom) params.set("date_from", dateFrom);
-  if (dateTo) params.set("date_to", dateTo);
   if (page && page > 1) params.set("page", String(page));
   const qs = params.toString();
   return `/dashboard/teams${qs ? `?${qs}` : ""}`;
@@ -43,8 +40,6 @@ export default async function TeamsPage({ searchParams }: TeamsPageProps) {
     .replace(/\s+/g, " ")
     .trim();
   const requestedPage = parsePageParam(params.page);
-  const dateFrom = params.date_from;
-  const dateTo = params.date_to;
 
   return (
     <>
@@ -55,7 +50,7 @@ export default async function TeamsPage({ searchParams }: TeamsPageProps) {
               <Users size={24} strokeWidth={2.2} aria-hidden="true" className="text-gray-100" />
             </div>
             <div>
-              <h2 className="font-heading text-2xl font-semibold text-primary-700">Teams</h2>
+              <h2 className="text-2xl font-semibold text-dashboard-text">Teams</h2>
               <p className="text-sm text-gray-700">View and manage team member access.</p>
             </div>
           </div>
@@ -68,7 +63,7 @@ export default async function TeamsPage({ searchParams }: TeamsPageProps) {
             return (
               <Link
                 key={item.label}
-                href={teamsHref(item.key, search, undefined, dateFrom, dateTo)}
+                href={teamsHref(item.key, search)}
                 title={item.title}
                 aria-current={active ? "page" : undefined}
                 className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold transition ${
@@ -81,11 +76,8 @@ export default async function TeamsPage({ searchParams }: TeamsPageProps) {
           })}
         </div>
 
-        <DateFilter defaultFrom={dateFrom} defaultTo={dateTo} />
         <form className="flex items-center gap-2 max-[680px]:w-full" action="/dashboard/teams" method="get">
           {filter ? <input type="hidden" name="filter" value={filter} /> : null}
-          {dateFrom ? <input type="hidden" name="date_from" value={dateFrom} /> : null}
-          {dateTo ? <input type="hidden" name="date_to" value={dateTo} /> : null}
           <input
             className="min-h-[42px] min-w-0 flex-1 max-w-[260px] rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a] max-[680px]:max-w-none"
             type="text"
@@ -103,7 +95,7 @@ export default async function TeamsPage({ searchParams }: TeamsPageProps) {
           {search ? (
             <Link
               className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-[9px] border border-line bg-white px-4 text-[13px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
-              href={teamsHref(filter, undefined, undefined, dateFrom, dateTo)}
+              href={teamsHref(filter)}
             >
               Clear
             </Link>
@@ -111,10 +103,10 @@ export default async function TeamsPage({ searchParams }: TeamsPageProps) {
         </form>
       </div>
       <Suspense
-        key={`teams|${filter ?? ""}|${search}|${requestedPage}|${dateFrom ?? ""}|${dateTo ?? ""}`}
+        key={`teams|${filter ?? ""}|${search}|${requestedPage}`}
         fallback={<DashboardLoader label="Updating team members" />}
       >
-        <TeamsList filter={filter} search={search} requestedPage={requestedPage} dateFrom={dateFrom} dateTo={dateTo} />
+        <TeamsList filter={filter} search={search} requestedPage={requestedPage} />
       </Suspense>
     </>
   );
@@ -124,14 +116,10 @@ async function TeamsList({
   filter,
   search,
   requestedPage,
-  dateFrom,
-  dateTo,
 }: {
   filter: "active" | "inactive" | null;
   search: string;
   requestedPage: number;
-  dateFrom?: string;
-  dateTo?: string;
 }) {
   const { from, to } = pageRange(requestedPage);
   const { supabase } = await requireStaff();
@@ -147,13 +135,6 @@ async function TeamsList({
     query = query.or(`full_name.ilike.%${search}%,email.ilike.%${search}%`);
   }
 
-  if (dateFrom) {
-    query = query.gte("created_at", dateFrom);
-  }
-  if (dateTo) {
-    query = query.lte("created_at", dateTo);
-  }
-
   query = query.order("full_name", { ascending: true }).range(from, to);
 
   const { data, error, count } = await query;
@@ -165,14 +146,14 @@ async function TeamsList({
   const totalCount = count ?? 0;
   const totalPages = pageCount(totalCount);
   if (requestedPage > totalPages && totalCount > 0) {
-    redirect(teamsHref(filter, search, totalPages, dateFrom, dateTo));
+    redirect(teamsHref(filter, search, totalPages));
   }
 
   return (
     <>
       <TeamManager
         members={(data ?? []) as never}
-        hasFilters={Boolean(filter || search || dateFrom || dateTo)}
+        hasFilters={Boolean(filter || search)}
       />
       <DashboardPagination
         basePath="/dashboard/teams"
@@ -180,7 +161,7 @@ async function TeamsList({
         totalPages={totalPages}
         totalCount={totalCount}
         pageSize={DASHBOARD_PAGE_SIZE}
-        params={{ filter: filter ?? undefined, q: search || undefined, date_from: dateFrom, date_to: dateTo }}
+        params={{ filter: filter ?? undefined, q: search || undefined }}
       />
     </>
   );

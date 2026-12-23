@@ -16,7 +16,7 @@ export default async function NewProductPage() {
               <Plus size={24} strokeWidth={2.2} aria-hidden="true" className="text-gray-100" />
             </div>
             <div>
-              <h2 className="font-heading text-2xl font-semibold text-primary-700">New product</h2>
+              <h2 className="text-2xl font-semibold text-dashboard-text">New product</h2>
               <p className="text-sm text-gray-700">Add a product to the catalogue.</p>
             </div>
           </div>

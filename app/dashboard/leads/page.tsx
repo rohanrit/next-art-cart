@@ -13,6 +13,13 @@ export const instant = false;
 
 type LeadsSearchParams = { filter?: string; q?: string; page?: string; date_from?: string; date_to?: string };
 
+type LeadQuotation = {
+  id: string;
+  quotation_number: string;
+  status: string;
+  payment_status: string;
+};
+
 type LeadsPageProps = {
   searchParams: Promise<LeadsSearchParams>;
 };
@@ -55,7 +62,7 @@ export default async function LeadsPage({ searchParams }: LeadsPageProps) {
               <ArrowRight size={24} strokeWidth={2.2} aria-hidden="true" className="text-gray-100" />
             </div>
             <div>
-              <h2 className="font-heading text-2xl font-semibold text-primary-700">Leads</h2>
+              <h2 className="text-2xl font-semibold text-dashboard-text">Leads</h2>
               <p className="text-sm text-gray-700">Customer leads received through the enquiry form.</p>
             </div>
           </div>
@@ -170,6 +177,30 @@ async function LeadsList({
     throw new Error(`Could not load leads: ${error.message}`);
   }
 
+  const leadIds = (leads ?? []).map((lead) => lead.id);
+  const quotationsByLead = new Map<string, LeadQuotation>();
+  if (leadIds.length) {
+    const { data: quotations, error: quotationsError } = await supabase
+      .from("quotations")
+      .select("id,quotation_number,status,payment_status,lead_id,created_at")
+      .in("lead_id", leadIds)
+      .order("created_at", { ascending: false });
+    if (quotationsError) {
+      console.error("Could not load quotations for leads.", quotationsError);
+    } else {
+      for (const quotation of quotations ?? []) {
+        if (!quotationsByLead.has(quotation.lead_id)) {
+          quotationsByLead.set(quotation.lead_id, {
+            id: quotation.id,
+            quotation_number: quotation.quotation_number,
+            status: quotation.status,
+            payment_status: quotation.payment_status,
+          });
+        }
+      }
+    }
+  }
+
   const totalCount = count ?? 0;
   const totalPages = pageCount(totalCount);
   if (requestedPage > totalPages && totalCount > 0) {
@@ -227,12 +258,7 @@ async function LeadsList({
                           View order
                         </Link>
                       ) : (
-                        <Link
-                          className="inline-flex min-h-8 items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-3 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-100"
-                          href={`/dashboard/quotations/new?lead=${lead.id}`}
-                        >
-                          Create quote
-                        </Link>
+                        <QuotationCell quotation={quotationsByLead.get(lead.id)} leadId={lead.id} />
                       )}
                     </td>
                   </tr>
@@ -257,5 +283,41 @@ async function LeadsList({
         params={{ filter: filter ?? undefined, q: search || undefined, date_from: dateFrom, date_to: dateTo }}
       />
     </>
+  );
+}
+
+function QuotationCell({ quotation, leadId }: { quotation?: LeadQuotation; leadId: string }) {
+  if (!quotation) {
+    return (
+      <Link
+        className="inline-flex min-h-8 items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-3 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-100"
+        href={`/dashboard/quotations/new?lead=${leadId}`}
+      >
+        Create quote
+      </Link>
+    );
+  }
+
+  const editable = quotation.status === "draft" && quotation.payment_status !== "received";
+
+  return (
+    <span className="flex items-center gap-2">
+      <Link className="font-semibold text-brand" href={`/dashboard/quotations/${quotation.id}`}>
+        {quotation.quotation_number}
+      </Link>
+      <span
+        className={`inline-flex items-center rounded-full border px-[9px] py-[3px] text-[10px] font-extrabold capitalize ${quotation.status === "approved" ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : quotation.status === "submitted" ? "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]" : "border-[#fec84b] bg-[#fef0c7] text-[#93370d]"}`}
+      >
+        {quotation.status}
+      </span>
+      {editable ? (
+        <Link
+          className="inline-flex min-h-8 items-center justify-center rounded-lg border border-line bg-white px-2.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100"
+          href={`/dashboard/quotations/${quotation.id}/edit`}
+        >
+          Edit
+        </Link>
+      ) : null}
+    </span>
   );
 }
