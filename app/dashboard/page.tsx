@@ -38,7 +38,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
               <ArrowRight size={24} strokeWidth={2.2} aria-hidden="true" className="text-gray-100" />
             </div>
             <div>
-              <h2 className="font-heading text-2xl font-semibold text-primary-700">Overview</h2>
+              <h2 className="text-2xl font-semibold text-dashboard-text">Overview</h2>
               <p className="text-sm text-gray-700">Here’s what’s happening across your workflow.</p>
             </div>
           </div>
@@ -166,7 +166,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           </div>
         </section>
       </div>
-      <section className="overflow-hidden panel mt-4 rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]">
+      <section className="mt-4 overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]">
         <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px]">
           <h2>Admin activity</h2>
         </div>

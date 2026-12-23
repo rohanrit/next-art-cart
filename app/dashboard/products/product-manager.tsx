@@ -38,7 +38,7 @@ export function ProductManager({ products, totalCount }: { products: ProductReco
               <ArrowRight size={24} strokeWidth={2.2} aria-hidden="true" className="text-gray-100" />
             </div>
             <div>
-              <h2 className="font-heading text-2xl font-semibold text-primary-700">Product catalogue ({totalCount})</h2>
+              <h2 className="text-2xl font-semibold text-dashboard-text">Product catalogue ({totalCount})</h2>
               <p className="text-sm text-gray-700">Manage the catalogue used in quotations.</p>
             </div>
           </div>

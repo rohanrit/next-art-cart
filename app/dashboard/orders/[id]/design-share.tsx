@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, Loader2, Upload, X } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { DraftPreview } from "@/components/draft-preview";
 import { regenerateDesignShare, shareOrderDesign } from "./actions";
 import { ShareLinkList, type ShareLinkToken } from "./share-link-list";
 
@@ -31,10 +32,11 @@ type DesignShareProps = {
   orderId: string;
   label: string;
   tokens: ShareLinkToken[];
+  latestDraftUrls?: string[];
   canCreate?: boolean;
 };
 
-export function DesignShare({ orderId, label, tokens, canCreate = true }: DesignShareProps) {
+export function DesignShare({ orderId, label, tokens, latestDraftUrls = [], canCreate = true }: DesignShareProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
@@ -120,8 +122,14 @@ export function DesignShare({ orderId, label, tokens, canCreate = true }: Design
   }
 
   return (
-    <div className="grid gap-4">
-      {tokens.length ? (
+    <div className="flex items-start gap-4 max-[680px]:flex-col">
+      {latestDraftUrls.length ? (
+        <div className="w-[200px] shrink-0 max-[680px]:w-full">
+          <DraftPreview url={latestDraftUrls[0]} label="Latest design draft" />
+        </div>
+      ) : null}
+      <div className="grid min-w-0 flex-1 gap-4">
+        {tokens.length ? (
         <div className="grid gap-[10px]">
           <ShareLinkList path="design" tokens={tokens} />
           {canCreate ? (
@@ -247,6 +255,7 @@ export function DesignShare({ orderId, label, tokens, canCreate = true }: Design
           {error}
         </p>
       ) : null}
+      </div>
     </div>
   );
 }

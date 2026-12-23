@@ -18,7 +18,6 @@ export const metadata: Metadata = {
   icons: {
     icon: [{ url: "/api/branding/favicon" }],
     apple: [{ url: "/api/branding/favicon" }],
-    shortcut: ["/api/branding/favicon"],
   },
   manifest: "/manifest.webmanifest",
 };

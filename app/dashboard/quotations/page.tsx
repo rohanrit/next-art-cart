@@ -47,7 +47,7 @@ export default async function QuotationsPage({ searchParams }: QuotationsPagePro
               <ArrowRight size={24} strokeWidth={2.2} aria-hidden="true" className="text-gray-100" />
             </div>
             <div>
-              <h2 className="font-heading text-2xl font-semibold text-primary-700">Quotations</h2>
+              <h2 className="text-2xl font-semibold text-dashboard-text">Quotations</h2>
               <p className="text-sm text-gray-700">Prepare, share, and track customer approvals.</p>
             </div>
           </div>

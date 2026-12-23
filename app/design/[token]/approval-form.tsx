@@ -18,7 +18,7 @@ export function DesignDecisionForm({ token }: { token: string }) {
     <form className="grid" action={formAction}>
       <input type="hidden" name="token" value={token} />
       <div className="mb-4 grid gap-[7px]">
-        <label htmlFor="note">Revision note (required for revision request)</label>
+        <label  className="block text-[13px] font-bold text-[#344054]" htmlFor="note">Revision note (required for revision request)</label>
         <textarea
           className="min-h-[95px] w-full resize-y rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
           id="note"
@@ -29,7 +29,7 @@ export function DesignDecisionForm({ token }: { token: string }) {
       </div>
       {state.message && (
         <p
-          className={`form-message ${state.status === "success" ? "form-message-success" : "form-message-error"}`}
+          className={`rounded-[9px] px-[13px] py-[11px] text-[12px] leading-[1.5] ${state.status === "success" ? "bg-[#ecfdf3] text-[#067647]" : "bg-[#fff1f0] text-[#b42318]"}`}
           role={state.status === "success" ? "status" : "alert"}
         >
           {state.message}

@@ -62,7 +62,7 @@ export default async function LeadsPage({ searchParams }: LeadsPageProps) {
               <ArrowRight size={24} strokeWidth={2.2} aria-hidden="true" className="text-gray-100" />
             </div>
             <div>
-              <h2 className="font-heading text-2xl font-semibold text-primary-700">Leads</h2>
+              <h2 className="text-2xl font-semibold text-dashboard-text">Leads</h2>
               <p className="text-sm text-gray-700">Customer leads received through the enquiry form.</p>
             </div>
           </div>

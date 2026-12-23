@@ -22,7 +22,7 @@ export default async function OrganizationPage() {
               <Building2 size={24} strokeWidth={2.2} aria-hidden="true" className="text-gray-100" />
             </div>
             <div>
-              <h2 className="font-heading text-2xl font-semibold text-primary-700">Organization</h2>
+              <h2 className="text-2xl font-semibold text-dashboard-text">Organization</h2>
               <p className="text-sm text-gray-700">Business profile and support details.</p>
             </div>
           </div>

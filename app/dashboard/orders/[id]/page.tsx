@@ -21,6 +21,26 @@ const statusColor: Record<string, string> = {
   pending: "#cbd5e1",
 };
 
+function parseDraftUrls(value: string | null | undefined): string[] {
+  const raw = value?.trim() ?? "";
+  if (!raw) return [];
+  if (raw.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+      }
+    } catch {
+      // fall through to single value
+    }
+  }
+  return [raw];
+}
+
+function isImageUrl(url: string): boolean {
+  return /\.(png|jpe?g|gif|webp|bmp|svg)(\?.*)?$/i.test(url);
+}
+
 export default async function OrderDetailPage({ params }: OrderDetailProps) {
   const { id } = await params;
   const { supabase } = await requireStaff();
@@ -36,7 +56,7 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
     supabase.from("quotations").select("id, quotation_number").eq("id", order.quotation_id).maybeSingle(),
     supabase
       .from("design_share_tokens")
-      .select("id, token, expires_at, viewed_at, decision, created_at")
+      .select("id, token, expires_at, viewed_at, decision, design_draft_path, created_at")
       .eq("order_id", id)
       .is("revoked_at", null)
       .not("token", "is", null)
@@ -59,11 +79,16 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
   const items = itemsResult.data ?? [];
   const events = eventsResult.data ?? [];
   const relatedQuotation = quotationResult.data;
-  const designTokens = (designTokensResult.data ?? []).flatMap((token) =>
+  const designTokenRows = designTokensResult.data ?? [];
+  const designTokens = designTokenRows.flatMap((token) =>
     token.token
       ? [{ id: token.id, token: token.token, expiresAt: token.expires_at, viewedAt: token.viewed_at, decision: token.decision }]
       : []
   );
+  const latestDesignDraftUrls = parseDraftUrls(designTokenRows[0]?.design_draft_path).filter(isImageUrl);
+  const approvedDesignDraftUrls = parseDraftUrls(
+    designTokenRows.find((token) => token.decision === "approved")?.design_draft_path
+  ).filter(isImageUrl);
   const partnerTokens = (partnerTokensResult.data ?? []).flatMap((token) =>
     token.token
       ? [{
@@ -313,20 +338,20 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
         </section>
       </div>
 
-      <section className="rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginTop: 16 }}>
+      <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginTop: 16 }}>
         <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px] [&_h2]:m-0 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:text-[#0f172a] [&_a]:text-[11px] [&_a]:font-bold [&_a]:text-brand">
           <h2>Design sharing</h2>
         </div>
         <div style={{ padding: 18 }}>
           {order.workflow_stage === "design" ? (
             <>
-              <DesignShare orderId={order.id} label="design" tokens={designTokens} />
+              <DesignShare orderId={order.id} label="design" tokens={designTokens} latestDraftUrls={latestDesignDraftUrls} />
               <p className="text-[#475467]" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
                 Share the draft design using the secure client link below. Approval or revision happens on the client page.
               </p>
             </>
           ) : designTokens.length ? (
-            <DesignShare orderId={order.id} label="design" tokens={designTokens} canCreate={false} />
+            <DesignShare orderId={order.id} label="design" tokens={designTokens} latestDraftUrls={latestDesignDraftUrls} canCreate={false} />
           ) : (
             <p className="text-[#475467]" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
               Secure design share links become available while the order is in the Design stage.
@@ -335,7 +360,7 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
         </div>
       </section>
 
-      <section className="rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginTop: 16 }}>
+      <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginTop: 16 }}>
         <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px] [&_h2]:m-0 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:text-[#0f172a] [&_a]:text-[11px] [&_a]:font-bold [&_a]:text-brand">
           <h2>Partner approvals</h2>
         </div>
@@ -344,6 +369,7 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
             <PartnerShare
               orderId={order.id}
               tokens={partnerTokens}
+              approvedDraftUrls={approvedDesignDraftUrls}
               activeKind={
                 order.workflow_stage === "printing"
                   ? "printing"
@@ -359,7 +385,8 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
           )}
         </div>
       </section>
-      <section className="rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginTop: 16 }}>
+      
+      <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginTop: 16 }}>
         <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px] [&_h2]:m-0 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:text-[#0f172a] [&_a]:text-[11px] [&_a]:font-bold [&_a]:text-brand">
           <h2>Packaging controls</h2>
         </div>

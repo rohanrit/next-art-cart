@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { regeneratePartnerShare, shareOrderPartner } from "./actions";
+import { DraftPreview } from "@/components/draft-preview";
 import { ShareLinkList, type ShareLinkToken } from "./share-link-list";
 
 type PartnerKind = "printing" | "delivery";
@@ -12,6 +13,7 @@ export type PartnerShareToken = ShareLinkToken & { kind: PartnerKind };
 type PartnerShareProps = {
   orderId: string;
   tokens: PartnerShareToken[];
+  approvedDraftUrls?: string[];
   activeKind: PartnerKind | null;
 };
 
@@ -20,7 +22,7 @@ const KINDS: { kind: PartnerKind; label: string }[] = [
   { kind: "delivery", label: "delivery partner" },
 ];
 
-export function PartnerShare({ orderId, tokens, activeKind }: PartnerShareProps) {
+export function PartnerShare({ orderId, tokens, approvedDraftUrls = [], activeKind }: PartnerShareProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
@@ -50,7 +52,13 @@ export function PartnerShare({ orderId, tokens, activeKind }: PartnerShareProps)
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="flex items-start gap-4 max-[680px]:flex-col">
+      {approvedDraftUrls.length ? (
+        <div className="w-[200px] shrink-0 max-[680px]:w-full">
+          <DraftPreview url={approvedDraftUrls[0]} label="Approved design" />
+        </div>
+      ) : null}
+      <div className="grid min-w-0 flex-1 gap-4">
       {KINDS.map(({ kind, label }) => {
         const kindTokens = tokens.filter((token) => token.kind === kind);
         if (!kindTokens.length && activeKind !== kind) return null;
@@ -97,6 +105,7 @@ export function PartnerShare({ orderId, tokens, activeKind }: PartnerShareProps)
           {error}
         </p>
       ) : null}
+      </div>
     </div>
   );
 }

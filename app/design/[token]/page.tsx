@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { DesignDecisionForm } from "./approval-form";
+import { DraftPreview } from "@/components/draft-preview";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -72,7 +73,7 @@ export default async function DesignPage({ params }: DesignPageProps) {
             <Image unoptimized className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/api/branding/logo" alt="TheArtCart logo" width={34} height={34} />
             <span>TheArtCart</span>
           </Link>
-          <span className={`status-pill ${decided ? (task.decision === "approved" ? "status-approved" : "status-rejected") : "status-submitted"}`}>
+          <span className={`inline-flex items-center rounded-full border px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${decided ? (task.decision === "approved" ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : "border-[#fda29b] bg-[#fee4e2] text-[#912018]") : "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]"}`}>
             {decided ? (task.decision === "approved" ? "Approved" : "Rejected") : "Awaiting action"}
           </span>
         </header>
@@ -92,39 +93,36 @@ export default async function DesignPage({ params }: DesignPageProps) {
           </div>
 
           <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
-            <div className="flex items-center justify-between gap-4 max-[680px]:flex-col max-[680px]:items-start">
-              <div>
+            <div className="flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch">
+              <div className="min-w-0">
                 <span className="block text-[13px] font-bold text-[#344054]">Design draft</span>
-                <p className="muted design-section-copy">Review the artwork before approving or requesting changes.</p>
+                <p className="text-muted">Review the artwork before approving or requesting changes.</p>
               </div>
+              {draftUrls.length > 0 ? (
+                <div className="grid w-[260px] shrink-0 gap-3 max-[680px]:w-full">
+                  {draftUrls.map((draftUrl, index) =>
+                    isImageUrl(draftUrl) ? (
+                      <DraftPreview
+                        key={`${draftUrl}-${index}`}
+                        url={draftUrl}
+                        label={`Draft design ${index + 1} for client approval`}
+                      />
+                    ) : (
+                      <a
+                        key={`${draftUrl}-${index}`}
+                        className="inline-flex min-h-11 items-center justify-center gap-[10px] justify-self-start rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
+                        href={draftUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Open file {index + 1}
+                      </a>
+                    )
+                  )}
+                </div>
+              ) : null}
             </div>
-            {draftUrls.length > 0 ? (
-              <div className="grid gap-3">
-                {draftUrls.map((draftUrl, index) => (
-                  <div key={`${draftUrl}-${index}`} className="grid gap-2">
-                    <a
-                      className="inline-flex min-h-11 items-center justify-center gap-[10px] justify-self-start rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
-                      href={draftUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {draftUrls.length > 1 ? `Open file ${index + 1}` : "Open full size"}
-                    </a>
-                    {isImageUrl(draftUrl) ? (
-                      <div className="grid min-h-[220px] place-items-center overflow-hidden rounded-xl border border-line bg-[#f8fafc]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={draftUrl}
-                          alt={`Draft design ${index + 1} for client approval`}
-                          className="block max-h-[520px] w-full object-contain"
-                        />
-                      </div>
-                    ) : null}
-                  </div>
-                ))}
-              </div>
-            ) : null}
-            <div className="grid grid-cols-[110px_minmax(0,1fr)] items-start gap-3 rounded-[10px] bg-[#f7f6ff] p-[13px] text-[12px] leading-[1.6] text-[#5547a2] max-[680px]:grid-cols-1 max-[680px]:gap-1">
+            <div className="grid grid-cols-[110px_minmax(0,1fr)] items-start gap-3 rounded-[10px] bg-[#f7f6ff] p-[13px] text-[12px] leading-[1.6] text-[#5547a2] max-[680px]:grid-cols-1 max-[680px]:gap-1 mt-5">
               <span>Delivery terms</span>
               <p>{task.deliveryTerms}</p>
             </div>
@@ -140,10 +138,10 @@ export default async function DesignPage({ params }: DesignPageProps) {
             </div>
           ) : (
             <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
-              <h2>Review the design draft</h2>
-              <p className="text-[#475467]">
-                Approving moves the order to the Printing stage. Rejecting will request a new design and keep the order in Design.
-              </p>
+              <div className="min-w-0 mb-5">
+                <span className="block text-[13px] font-bold text-[#344054]">Review the design draft</span>
+                <p className="text-muted">Approving moves the order to the Printing stage. Rejecting will request a new design and keep the order in Design.</p>
+              </div>
               <DesignDecisionForm token={token} />
             </div>
           )}

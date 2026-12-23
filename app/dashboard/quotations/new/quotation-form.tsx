@@ -302,7 +302,7 @@ export function NewQuotationForm({ lead, products, frequentProductIds, quotation
               })}
             </div>
           ) : (
-            <div className="muted product-empty text-[12px] text-[#667085] mt-1">Search for a product above, then add it to this quotation.</div>
+            <div className="text-[12px] text-[#667085] mt-1">Search for a product above, then add it to this quotation.</div>
           )}
         </>
       ) : (

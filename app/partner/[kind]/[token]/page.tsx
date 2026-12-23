@@ -97,7 +97,7 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
             <Image unoptimized className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/api/branding/logo" alt="TheArtCart logo" width={34} height={34} />
             <span>TheArtCart</span>
           </Link>
-          <span className={`status-pill ${decided ? (task.decision === "approved" ? "status-approved" : "status-rejected") : "status-submitted"}`}>
+          <span className={`inline-flex items-center rounded-full border px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${decided ? (task.decision === "approved" ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : "border-[#fda29b] bg-[#fee4e2] text-[#912018]") : "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]"}`}>
             {decided ? (task.decision === "approved" ? "Approved" : "Rejected") : "Awaiting action"}
           </span>
         </header>
@@ -220,7 +220,7 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
                 <p className="text-[#475467]" style={{ margin: "0 0 18px", fontSize: 12, lineHeight: 1.6 }}>
                   Review the items above. Approving moves the order to the next fulfilment stage.
                 </p>
-                <Suspense fallback={<div className="skeleton" style={{ height: 50 }} />}>
+                <Suspense fallback={<div className="skeleton-shimmer rounded-[10px] bg-[#eef2f7]" style={{ height: 50 }} />}>
                   <PartnerDecisionForm token={token} />
                 </Suspense>
               </>
