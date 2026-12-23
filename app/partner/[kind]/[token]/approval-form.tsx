@@ -18,7 +18,9 @@ export function PartnerDecisionForm({ token }: { token: string }) {
     <form action={formAction}>
       <input type="hidden" name="token" value={token} />
       <div className="mb-4 grid gap-[7px]">
-        <label htmlFor="note">Note (required to reject)</label>
+        <label className="block text-[13px] font-bold text-[#344054]" htmlFor="note">
+          Note (required to reject)
+        </label>
         <textarea
           className="min-h-[95px] w-full resize-y rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
           id="note"

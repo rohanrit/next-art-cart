@@ -7,6 +7,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { PartnerDecisionForm } from "./approval-form";
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/site-footer";
+import { DraftPreview } from "@/components/draft-preview";
 
 export const instant = false;
 
@@ -119,56 +120,52 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
           {task.kind === "printing" ? (
             <>
               <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
-                <div className="flex items-center justify-between gap-4 max-[680px]:flex-col max-[680px]:items-start">
-                  <div>
+                <div className="flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch">
+                  <div className="min-w-0">
                     <span className="block text-[13px] font-bold text-[#344054]">Approved design to print</span>
                     <p className="text-[#475467]">Use this approved artwork for all listed products.</p>
                   </div>
-                </div>
-                {draftUrls.length > 0 ? (
-                  <div className="grid gap-3">
-                    {draftUrls.map((draftUrl, index) => (
-                      <div key={`${draftUrl}-${index}`} className="grid gap-2">
-                        <a
-                          className="inline-flex min-h-11 items-center justify-center gap-[10px] justify-self-start rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
-                          href={draftUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {draftUrls.length > 1 ? `Open file ${index + 1}` : "Open full size"}
-                        </a>
-                        {isImageUrl(draftUrl) ? (
-                          <div className="grid min-h-[220px] place-items-center overflow-hidden rounded-xl border border-line bg-[#f8fafc]">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={draftUrl}
-                              alt={`Approved design ${index + 1} for printing`}
-                              className="block max-h-[520px] w-full object-contain"
-                            />
-                          </div>
+                  {draftUrls.length > 0 ? (
+                    <div className="grid w-[260px] shrink-0 gap-3 max-[680px]:w-full">
+                      {draftUrls.map((draftUrl, index) =>
+                        isImageUrl(draftUrl) ? (
+                          <DraftPreview
+                            key={`${draftUrl}-${index}`}
+                            url={draftUrl}
+                            label={`Approved design ${index + 1} for printing`}
+                          />
                         ) : (
-                          <p className="text-[#475467]">The approved design file is available using the full-size link.</p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="mb-[19px] rounded-[10px] border border-[#f5b84b] bg-[#fffaeb] px-[14px] py-3 text-[12px] leading-[1.5] text-[#7c2d12]">No approved design draft is attached to this order.</div>
-                )}
+                          <a
+                            key={`${draftUrl}-${index}`}
+                            className="inline-flex min-h-11 items-center justify-center gap-[10px] justify-self-start rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
+                            href={draftUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Open file {index + 1}
+                          </a>
+                        )
+                      )}
+                    </div>
+                  ) : null}
+                </div>
+                {draftUrls.length === 0 ? (
+                  <div className="mt-4 rounded-[10px] border border-[#f5b84b] bg-[#fffaeb] px-[14px] py-3 text-[12px] leading-[1.5] text-[#7c2d12]">No approved design draft is attached to this order.</div>
+                ) : null}
               </div>
 
               <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
-                <h2>Products to print</h2>
+                <h2 className="block mb-2 text-[13px] font-bold text-[#344054]">Products to print</h2>
                 <div className="grid gap-2">
                   {task.items.map((item, index) => (
                     <div className="grid grid-cols-[minmax(0,1fr)_90px] items-center gap-3 rounded-[10px] border border-line bg-[#fcfcfe] px-[14px] py-3 max-[680px]:grid-cols-[minmax(0,1fr)_72px]" key={`${item.code}-${index}`}>
-                      <div>
+                      <div className="flex flex-col gap-[3px] overflow-hidden">
                         <strong>{item.name}</strong>
                         {item.description ? <small>{item.description}</small> : null}
                       </div>
                       <div className="grid justify-items-end gap-[3px]">
-                        <span>Quantity</span>
-                        <strong>{item.quantity}</strong>
+                        <span className="text-[12px] text-[#1d4ed8]">Quantity</span>
+                        <strong className="text-[#1d4ed8]">{item.quantity}</strong>
                       </div>
                     </div>
                   ))}
@@ -206,7 +203,7 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
           )}
 
           <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
-{decided ? (
+            {decided ? (
               <div className="rounded-[10px] border border-[#abefc6] bg-[#ecfdf3] p-[14px] text-[12px] leading-[1.6] text-[#067647]">
                 This {task.kind} task was {task.decision}
                 {task.decisionAt ? ` on ${formatDateTime(task.decisionAt)}` : ""}.
@@ -214,12 +211,8 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
               </div>
             ) : (
               <>
-                <h2 style={{ margin: "0 0 7px", fontSize: 16 }}>
-                  {task.kind === "printing" ? "Confirm the printed products" : "Confirm the delivery"}
-                </h2>
-                <p className="text-[#475467]" style={{ margin: "0 0 18px", fontSize: 12, lineHeight: 1.6 }}>
-                  Review the items above. Approving moves the order to the next fulfilment stage.
-                </p>
+                <h2 className="block text-[13px] font-bold text-[#344054]">{task.kind === "printing" ? "Confirm the printed products" : "Confirm the delivery"}</h2>
+                <p className="text-[#475467] mb-5">Review the items above. Approving moves the order to the next fulfilment stage.</p>
                 <Suspense fallback={<div className="skeleton-shimmer rounded-[10px] bg-[#eef2f7]" style={{ height: 50 }} />}>
                   <PartnerDecisionForm token={token} />
                 </Suspense>
