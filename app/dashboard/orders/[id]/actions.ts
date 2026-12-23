@@ -190,6 +190,87 @@ export async function shareOrderDesign(
   return { token };
 }
 
+function parseDesignDraftUrls(value: string): string[] {
+  const trimmed = value.trim();
+  if (!trimmed) return [];
+  try {
+    const parsed: unknown = JSON.parse(trimmed);
+    if (Array.isArray(parsed)) {
+      return parsed.filter((item): item is string => typeof item === "string" && item.length > 0);
+    }
+  } catch {
+    // Older links stored a single URL as plain text.
+  }
+  return [trimmed];
+}
+
+export async function regenerateDesignShare(
+  orderId: string
+): Promise<ShareDesignResult> {
+  const parsedId = z.uuid().safeParse(orderId);
+  if (!parsedId.success) {
+    return { error: "Invalid order." };
+  }
+
+  const { supabase } = await requireStaff();
+  const { data: latest, error } = await supabase
+    .from("design_share_tokens")
+    .select("design_draft_path")
+    .eq("order_id", parsedId.data)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Could not load the latest design share link.", error);
+    return { error: "The existing design link could not be loaded." };
+  }
+
+  const draftUrls = parseDesignDraftUrls(latest?.design_draft_path ?? "");
+  if (!draftUrls.length) {
+    return { error: "Create a design link with a draft first, then regenerate it." };
+  }
+
+  // create_design_share_token revokes the current undecided link before issuing a new one.
+  return shareOrderDesign(parsedId.data, draftUrls);
+}
+
+export async function regeneratePartnerShare(
+  orderId: string,
+  kind: "printing" | "delivery"
+): Promise<SharePartnerResult> {
+  const parsed = partnerSchema.safeParse({ orderId, kind });
+  if (!parsed.success) {
+    return { error: "The partner link request was not valid." };
+  }
+
+  const { supabase } = await requireStaff();
+  const { data: tokens, error } = await supabase
+    .from("order_partner_tokens")
+    .select("id")
+    .eq("order_id", parsed.data.orderId)
+    .eq("partner_kind", parsed.data.kind)
+    .is("revoked_at", null)
+    .is("decision", null);
+
+  if (error) {
+    console.error("Could not load partner share links.", error);
+    return { error: "The existing partner links could not be loaded." };
+  }
+
+  for (const token of tokens ?? []) {
+    const { error: revokeError } = await supabase.rpc("revoke_order_partner_token", {
+      p_token_id: token.id,
+    });
+    if (revokeError) {
+      console.error("Could not revoke a partner share link.", revokeError);
+      return { error: "The existing partner link could not be revoked." };
+    }
+  }
+
+  return shareOrderPartner(parsed.data.orderId, parsed.data.kind);
+}
+
 export async function checkOrderDeadlines(
   orderId: string
 ): Promise<CheckDeadlinesResult> {

@@ -118,7 +118,7 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
 
           {task.kind === "printing" ? (
             <>
-              <div className="quote-card-section printing-draft-section">
+              <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
                 <div className="flex items-center justify-between gap-4 max-[680px]:flex-col max-[680px]:items-start">
                   <div>
                     <span className="block text-[13px] font-bold text-[#344054]">Approved design to print</span>
@@ -157,7 +157,7 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
                 )}
               </div>
 
-              <div className="quote-card-section printing-products-section">
+              <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
                 <h2>Products to print</h2>
                 <div className="grid gap-2">
                   {task.items.map((item, index) => (

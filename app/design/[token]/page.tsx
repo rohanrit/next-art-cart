@@ -91,7 +91,7 @@ export default async function DesignPage({ params }: DesignPageProps) {
             </div>
           </div>
 
-          <div className="quote-card-section design-draft-section">
+          <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
             <div className="flex items-center justify-between gap-4 max-[680px]:flex-col max-[680px]:items-start">
               <div>
                 <span className="block text-[13px] font-bold text-[#344054]">Design draft</span>
@@ -139,7 +139,7 @@ export default async function DesignPage({ params }: DesignPageProps) {
               </div>
             </div>
           ) : (
-            <div className="quote-card-section design-action-section">
+            <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
               <h2>Review the design draft</h2>
               <p className="text-[#475467]">
                 Approving moves the order to the Printing stage. Rejecting will request a new design and keep the order in Design.

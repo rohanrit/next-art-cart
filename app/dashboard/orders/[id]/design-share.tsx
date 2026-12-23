@@ -1,9 +1,11 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { Check, Copy, FileText, Loader2, Upload, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { FileText, Loader2, Upload, X } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { shareOrderDesign } from "./actions";
+import { regenerateDesignShare, shareOrderDesign } from "./actions";
+import { ShareLinkList, type ShareLinkToken } from "./share-link-list";
 
 const DESIGN_BUCKET = "design-drafts";
 
@@ -28,15 +30,16 @@ function fileNameFromUrl(url: string): string {
 type DesignShareProps = {
   orderId: string;
   label: string;
+  tokens: ShareLinkToken[];
+  canCreate?: boolean;
 };
 
-export function DesignShare({ orderId, label }: DesignShareProps) {
+export function DesignShare({ orderId, label, tokens, canCreate = true }: DesignShareProps) {
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
   const [uploadError, setUploadError] = useState("");
   const [uploading, setUploading] = useState(false);
-  const [link, setLink] = useState("");
-  const [copied, setCopied] = useState(false);
   const [urls, setUrls] = useState<string[]>([]);
   const [manualUrl, setManualUrl] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -99,138 +102,150 @@ export function DesignShare({ orderId, label }: DesignShareProps) {
         setError(result.error ?? "The design share link could not be created.");
         return;
       }
-      setLink(`${window.location.origin}/design/${result.token}`);
+      setUrls([]);
+      router.refresh();
     });
   }
 
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
-    } catch {
-      setError("Could not copy the link. Please copy it manually.");
-    }
+  function handleRegenerate() {
+    setError("");
+    startTransition(async () => {
+      const result = await regenerateDesignShare(orderId);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      router.refresh();
+    });
   }
 
   return (
     <div className="grid gap-4">
-      <div className="grid gap-[7px]">
-        <label htmlFor="designDraftUrl">Draft design image or file URL *</label>
-        <div className="flex items-center gap-2">
-          <input
-            className="min-h-[42px] min-w-0 flex-1 rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
-            id="designDraftUrl"
-            type="url"
-            value={manualUrl}
-            onChange={(event) => setManualUrl(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                addManualUrl();
-              }
-            }}
-            placeholder="https://..."
-          />
-          <button
-            className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-[9px] border border-[#b8c4d4] bg-white px-4 text-[13px] font-bold text-[#344054] transition hover:bg-[#f8f8fc] disabled:cursor-not-allowed disabled:opacity-60"
-            type="button"
-            onClick={addManualUrl}
-            disabled={!manualUrl.trim()}
-          >
-            Add URL
-          </button>
-          <input
-            ref={inputRef}
-            className="hidden"
-            type="file"
-            multiple
-            onChange={(event) => handleFiles(event.target.files)}
-          />
-          <button
-            className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-[7px] rounded-[9px] border border-transparent bg-brand px-4 text-[13px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60"
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            disabled={uploading}
-          >
-            {uploading ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
-            {uploading ? "Uploading..." : "Browse"}
-          </button>
+      {tokens.length ? (
+        <div className="grid gap-[10px]">
+          <ShareLinkList path="design" tokens={tokens} />
+          {canCreate ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                className="inline-flex min-h-10 items-center justify-center rounded-[10px] border border-[#b8c4d4] bg-white px-4 text-[12.5px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc] disabled:cursor-wait disabled:opacity-60"
+                type="button"
+                onClick={handleRegenerate}
+                disabled={pending}
+              >
+                {pending ? "Refreshing…" : "Regenerate link"}
+              </button>
+              <span className="text-[11px] leading-[1.6] text-[#475467]">
+                Regenerating revokes the current link and reuses the last draft design.
+              </span>
+            </div>
+          ) : null}
         </div>
-        <p className="m-0 text-[11.5px] leading-[1.5] text-[#475467]">
-          Upload one or more files or paste a public link. Files are shared with the customer and printing partner.
-        </p>
-      </div>
-
-      {uploadError ? (
-        <p className="m-0 rounded-[9px] bg-[#fff1f0] px-[13px] py-[11px] text-[12px] leading-[1.5] text-[#b42318]" role="alert">
-          {uploadError}
-        </p>
       ) : null}
 
-      {urls.length > 0 ? (
-        <ul className="m-0 grid list-none gap-2 p-0">
-          {urls.map((url) => (
-            <li key={url} className="flex items-center gap-3 rounded-[10px] border border-line bg-[#fcfcfe] p-2 overflow-hidden">
-              {isImageUrl(url) ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={url} alt={fileNameFromUrl(url)} className="h-10 w-10 shrink-0 rounded object-cover max-w-full" />
-              ) : (
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded bg-slate-100 text-slate-500">
-                  <FileText size={18} />
-                </span>
-              )}
-              <a
-                className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-[#344054] hover:text-brand"
-                href={url}
-                target="_blank"
-                rel="noreferrer"
-                title={url}
-              >
-                {fileNameFromUrl(url)}
-              </a>
+      {canCreate ? (
+        <>
+          <div className="grid gap-[7px]">
+            <label htmlFor="designDraftUrl">Draft design image or file URL *</label>
+            <div className="flex items-center gap-2">
+              <input
+                className="min-h-[42px] min-w-0 flex-1 rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
+                id="designDraftUrl"
+                type="url"
+                value={manualUrl}
+                onChange={(event) => setManualUrl(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    addManualUrl();
+                  }
+                }}
+                placeholder="https://..."
+              />
               <button
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-red-200 bg-red-50 text-red-600 transition hover:bg-red-100"
+                className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-[9px] border border-[#b8c4d4] bg-white px-4 text-[13px] font-bold text-[#344054] transition hover:bg-[#f8f8fc] disabled:cursor-not-allowed disabled:opacity-60"
                 type="button"
-                onClick={() => removeUrl(url)}
-                aria-label={`Remove ${fileNameFromUrl(url)}`}
+                onClick={addManualUrl}
+                disabled={!manualUrl.trim()}
               >
-                <X size={15} />
+                Add URL
               </button>
-            </li>
-          ))}
-        </ul>
+              <input
+                ref={inputRef}
+                className="hidden"
+                type="file"
+                multiple
+                onChange={(event) => handleFiles(event.target.files)}
+              />
+              <button
+                className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-[7px] rounded-[9px] border border-transparent bg-brand px-4 text-[13px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60"
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                disabled={uploading}
+              >
+                {uploading ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
+                {uploading ? "Uploading..." : "Browse"}
+              </button>
+            </div>
+            <p className="m-0 text-[11.5px] leading-[1.5] text-[#475467]">
+              Upload one or more files or paste a public link. Files are shared with the customer and printing partner.
+            </p>
+          </div>
+
+          {uploadError ? (
+            <p className="m-0 rounded-[9px] bg-[#fff1f0] px-[13px] py-[11px] text-[12px] leading-[1.5] text-[#b42318]" role="alert">
+              {uploadError}
+            </p>
+          ) : null}
+
+          {urls.length > 0 ? (
+            <ul className="m-0 grid list-none gap-2 p-0">
+              {urls.map((url) => (
+                <li key={url} className="flex items-center gap-3 rounded-[10px] border border-line bg-[#fcfcfe] p-2 overflow-hidden">
+                  {isImageUrl(url) ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={url} alt={fileNameFromUrl(url)} className="h-10 w-10 shrink-0 rounded object-cover max-w-full" />
+                  ) : (
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded bg-slate-100 text-slate-500">
+                      <FileText size={18} />
+                    </span>
+                  )}
+                  <a
+                    className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-[#344054] hover:text-brand"
+                    href={url}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={url}
+                  >
+                    {fileNameFromUrl(url)}
+                  </a>
+                  <button
+                    className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-red-200 bg-red-50 text-red-600 transition hover:bg-red-100"
+                    type="button"
+                    onClick={() => removeUrl(url)}
+                    aria-label={`Remove ${fileNameFromUrl(url)}`}
+                  >
+                    <X size={15} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          <button
+            type="button"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60"
+            onClick={handleShare}
+            disabled={pending || uploading || urls.length === 0}
+          >
+            {pending ? "Preparing link..." : urls.length > 0 ? "Create design link" : `Create ${label} link`}
+          </button>
+        </>
       ) : null}
 
       {error ? (
         <p className="m-0 rounded-[9px] bg-[#fff1f0] px-[13px] py-[11px] text-[12px] leading-[1.5] text-[#b42318]" role="alert">
           {error}
         </p>
-      ) : null}
-
-      <button
-        type="button"
-        className="inline-flex min-h-11 w-full items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60"
-        onClick={handleShare}
-        disabled={pending || uploading || urls.length === 0}
-      >
-        {pending ? "Preparing link..." : urls.length > 0 ? "Create design link" : `Create ${label} link`}
-      </button>
-
-      {link ? (
-        <div className="flex items-center gap-2 rounded-[10px] border border-[#abefc6] bg-[#ecfdf3] p-[11px] text-[12px] text-[#067647]">
-          <a className="min-w-0 flex-1 truncate font-semibold underline" href={link} target="_blank" rel="noreferrer">
-            {link}
-          </a>
-          <button
-            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#75e0a7] bg-white px-2.5 py-1.5 text-[11.5px] font-bold text-[#05603a] transition hover:bg-[#f6fef9]"
-            type="button"
-            onClick={copyLink}
-          >
-            {copied ? <Check size={13} /> : <Copy size={13} />}
-            {copied ? "Copied" : "Copy"}
-          </button>
-        </div>
       ) : null}
     </div>
   );

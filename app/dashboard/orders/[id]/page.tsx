@@ -30,19 +30,52 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
   if (error) throw new Error(`Could not load order: ${error.message}`);
   if (!order) notFound();
 
-  const [itemsResult, eventsResult, quotationResult] = await Promise.all([
+  const [itemsResult, eventsResult, quotationResult, designTokensResult, partnerTokensResult] = await Promise.all([
     supabase.from("order_items").select("*").eq("order_id", id).order("created_at"),
     supabase.from("order_stage_events").select("*").eq("order_id", id).order("created_at", { ascending: false }),
     supabase.from("quotations").select("id, quotation_number").eq("id", order.quotation_id).maybeSingle(),
+    supabase
+      .from("design_share_tokens")
+      .select("id, token, expires_at, viewed_at, decision, created_at")
+      .eq("order_id", id)
+      .is("revoked_at", null)
+      .not("token", "is", null)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("order_partner_tokens")
+      .select("id, token, partner_kind, expires_at, viewed_at, decision, created_at")
+      .eq("order_id", id)
+      .is("revoked_at", null)
+      .not("token", "is", null)
+      .order("created_at", { ascending: false }),
   ]);
 
   if (itemsResult.error) throw new Error(`Could not load order items: ${itemsResult.error.message}`);
   if (eventsResult.error) throw new Error(`Could not load order history: ${eventsResult.error.message}`);
   if (quotationResult.error) throw new Error(`Could not load related quotation: ${quotationResult.error.message}`);
+  if (designTokensResult.error) throw new Error(`Could not load design share links: ${designTokensResult.error.message}`);
+  if (partnerTokensResult.error) throw new Error(`Could not load partner share links: ${partnerTokensResult.error.message}`);
 
   const items = itemsResult.data ?? [];
   const events = eventsResult.data ?? [];
   const relatedQuotation = quotationResult.data;
+  const designTokens = (designTokensResult.data ?? []).flatMap((token) =>
+    token.token
+      ? [{ id: token.id, token: token.token, expiresAt: token.expires_at, viewedAt: token.viewed_at, decision: token.decision }]
+      : []
+  );
+  const partnerTokens = (partnerTokensResult.data ?? []).flatMap((token) =>
+    token.token
+      ? [{
+          id: token.id,
+          token: token.token,
+          kind: token.partner_kind as "printing" | "delivery",
+          expiresAt: token.expires_at,
+          viewedAt: token.viewed_at,
+          decision: token.decision,
+        }]
+      : []
+  );
   const total = items.reduce((sum, item) => sum + Number(item.line_total), 0);
 
   const ref = { stage: order.workflow_stage, substep: order.workflow_substep };
@@ -287,13 +320,13 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
         <div style={{ padding: 18 }}>
           {order.workflow_stage === "design" ? (
             <>
-              <DesignShare orderId={order.id} label="design" />
-              {order.workflow_stage === "design" ? (
-                <p className="text-[#475467]" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
-                  Share the draft design using the secure client link below. Approval or revision happens on the client page.
-                </p>
-              ) : null}
+              <DesignShare orderId={order.id} label="design" tokens={designTokens} />
+              <p className="text-[#475467]" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
+                Share the draft design using the secure client link below. Approval or revision happens on the client page.
+              </p>
             </>
+          ) : designTokens.length ? (
+            <DesignShare orderId={order.id} label="design" tokens={designTokens} canCreate={false} />
           ) : (
             <p className="text-[#475467]" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
               Secure design share links become available while the order is in the Design stage.
@@ -307,10 +340,18 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
           <h2>Partner approvals</h2>
         </div>
         <div style={{ padding: 18 }}>
-          {order.workflow_stage === "printing" ? (
-            <PartnerShare orderId={order.id} kind="printing" label="printing partner" />
-          ) : order.workflow_stage === "delivery" ? (
-            <PartnerShare orderId={order.id} kind="delivery" label="delivery partner" />
+          {order.workflow_stage === "printing" || order.workflow_stage === "delivery" || partnerTokens.length ? (
+            <PartnerShare
+              orderId={order.id}
+              tokens={partnerTokens}
+              activeKind={
+                order.workflow_stage === "printing"
+                  ? "printing"
+                  : order.workflow_stage === "delivery"
+                    ? "delivery"
+                    : null
+              }
+            />
           ) : (
             <p className="text-[#475467]" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
               Secure partner approval links become available while the order is in the Printing and Delivery stages.
