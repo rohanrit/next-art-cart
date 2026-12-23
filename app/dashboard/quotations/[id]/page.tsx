@@ -36,6 +36,7 @@ export default async function QuotationDetailPage({ params }: QuotationDetailPro
   if (orderResult.error) throw new Error(`Could not load related order: ${orderResult.error.message}`);
 
   const relatedOrder = orderResult.data;
+  const canEdit = quote.status === "draft" && quote.payment_status !== "received";
 
   const itemsTotal = (itemsResult.data ?? []).reduce(
     (sum, item) => sum + Number(item.line_total),
@@ -49,21 +50,30 @@ export default async function QuotationDetailPage({ params }: QuotationDetailPro
 
   return (
     <>
-      <div className="mb-6 flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch [&_h1]:m-0 [&_h1]:mb-[7px] [&_h1]:text-[26px] [&_h1]:font-bold [&_h1]:tracking-[-0.04em] [&_h1]:text-dashboard-text [&_p]:m-0 [&_p]:text-[13px] [&_p]:text-dashboard-muted">
+      <div className="mb-6 flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch [&_h1]:m-0 [&_h1]:text-[26px] [&_h1]:font-bold [&_h1]:tracking-[-0.04em] [&_h1]:text-dashboard-text [&_p]:m-0 [&_p]:text-[13px] [&_p]:text-dashboard-muted">
         <div>
           <p className="text-[#475467]" style={{ margin: "0 0 7px", fontSize: 11 }}>
             <Link className="font-bold text-brand" href="/dashboard/quotations">Quotations</Link> / {quote.quotation_number}
           </p>
-          <h1>{quote.quotation_number}</h1>
-          <p>Created {formatDateTime(quote.created_at)}</p>
+          <div className="mb-[7px] flex items-center gap-[10px] [&_span]:m-0 [&_span]:inline-flex [&_span]:items-center [&_span]:rounded-full [&_span]:border [&_span]:px-[9px] [&_span]:py-[5px] [&_span]:text-[10.5px] [&_span]:font-extrabold [&_span]:capitalize">
+
+            <h1 className="mb-0">{quote.quotation_number}</h1>
+            <span className={`inline-flex items-center rounded-full border mb-0 px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${quote.status === "approved" || quote.status === "completed" ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : quote.status === "submitted" || quote.status === "new" ? "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]" : quote.status === "rejected" ? "border-[#fda29b] bg-[#fee4e2] text-[#912018]" : quote.status === "draft" || quote.status === "open" ? "border-[#fec84b] bg-[#fef0c7] text-[#93370d]" : "border-transparent bg-[#f2f4f7] text-[#344054]"}`}>{quote.status}</span>
+          </div>
+          <p>Created: <b>{formatDateTime(quote.created_at)}</b></p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
+          {canEdit ? (
+            <Link className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf]" href={`/dashboard/quotations/${quote.id}/edit`}>
+              Edit quotation
+            </Link>
+          ) : null}
           {relatedOrder ? (
             <Link className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-[#b8c4d4] bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]" href={`/dashboard/orders/${relatedOrder.id}`}>
               View order {relatedOrder.order_number}
             </Link>
           ) : null}
-          <span className={`inline-flex items-center rounded-full border px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${quote.status === "approved" || quote.status === "completed" ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : quote.status === "submitted" || quote.status === "new" ? "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]" : quote.status === "rejected" ? "border-[#fda29b] bg-[#fee4e2] text-[#912018]" : quote.status === "draft" || quote.status === "open" ? "border-[#fec84b] bg-[#fef0c7] text-[#93370d]" : "border-transparent bg-[#f2f4f7] text-[#344054]"}`}>{quote.status}</span>
+
         </div>
       </div>
       <div className="grid grid-cols-2 gap-[14px] max-[680px]:grid-cols-1" style={{ marginBottom: 16 }}>

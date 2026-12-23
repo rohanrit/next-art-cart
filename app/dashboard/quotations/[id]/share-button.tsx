@@ -33,7 +33,7 @@ export function ShareButton({ quotationId, quotationNumber, customerEmail }: Sha
 
   return (
     <div>
-      <button className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60" type="button" onClick={handleShare} disabled={pending}>
+      <button className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60 capitalize" type="button" onClick={handleShare} disabled={pending}>
         {pending ? "Preparing link…" : shareLink ? "Create another link" : "Submit & create share link"}
       </button>
       {error && <p className="my-[14px] rounded-[9px] bg-[#fff1f0] px-[13px] py-[11px] text-[12px] leading-[1.5] text-[#b42318]" role="alert">{error}</p>}
