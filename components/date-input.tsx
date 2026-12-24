@@ -74,7 +74,7 @@ export function DateInput({
     : isoDisplay;
 
   return (
-    <div className="mb-4 grid gap-[7px]">
+    <div className="mb-4">
       {label ? <label htmlFor={id}>{label}</label> : null}
       <input
         className={className}

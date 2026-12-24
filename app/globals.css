@@ -37,6 +37,10 @@
   * { box-sizing: border-box; }
   a { color: inherit; text-decoration: none; }
   button, input, select, textarea { font: inherit; }
+  label { @apply mb-1.5 block text-[12px] tracking-wide text-[#475467]; cursor: pointer; }
+  a, button, [role="button"], [role="tab"], summary, select,
+  input[type="checkbox"], input[type="radio"], input[type="file"] { cursor: pointer; }
+  button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 }
 
 @keyframes skeleton-shimmer {

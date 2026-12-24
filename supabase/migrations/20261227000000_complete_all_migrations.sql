@@ -1,15 +1,7 @@
 -- ============================================================
 -- Complete consolidated database migration for TheArtCart CRM
--- Generated from all migrations in chronological order through 20261227000002.
 -- Apply this single file once to a fresh Supabase database.
 -- ============================================================
-
--- ============================================================
--- Source: 20261221000000_complete_all_migrations.sql
--- ============================================================
--- Source: 20261221000000_complete_media_assets_migration.sql
-
--- Source: 20261203000000_complete_schema.sql
 create extension if not exists pgcrypto with schema extensions;
 
 create type public.app_role as enum ('admin', 'staff');

@@ -39,7 +39,7 @@ export function MediaField({ id, label, value, onChange, disabled = false, hint 
   const previewUrl = preview && preview.path === value ? preview.url : null;
 
   return (
-    <div className="mb-4 grid gap-[7px]">
+    <div className="mb-4">
       <label htmlFor={id}>{label}</label>
       <input type="hidden" id={id} name={id} value={value} />
       <div className="flex items-center gap-3">

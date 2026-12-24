@@ -34,24 +34,24 @@ export function EnquiryForm({ source, referralCode }: EnquiryFormProps) {
       <input type="hidden" name="referralCode" value={referralCode} />
       <h2 className="mb-[14px] mt-[9px] border-b border-line pb-[10px] text-[13px] font-bold">Your contact details</h2>
       <div className="grid grid-cols-2 gap-x-[14px] gap-y-0 max-[680px]:grid-cols-1">
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="name">Your name *</label>
           <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="name" name="name" autoComplete="name" required />
         </div>
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="email">Email address *</label>
           <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="email" name="email" type="email" autoComplete="email" required />
         </div>
-        <div className="mb-4 grid gap-[7px]">
-          <label htmlFor="countryCode">WhatsApp country code *</label>
+        <div className="mb-4">
+          <label htmlFor="countryCode">Country code *</label>
           <select className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="countryCode" name="countryCode" defaultValue="" required>
-            <option value="" disabled>Choose code</option>
-            {countryCodes.map(([code, dialCode]) => (
-              <option key={code} value={code}>{code} ({dialCode})</option>
+            <option value="" disabled>Choose country</option>
+            {countryCodes.map(([code, dialCode, countryName]) => (
+              <option key={code} value={code}>{countryName} ({dialCode})</option>
             ))}
           </select>
         </div>
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="whatsapp">WhatsApp number *</label>
           <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="whatsapp" name="whatsapp" type="tel" autoComplete="tel" required />
         </div>
@@ -59,23 +59,23 @@ export function EnquiryForm({ source, referralCode }: EnquiryFormProps) {
 
       <h2 className="mb-[14px] mt-[9px] border-b border-line pb-[10px] text-[13px] font-bold">Delivery address</h2>
       <div className="grid grid-cols-2 gap-x-[14px] gap-y-0 max-[680px]:grid-cols-1">
-        <div className="col-span-full mb-4 grid gap-[7px] max-[680px]:col-auto">
+        <div className="col-span-full mb-4 max-[680px]:col-auto">
           <label htmlFor="deliveryArea">Flat, house, street or area</label>
           <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="deliveryArea" name="deliveryArea" autoComplete="street-address" />
         </div>
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="deliveryCity">City or district *</label>
           <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="deliveryCity" name="deliveryCity" autoComplete="address-level2" required />
         </div>
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="deliveryState">State or province *</label>
           <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="deliveryState" name="deliveryState" autoComplete="address-level1" required />
         </div>
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="deliveryCountry">Country *</label>
           <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="deliveryCountry" name="deliveryCountry" autoComplete="country-name" required />
         </div>
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="deliveryPincode">Postal code *</label>
           <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="deliveryPincode" name="deliveryPincode" autoComplete="postal-code" required />
         </div>
@@ -85,18 +85,18 @@ export function EnquiryForm({ source, referralCode }: EnquiryFormProps) {
       <div className="grid grid-cols-2 gap-x-[14px] gap-y-0 max-[680px]:grid-cols-1">
         <DateSelect id="travelDate" name="travelDate" label="When are you travelling?" />
         <DateSelect id="targetDate" name="targetDate" label="By when do you need your order? *" required />
-        <div className="col-span-full mb-4 grid gap-[7px] max-[680px]:col-auto">
+        <div className="col-span-full mb-4 max-[680px]:col-auto">
           <label htmlFor="theme">Theme *</label>
           <select className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="theme" name="theme" defaultValue="" required>
             <option value="" disabled>Choose a theme</option>
             {enquiryThemes.map((theme) => <option key={theme} value={theme}>{theme}</option>)}
           </select>
         </div>
-        <fieldset className="col-span-full mb-4 grid gap-[7px] max-[680px]:col-auto" style={{ border: 0, padding: 0, margin: "0 0 16px" }}>
-          <legend className="text-[12px] font-bold text-[#344054]" style={{ marginBottom: 8 }}>What are you interested in? *</legend>
+        <fieldset className="col-span-full mb-4 max-[680px]:col-auto" style={{ border: 0, padding: 0, margin: "0 0 16px" }}>
+          <legend className="text-[12px] tracking-wide text-[#475467]" style={{ marginBottom: 8 }}>What are you interested in? *</legend>
           <div className="grid grid-cols-2 gap-2 max-[680px]:grid-cols-1">
             {enquiryInterests.map((interest) => (
-              <label className="flex min-h-10 items-center gap-[9px] rounded-[9px] border border-line px-[10px] py-2 text-[12px] text-[#475467]" key={interest.value}>
+              <label className="mb-0 flex min-h-10 items-center gap-[9px] rounded-[9px] border border-line px-[10px] py-2 text-[12px] text-[#475467]" key={interest.value}>
                 <input type="checkbox" name="interests" value={interest.value} />
                 {interest.label}
               </label>

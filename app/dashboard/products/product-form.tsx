@@ -67,38 +67,38 @@ export function ProductForm({ product, onSaved, onCancel, cancelHref }: ProductF
     <form className="mb-[14px] rounded-[13px] border border-dashboard-border bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,.06)]" action={submit}>
       <input type="hidden" name="id" value={product?.id ?? ""} />
       <div className="grid grid-cols-2 gap-x-[14px] gap-y-0 max-[680px]:grid-cols-1">
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="productCode">Product code *</label>
           <input className={inputClass} id="productCode" name="productCode" defaultValue={product?.product_code ?? ""} required />
         </div>
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="name">Name *</label>
           <input className={inputClass} id="name" name="name" defaultValue={product?.name ?? ""} required />
         </div>
-        <div className="col-span-full mb-4 grid gap-[7px] max-[680px]:col-auto">
+        <div className="col-span-full mb-4 max-[680px]:col-auto">
           <label htmlFor="description">Description</label>
           <textarea className={textareaClass} id="description" name="description" defaultValue={product?.description ?? ""} />
         </div>
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="category">Category *</label>
           <input className={inputClass} id="category" name="category" defaultValue={product?.category ?? ""} required />
         </div>
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="productType">Product type</label>
           <select className={inputClass} id="productType" name="productType" defaultValue={product?.product_type ?? "physical"}>
             <option value="physical">Physical</option>
             <option value="digital">Digital</option>
           </select>
         </div>
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="unitPrice">Unit price *</label>
           <input className={inputClass} id="unitPrice" name="unitPrice" type="number" min="0" step="0.01" defaultValue={product?.unit_price ?? ""} required />
         </div>
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="sortOrder">Sort order</label>
           <input className={inputClass} id="sortOrder" name="sortOrder" type="number" min="0" defaultValue={product?.sort_order ?? 0} />
         </div>
-        <div className="col-span-full mb-4 grid gap-[7px] max-[680px]:col-auto">
+        <div className="col-span-full mb-4 max-[680px]:col-auto">
           <label htmlFor="pricingDetails">Pricing details</label>
           <textarea className={textareaClass} id="pricingDetails" name="pricingDetails" defaultValue={product?.pricing_details ?? ""} />
         </div>
@@ -109,11 +109,11 @@ export function ProductForm({ product, onSaved, onCancel, cancelHref }: ProductF
           onChange={setImageUrl}
           hint="Browse or upload an image from the media library."
         />
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="sourceUrl">Source URL</label>
           <input className={inputClass} id="sourceUrl" name="sourceUrl" defaultValue={product?.source_url ?? ""} />
         </div>
-        <label className="col-span-full flex min-h-10 items-center gap-[9px] rounded-[9px] border border-line px-[10px] py-2 text-[12px] text-[#475467] max-[680px]:col-auto">
+        <label className="col-span-full mb-0 flex min-h-10 items-center gap-[9px] rounded-[9px] border border-line px-[10px] py-2 text-[12px] text-[#475467] max-[680px]:col-auto">
           <input type="checkbox" name="isActive" defaultChecked={product?.is_active ?? true} /> Active catalogue product
         </label>
       </div>
@@ -122,7 +122,7 @@ export function ProductForm({ product, onSaved, onCancel, cancelHref }: ProductF
           {error}
         </p>
       ) : null}
-      <div className="flex gap-[10px] max-[680px]:flex-col max-[680px]:items-stretch">
+      <div className="flex gap-[10px] max-[680px]:flex-col max-[680px]:items-stretch mt-[14px]">
         <button className={primaryButtonClass} type="submit" disabled={pending}>
           {pending ? "Saving..." : product ? "Save product" : "Create product"}
         </button>

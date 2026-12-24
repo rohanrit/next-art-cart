@@ -10,15 +10,15 @@ export function SignupForm() {
 
   return (
     <form action={formAction}>
-      <div className="mb-4 grid gap-[7px]">
+      <div className="mb-4">
         <label htmlFor="full_name">Full name</label>
         <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="full_name" name="full_name" type="text" autoComplete="name" required />
       </div>
-      <div className="mb-4 grid gap-[7px]">
+      <div className="mb-4">
         <label htmlFor="email">Email address</label>
         <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="email" name="email" type="email" autoComplete="email" required />
       </div>
-      <div className="mb-4 grid gap-[7px]">
+      <div className="mb-4">
         <label htmlFor="password">Password</label>
         <input
           className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"

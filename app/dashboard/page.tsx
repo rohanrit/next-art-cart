@@ -1,10 +1,32 @@
 import Link from "next/link";
-import { formatDate, formatDateTime } from "@/lib/format";
-import { ArrowRight, Mail, ReceiptText, ShoppingBag } from "lucide-react";
+import { formatDate, formatDateTime, formatRelativeTime } from "@/lib/format";
+import { Activity, ArrowRight, BellOff, Clock3, Info, Mail, ReceiptText, ShoppingBag } from "lucide-react";
 import { requireStaff } from "@/lib/auth";
 import { stageLabel } from "@/lib/order-workflow";
 
 export const instant = false;
+
+const cardClass = "overflow-hidden rounded-2xl border border-[#e6e9f0] bg-white shadow-[0_6px_28px_rgba(15,23,42,.05)]";
+const cardHeaderClass =
+  "flex items-center justify-between gap-4 border-b border-[#eef1f6] bg-gradient-to-r from-[#f8faff] to-white px-6 py-4";
+const cardHeadingClass = "m-0 flex items-center gap-2.5 text-[15px] font-semibold tracking-[-0.01em] text-[#0f172a]";
+const cardLinkClass =
+  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-semibold text-brand transition hover:bg-[#f3f1ff]";
+const rowCardClass =
+  "flex items-start justify-between gap-3 rounded-xl border border-[#edf0f6] bg-white px-3.5 py-3 transition duration-150 hover:border-[#d7ddf0] hover:bg-[#fafbff] hover:shadow-[0_2px_10px_rgba(15,23,42,.04)]";
+const rowActionClass =
+  "shrink-0 rounded-lg border border-[#d9e1ee] bg-[#f8fafc] px-3 py-1.5 text-[11.5px] font-semibold text-[#344054] transition hover:border-brand hover:bg-[#f3f1ff] hover:text-brand";
+const emptyStateClass =
+  "m-0 rounded-xl border border-dashed border-[#d8e0ec] bg-[#fafbfe] px-4 py-5 text-center text-[12.5px] text-[#667085]";
+const eyebrowClass = "m-0 text-[11px] font-bold uppercase tracking-[0.08em] text-[#667085]";
+
+function leadStatusClass(status: string): string {
+  if (status === "approved" || status === "completed") return "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]";
+  if (status === "submitted" || status === "new") return "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]";
+  if (status === "rejected") return "border-[#fda29b] bg-[#fee4e2] text-[#912018]";
+  if (status === "draft" || status === "open") return "border-[#fec84b] bg-[#fef0c7] text-[#93370d]";
+  return "border-[#e6e9f0] bg-[#f2f4f7] text-[#344054]";
+}
 
 type DashboardPageProps = {
   searchParams: Promise<{ notificationError?: string }>;
@@ -29,164 +51,182 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
     throw new Error(`Could not load dashboard data: ${failed.error.message}`);
   }
 
+  const unreadCount = notifications.data?.filter((notification) => !notification.read_at).length ?? 0;
+
   return (
     <>
       <div className="mb-6 flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch">
-        <div>
-          <div className="flex items-start gap-2">
-            <div className="w-12 h-12 rounded-full bg-brand flex items-center justify-center shrink-0">
-              <ArrowRight size={24} strokeWidth={2.2} aria-hidden="true" className="text-gray-100" />
-            </div>
-            <div>
-              <h2 className="text-2xl font-semibold text-dashboard-text">Overview</h2>
-              <p className="text-sm text-gray-700">Here’s what’s happening across your workflow.</p>
-            </div>
+        <div className="flex items-start gap-3">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand text-white shadow-[0_8px_20px_#5946d238]">
+            <ArrowRight size={22} strokeWidth={2.2} aria-hidden="true" />
+          </div>
+          <div>
+            <h1 className="m-0 text-[24px] font-semibold tracking-[-0.02em] text-[#0f172a]">Overview</h1>
+            <p className="m-0 mt-0.5 text-[13px] text-[#667085]">Here’s what’s happening across your workflow.</p>
           </div>
         </div>
       </div>
       {params.notificationError && (
-        <div className="mb-[19px] rounded-[10px] border border-[#f5b84b] bg-[#fffaeb] px-[14px] py-3 text-[12px] leading-[1.5] text-[#7c2d12]" role="status">
+        <div className="mb-[19px] flex items-center gap-2.5 rounded-xl border border-[#f5b84b] bg-[#fffaeb] px-4 py-3 text-[12.5px] leading-[1.5] text-[#7c2d12]" role="status">
+          <Info size={16} aria-hidden="true" className="shrink-0" />
           You’re signed in, but the dashboard access notification could not be recorded.
         </div>
       )}
-      <section className="mb-6 grid grid-cols-3 gap-[14px] max-[680px]:grid-cols-1" aria-label="Workflow totals">
-        <article className="rounded-[13px] border border-dashboard-border border-t-[3px] border-t-[#4f46e5] bg-white p-[19px] shadow-[0_8px_24px_rgba(15,23,42,.07)] [&:nth-child(2)]:border-t-[#0891b2] [&:nth-child(3)]:border-t-[#059669]">
-          <span className="flex items-center justify-between gap-3">
-            <span className="text-[12.5px] font-semibold text-[#475467]">Total leads</span>
-            <span className="grid h-[34px] w-[34px] place-items-center rounded-[10px] bg-[#eef2ff] text-[#4f46e5]">
-              <Mail size={18} />
+      <section className="mb-6 grid grid-cols-3 gap-4 max-[680px]:grid-cols-1" aria-label="Workflow totals">
+        {[
+          { label: "Total leads", value: leadsCount.count ?? 0, icon: Mail, tint: "bg-[#eef2ff] text-[#4f46e5]", accent: "border-t-[#4f46e5]" },
+          { label: "Quotations", value: quotesCount.count ?? 0, icon: ReceiptText, tint: "bg-[#cffafe] text-[#0e7490]", accent: "border-t-[#0891b2]" },
+          { label: "Orders", value: ordersCount.count ?? 0, icon: ShoppingBag, tint: "bg-[#dcfce7] text-[#15803d]", accent: "border-t-[#059669]" },
+        ].map(({ label, value, icon: Icon, tint, accent }) => (
+          <article
+            key={label}
+            className={`rounded-2xl border border-[#e6e9f0] border-t-[3px] bg-white p-5 shadow-[0_6px_28px_rgba(15,23,42,.05)] transition duration-150 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(15,23,42,.08)] ${accent}`}
+          >
+            <span className="flex items-center justify-between gap-3">
+              <span className="text-[12.5px] font-semibold tracking-wide text-[#475467]">{label}</span>
+              <span className={`grid h-9 w-9 place-items-center rounded-xl ${tint}`}>
+                <Icon size={18} aria-hidden="true" />
+              </span>
             </span>
-          </span>
-          <strong className="mt-[10px] block text-[29px] font-extrabold tracking-[-0.04em] text-[#0f172a]">{leadsCount.count ?? 0}</strong>
-        </article>
-        <article className="rounded-[13px] border border-dashboard-border border-t-[3px] border-t-[#4f46e5] bg-white p-[19px] shadow-[0_8px_24px_rgba(15,23,42,.07)] [&:nth-child(2)]:border-t-[#0891b2] [&:nth-child(3)]:border-t-[#059669]">
-          <span className="flex items-center justify-between gap-3">
-            <span className="text-[12.5px] font-semibold text-[#475467]">Quotations</span>
-            <span className="grid h-[34px] w-[34px] place-items-center rounded-[10px] bg-[#cffafe] text-[#0e7490]">
-              <ReceiptText size={18} />
-            </span>
-          </span>
-          <strong className="mt-[10px] block text-[29px] font-extrabold tracking-[-0.04em] text-[#0f172a]">{quotesCount.count ?? 0}</strong>
-        </article>
-        <article className="rounded-[13px] border border-dashboard-border border-t-[3px] border-t-[#4f46e5] bg-white p-[19px] shadow-[0_8px_24px_rgba(15,23,42,.07)] [&:nth-child(2)]:border-t-[#0891b2] [&:nth-child(3)]:border-t-[#059669]">
-          <span className="flex items-center justify-between gap-3">
-            <span className="text-[12.5px] font-semibold text-[#475467]">Orders</span>
-            <span className="grid h-[34px] w-[34px] place-items-center rounded-[10px] bg-[#dcfce7] text-[#15803d]">
-              <ShoppingBag size={18} />
-            </span>
-          </span>
-          <strong className="mt-[10px] block text-[29px] font-extrabold tracking-[-0.04em] text-[#0f172a]">{ordersCount.count ?? 0}</strong>
-        </article>
+            <strong className="mt-3 block text-[30px] font-extrabold tracking-[-0.04em] text-[#0f172a]">{value}</strong>
+          </article>
+        ))}
       </section>
       <div className="grid grid-cols-2 gap-4 max-[680px]:grid-cols-1">
-        <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]">
-          <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px]">
-            <h2>Leads</h2>
-            <Link href="/dashboard/leads" className="flex items-center gap-2">
-              All leads <ArrowRight size={12} strokeWidth={2.2} aria-hidden="true" />
+        <section className={cardClass}>
+          <div className={cardHeaderClass}>
+            <h2 className={cardHeadingClass}>
+              <Mail size={16} aria-hidden="true" className="text-brand" />
+              Leads
+            </h2>
+            <Link href="/dashboard/leads" className={cardLinkClass}>
+              All leads <ArrowRight size={13} strokeWidth={2.2} aria-hidden="true" />
             </Link>
           </div>
-          <div className="grid gap-5 px-[19px] py-[18px]">
-            <div className="grid gap-2">
-              <h3 className="m-0 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-600">Attended leads</h3>
-              {latestLeads.data?.length ? (
-                <ul className="m-0 grid list-none gap-2 p-0">
-                  {latestLeads.data.map((lead) => (
-                    <li key={lead.id} className="flex items-start justify-between gap-3 rounded-lg border border-slate-300 bg-white px-3 py-2.5">
-                      <div className="min-w-0">
-                        <p className="m-0 text-[13px] font-semibold text-slate-900">
-                          {lead.enquiry_number} · {lead.name}
-                        </p>
-                        <p className="m-0 mt-1 text-[11.5px] text-slate-600">
-                          Needed by {formatDate(lead.target_date)} ·{" "}
-                          <span
-                            className={`inline-flex items-center rounded-full border px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${lead.status === "approved" || lead.status === "completed" ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : lead.status === "submitted" || lead.status === "new" ? "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]" : lead.status === "rejected" ? "border-[#fda29b] bg-[#fee4e2] text-[#912018]" : lead.status === "draft" || lead.status === "open" ? "border-[#fec84b] bg-[#fef0c7] text-[#93370d]" : "border-transparent bg-[#f2f4f7] text-[#344054]"}`}
-                          >
-                            {lead.status}
-                          </span>
-                        </p>
-                      </div>
-                      {lead.orders && lead.orders.length > 0 ? (
-                        <Link
-                          className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-100"
-                          href={`/dashboard/orders/${lead.orders[0].id}`}
+          <div className="px-5 py-5">
+            <h3 className={eyebrowClass}>Attended leads</h3>
+            {latestLeads.data?.length ? (
+              <ul className="m-0 mt-3 grid list-none gap-2.5 p-0">
+                {latestLeads.data.map((lead) => (
+                  <li key={lead.id} className={rowCardClass}>
+                    <div className="min-w-0">
+                      <p className="m-0 text-[13px] font-semibold text-[#172033]">
+                        {lead.enquiry_number} · {lead.name}
+                      </p>
+                      <p className="m-0 mt-1.5 flex flex-wrap items-center gap-1.5 text-[11.5px] text-[#667085]">
+                        Needed by {formatDate(lead.target_date)} ·{" "}
+                        <span
+                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10.5px] font-extrabold capitalize ${leadStatusClass(lead.status)}`}
                         >
-                          View order
-                        </Link>
-                      ) : (
-                        <Link
-                          className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-100"
-                          href={`/dashboard/quotations/new?lead=${lead.id}`}
-                        >
-                          Create quote
-                        </Link>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="m-0 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-4 text-center text-[12px] text-slate-600">No attended leads yet.</p>
-              )}
-            </div>
+                          {lead.status}
+                        </span>
+                      </p>
+                    </div>
+                    {lead.orders && lead.orders.length > 0 ? (
+                      <Link className={rowActionClass} href={`/dashboard/orders/${lead.orders[0].id}`}>
+                        View order
+                      </Link>
+                    ) : (
+                      <Link className={rowActionClass} href={`/dashboard/quotations/new?lead=${lead.id}`}>
+                        Create quote
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className={`mt-3 ${emptyStateClass}`}>No attended leads yet.</p>
+            )}
           </div>
         </section>
-        <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]">
-          <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px]">
-            <h2>Orders</h2>
-            <Link href="/dashboard/orders" className="flex items-center gap-2">
-              All orders <ArrowRight size={12} strokeWidth={2.2} aria-hidden="true" />
+        <section className={cardClass}>
+          <div className={cardHeaderClass}>
+            <h2 className={cardHeadingClass}>
+              <ShoppingBag size={16} aria-hidden="true" className="text-brand" />
+              Orders
+            </h2>
+            <Link href="/dashboard/orders" className={cardLinkClass}>
+              All orders <ArrowRight size={13} strokeWidth={2.2} aria-hidden="true" />
             </Link>
           </div>
-          <div className="grid gap-2 px-[19px] py-[18px]">
-            <h3 className="m-0 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-600">Live orders by deadline</h3>
+          <div className="px-5 py-5">
+            <h3 className={eyebrowClass}>Live orders by deadline</h3>
             {deadlineOrders.data?.length ? (
-              <ul className="m-0 grid list-none gap-2 p-0">
+              <ul className="m-0 mt-3 grid list-none gap-2.5 p-0">
                 {deadlineOrders.data.map((order) => (
-                  <li key={order.id} className="flex items-start justify-between gap-3 rounded-lg border border-slate-300 bg-white px-3 py-2.5">
+                  <li key={order.id} className={rowCardClass}>
                     <div className="min-w-0">
-                      <p className="m-0 text-[13px] font-semibold text-slate-900">
+                      <p className="m-0 text-[13px] font-semibold text-[#172033]">
                         {order.order_number} · {order.customer_name}
                       </p>
-                      <p className="m-0 mt-1 text-[11.5px] text-slate-600">
+                      <p className="m-0 mt-1.5 flex flex-wrap items-center gap-1.5 text-[11.5px] text-[#667085]">
+                        <Clock3 size={12} aria-hidden="true" />
                         Due {formatDate(order.due_date)} · {stageLabel(order.workflow_stage)}
                       </p>
                     </div>
-                    <Link
-                      className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-100"
-                      href={`/dashboard/orders/${order.id}`}
-                    >
+                    <Link className={rowActionClass} href={`/dashboard/orders/${order.id}`}>
                       View order
                     </Link>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="m-0 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-4 text-center text-[12px] text-slate-600">No live orders.</p>
+              <p className={`mt-3 ${emptyStateClass}`}>No live orders.</p>
             )}
           </div>
         </section>
       </div>
-      <section className="mt-4 overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]">
-        <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px]">
-          <h2>Admin activity</h2>
+      <section className={`mt-4 ${cardClass}`}>
+        <div className={cardHeaderClass}>
+          <h2 className={cardHeadingClass}>
+            <Activity size={16} aria-hidden="true" className="text-brand" />
+            Admin activity
+          </h2>
+          {unreadCount > 0 ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d9d3ff] bg-[#f3f1ff] px-2.5 py-1 text-[11px] font-bold text-brand">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
+              {unreadCount} new
+            </span>
+          ) : null}
         </div>
         {notifications.data?.length ? (
-          <div className="grid px-[19px] py-[18px]">
+          <div className="grid gap-2 px-5 py-5">
             {notifications.data.map((notification) => (
-              <article className="grid grid-cols-[8px_1fr] gap-[10px] border-b border-[#edf0f4] py-3 last:border-b-0" key={notification.id}>
-                <span className="mt-[5px] h-[7px] w-[7px] rounded-full bg-[#9b8bf0]" />
-                <div>
-                  <p>{notification.message}</p>
-                  <time>{formatDateTime(notification.created_at)}</time>
+              <article
+                key={notification.id}
+                className="flex items-start gap-3 rounded-xl border border-[#edf0f6] bg-white px-4 py-3 transition duration-150 hover:border-[#d7ddf0] hover:bg-[#fafbff]"
+              >
+                <span
+                  className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${notification.read_at ? "bg-[#cbd5e1]" : "bg-brand shadow-[0_0_0_3px_#5946d21f]"}`}
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 flex-1 flex flex-row items-start gap-2">
+                  <p className={`m-0 text-[13px] leading-[1.5] ${notification.read_at ? "text-[#475467]" : "font-semibold text-[#172033]"}`}>
+                    {notification.message}
+                  </p>
+                  <time
+                    className="block text-[11px] text-[#344054] inline-flex items-center rounded-full border px-2.5 py-0.5 border-[#e6e9f0] bg-[#efefef]"
+                    dateTime={notification.created_at}
+                    title={formatDateTime(notification.created_at)}
+                  >
+                    {formatRelativeTime(notification.created_at)}
+                  </time>
                 </div>
               </article>
             ))}
           </div>
         ) : (
-          <div className="px-4 py-[30px] text-center text-[12px] leading-[1.6] text-[#475467]">No admin activity to show.</div>
+          <div className="flex flex-col items-center gap-2 px-5 py-10 text-center">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#f2f4f8] text-[#98a2b3]">
+              <BellOff size={18} aria-hidden="true" />
+            </span>
+            <p className="m-0 text-[13px] font-semibold text-[#344054]">No admin activity to show</p>
+            <p className="m-0 text-[12px] text-[#667085]">Recent admin updates and notifications will appear here.</p>
+          </div>
         )}
       </section>
-      <div className="mt-[19px] rounded-[10px] border border-[#f5b84b] bg-[#fffaeb] px-[14px] py-3 text-[12px] leading-[1.5] text-[#7c2d12]">
+      <div className="mt-[19px] flex items-start gap-2.5 rounded-xl border border-[#f5b84b] bg-[#fffaeb] px-4 py-3 text-[12px] leading-[1.5] text-[#7c2d12]">
+        <Info size={15} aria-hidden="true" className="mt-0.5 shrink-0" />
         Customer emails are processed automatically every 10 minutes. If delivery is unavailable, check the email-provider environment variables and outbox status.
       </div>
     </>

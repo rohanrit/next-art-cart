@@ -61,7 +61,7 @@ export function DateSelect({ id, name, label, defaultValue, required, disabled }
   const isoValue = year && month && safeDay ? `${year}-${month}-${safeDay}` : "";
 
   return (
-    <div className="mb-4 grid gap-[7px]">
+    <div className="mb-4">
       {label ? <label htmlFor={`${id}-day`}>{label}</label> : null}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr 1fr", gap: 8 }}>
         <select

@@ -42,6 +42,15 @@ function isImageUrl(url: string): boolean {
   return /\.(png|jpe?g|gif|webp|bmp|svg)(\?.*)?$/i.test(url);
 }
 
+function completionColor(percent: number): string {
+  if (percent >= 100) return "#028b02"; // Green
+  if (percent >= 80) return "#364f9f"; // Navy Blue
+  if (percent >= 60) return "#62a8cb"; // Blue / Purple
+  if (percent >= 40) return "#f9db46"; // Yellow
+  if (percent >= 20) return "#fa8928"; // Orange
+  return "#f52d1a"; // Red
+}
+
 export default async function OrderDetailPage({ params }: OrderDetailProps) {
   const { id } = await params;
   const { supabase } = await requireStaff();
@@ -97,13 +106,13 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
   const partnerTokens = (partnerTokensResult.data ?? []).flatMap((token) =>
     token.token
       ? [{
-          id: token.id,
-          token: token.token,
-          kind: token.partner_kind as "printing" | "delivery",
-          expiresAt: token.expires_at,
-          viewedAt: token.viewed_at,
-          decision: token.decision,
-        }]
+        id: token.id,
+        token: token.token,
+        kind: token.partner_kind as "printing" | "delivery",
+        expiresAt: token.expires_at,
+        viewedAt: token.viewed_at,
+        decision: token.decision,
+      }]
       : []
   );
   const printingPartnerTokens = partnerTokens.filter((token) => token.kind === "printing");
@@ -126,12 +135,20 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
             </Link>{" "}
             / {order.order_number}
           </p>
-          <h1>{order.order_number}</h1>
+          <div className="mb-[7px] flex items-center gap-[10px] [&_span]:m-0 [&_span]:inline-flex [&_span]:items-center [&_span]:rounded-full [&_span]:border [&_span]:px-[9px] [&_span]:py-[5px] [&_span]:text-[10.5px] [&_span]:font-extrabold [&_span]:capitalize">
+            <h1>{order.order_number}</h1>
+            <span
+              className={`inline-flex items-center rounded-full border px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${order.status === "approved" || order.status === "completed" ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : order.status === "submitted" || order.status === "new" ? "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]" : order.status === "rejected" ? "border-[#fda29b] bg-[#fee4e2] text-[#912018]" : order.status === "draft" || order.status === "open" ? "border-[#fec84b] bg-[#fef0c7] text-[#93370d]" : "border-transparent bg-[#f2f4f7] text-[#344054]"}`}
+            >
+              {order.status}
+            </span>
+          </div>
           <p>
-            {order.customer_name} · Created {formatDateTime(order.created_at)}
+            For: <strong>{order.customer_name}</strong> · Created: <strong>{formatDateTime(order.created_at)}</strong>
           </p>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
+        <div className="flex flex-col items-end gap-2">
+          <LiveOrderUpdates orderId={order.id} />
           {relatedQuotation ? (
             <Link
               className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-[#b8c4d4] bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
@@ -140,12 +157,6 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
               View quotation {relatedQuotation.quotation_number}
             </Link>
           ) : null}
-          <LiveOrderUpdates orderId={order.id} />
-          <span
-            className={`inline-flex items-center rounded-full border px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${order.status === "approved" || order.status === "completed" ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : order.status === "submitted" || order.status === "new" ? "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]" : order.status === "rejected" ? "border-[#fda29b] bg-[#fee4e2] text-[#912018]" : order.status === "draft" || order.status === "open" ? "border-[#fec84b] bg-[#fef0c7] text-[#93370d]" : "border-transparent bg-[#f2f4f7] text-[#344054]"}`}
-          >
-            {order.status}
-          </span>
         </div>
       </div>
       {overdue ? (
@@ -226,13 +237,20 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
               <strong>{percent}%</strong>
             </div>
             <div style={{ height: 8, background: "#e5e7eb", borderRadius: 999, overflow: "hidden" }}>
-              <div style={{ height: "100%", width: `${percent}%`, background: "#4f46e5", transition: "width .3s ease" }} />
+              <div
+                style={{
+                  height: "100%",
+                  width: `${percent}%`,
+                  background: completionColor(percent),
+                  transition: "width .3s ease, background .3s ease",
+                }}
+              />
             </div>
           </div>
         </section>
       </div>
 
-      <section className="rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginBottom: 16 }}>
+      <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginBottom: 16 }}>
         <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px] [&_h2]:m-0 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:text-[#0f172a] [&_a]:text-[11px] [&_a]:font-bold [&_a]:text-brand">
           <h2>Order items</h2>
         </div>
@@ -277,12 +295,12 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
       </section>
 
       <div className="grid grid-cols-2 gap-4 max-[680px]:grid-cols-1">
-        <section className="rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]">
+        <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]">
           <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px] [&_h2]:m-0 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:text-[#0f172a] [&_a]:text-[11px] [&_a]:font-bold [&_a]:text-brand">
             <h2>Fulfilment stages </h2>
-            <p style={{ margin: "0 0 8px", fontSize: 12, fontWeight: 700, letterSpacing: ".04em", textTransform: "uppercase" }}>
-                  100%
-                </p>
+            <p className="m-0 text-[12px] font-semibold tracking-wide uppercase">
+              100%
+            </p>
           </div>
           <div style={{ padding: 18, display: "grid", gap: 18 }}>
             {timeline.map((stage) => (
@@ -318,7 +336,7 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
           </div>
         </section>
 
-        <section className="rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginBottom: 16 }}>
+        <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginBottom: 16 }}>
           <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px] [&_h2]:m-0 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:text-[#0f172a] [&_a]:text-[11px] [&_a]:font-bold [&_a]:text-brand">
             <h2>Stage history</h2>
           </div>
@@ -381,6 +399,9 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
               tokens={printingPartnerTokens}
               approvedDraftUrls={approvedDesignDraftUrls}
               activeKind={order.workflow_stage === "printing" ? "printing" : null}
+              printingApproved={
+                order.workflow_stage === "printing" && order.workflow_substep === "printing_approved"
+              }
             />
           ) : (
             <p className="text-[#475467]" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
@@ -390,7 +411,7 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
           )}
         </div>
       </section>
-      
+
       <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginTop: 16 }}>
         <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px] [&_h2]:m-0 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:text-[#0f172a] [&_a]:text-[11px] [&_a]:font-bold [&_a]:text-brand">
           <h2>Packaging</h2>

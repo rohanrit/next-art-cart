@@ -74,15 +74,15 @@ export function OrganizationForm({
       </div>
       <div className="grid grid-cols-2 gap-x-[14px] gap-y-0 max-[680px]:grid-cols-1">
         <h3 className={sectionHeading}>Business profile</h3>
-        <div className="mb-4 grid gap-[7px]"><label htmlFor="businessName">Business name</label><input className={inputClass} id="businessName" name="businessName" defaultValue={organization.business_name} disabled={!isAdmin} required /></div>
-        <div className="mb-4 grid gap-[7px]"><label htmlFor="gstin">GSTIN</label><input className={inputClass} id="gstin" name="gstin" defaultValue={organization.gstin} disabled={!isAdmin} /></div>
+        <div className="mb-4"><label htmlFor="businessName">Business name</label><input className={inputClass} id="businessName" name="businessName" defaultValue={organization.business_name} disabled={!isAdmin} required /></div>
+        <div className="mb-4"><label htmlFor="gstin">GSTIN</label><input className={inputClass} id="gstin" name="gstin" defaultValue={organization.gstin} disabled={!isAdmin} /></div>
         <h3 className={sectionHeading}>Support contact</h3>
-        <div className="col-span-full mb-4 grid gap-[7px] max-[680px]:col-auto"><label htmlFor="supportEmail">Support email</label><input className={inputClass} id="supportEmail" name="supportEmail" type="email" defaultValue={organization.support_email} disabled={!isAdmin} required /></div>
-        <div className="mb-4 grid gap-[7px]"><label htmlFor="countryCode">Country code</label><input className={inputClass} id="countryCode" name="countryCode" defaultValue={organization.country_code} disabled={!isAdmin} required /></div>
-        <div className="mb-4 grid gap-[7px]"><label htmlFor="whatsappNumber">WhatsApp number</label><input className={inputClass} id="whatsappNumber" name="whatsappNumber" defaultValue={organization.whatsapp_number} disabled={!isAdmin} required /></div>
+        <div className="col-span-full mb-4 max-[680px]:col-auto"><label htmlFor="supportEmail">Support email</label><input className={inputClass} id="supportEmail" name="supportEmail" type="email" defaultValue={organization.support_email} disabled={!isAdmin} required /></div>
+        <div className="mb-4"><label htmlFor="countryCode">Country code</label><input className={inputClass} id="countryCode" name="countryCode" defaultValue={organization.country_code} disabled={!isAdmin} required /></div>
+        <div className="mb-4"><label htmlFor="whatsappNumber">WhatsApp number</label><input className={inputClass} id="whatsappNumber" name="whatsappNumber" defaultValue={organization.whatsapp_number} disabled={!isAdmin} required /></div>
         <h3 className={sectionHeading}>Social links</h3>
-        <div className="mb-4 grid gap-[7px]"><label htmlFor="facebookUrl">Facebook URL</label><input className={inputClass} id="facebookUrl" name="facebookUrl" type="url" placeholder="https://facebook.com/your-page" defaultValue={organization.facebook_url} disabled={!isAdmin} /></div>
-        <div className="mb-4 grid gap-[7px]"><label htmlFor="instagramUrl">Instagram URL</label><input className={inputClass} id="instagramUrl" name="instagramUrl" type="url" placeholder="https://instagram.com/your-page" defaultValue={organization.instagram_url} disabled={!isAdmin} /></div>
+        <div className="mb-4"><label htmlFor="facebookUrl">Facebook URL</label><input className={inputClass} id="facebookUrl" name="facebookUrl" type="url" placeholder="https://facebook.com/your-page" defaultValue={organization.facebook_url} disabled={!isAdmin} /></div>
+        <div className="mb-4"><label htmlFor="instagramUrl">Instagram URL</label><input className={inputClass} id="instagramUrl" name="instagramUrl" type="url" placeholder="https://instagram.com/your-page" defaultValue={organization.instagram_url} disabled={!isAdmin} /></div>
         <h3 className={sectionHeading}>Brand assets</h3>
         <MediaField id="logoPath" label="Logo" value={logoPath} onChange={setLogoPath} disabled={!isAdmin} hint="Shown in the site header and shared pages." />
         <MediaField id="faviconPath" label="Favicon" value={faviconPath} onChange={setFaviconPath} disabled={!isAdmin} hint="Browser tab icon. A square PNG works best." />

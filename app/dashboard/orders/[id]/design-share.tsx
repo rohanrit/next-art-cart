@@ -150,7 +150,7 @@ export function DesignShare({ orderId, label, tokens, latestDraftUrls = [], canC
 
       {canCreate ? (
         <>
-          <div className="grid gap-[7px]">
+          <div>
             <label htmlFor="designDraftUrl">Draft design image or file URL *</label>
             <div className="flex items-center gap-2">
               <input

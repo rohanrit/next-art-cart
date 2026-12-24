@@ -155,7 +155,7 @@ export function PackagingShare({ orderId, workflow, canUpdate = true, items, cus
                       <p className="m-0 mb-2 text-[10.5px] font-bold uppercase tracking-[0.05em] text-[#475467]">Client details &amp; requirements</p>
                       <div className="grid gap-1.5 text-[11.5px]">
                         <div className="flex justify-between gap-3 border-b border-[#f0f1f5] py-1.5"><span className="text-[#475467]">Customer</span><strong className="text-right text-[#172033]">{customer.name || "—"}</strong></div>
-                        <div className="flex justify-between gap-3 border-b border-[#f0f1f5] py-1.5"><span className="text-[#475467]">WhatsApp</span><strong className="text-right text-[#172033]">{customer.whatsapp || "—"}</strong></div>
+                        <div className="flex justify-between gap-3 border-b border-[#f0f1f5] py-1.5"><span className="text-[#475467]">contact/whatsapp</span><strong className="text-right text-[#172033]">{customer.whatsapp || "—"}</strong></div>
                         <div className="flex justify-between gap-3 border-b border-[#f0f1f5] py-1.5"><span className="text-[#475467]">Email</span><strong className="text-right text-[#172033]">{customer.email || "—"}</strong></div>
                         <div className="flex justify-between gap-3 border-b border-[#f0f1f5] py-1.5"><span className="text-[#475467]">Delivery address</span><strong className="text-right text-[#172033]">{customer.address || "—"}</strong></div>
                         <div className="flex justify-between gap-3 border-b border-[#f0f1f5] py-1.5"><span className="text-[#475467]">Delivery terms</span><strong className="text-right text-[#172033]">{requirements.deliveryTerms || "—"}</strong></div>

@@ -23,14 +23,14 @@ export const enquirySources = [
 ] as const;
 
 export const countryCodes = [
-  ["IN", "+91"], ["US", "+1"], ["CA", "+1"], ["GB", "+44"], ["AU", "+61"],
-  ["NZ", "+64"], ["AE", "+971"], ["SA", "+966"], ["QA", "+974"], ["KW", "+965"],
-  ["OM", "+968"], ["BH", "+973"], ["JO", "+962"], ["SG", "+65"], ["MY", "+60"],
-  ["ID", "+62"], ["TH", "+66"], ["VN", "+84"], ["PH", "+63"], ["PK", "+92"],
-  ["BD", "+880"], ["NP", "+977"], ["LK", "+94"], ["CN", "+86"], ["HK", "+852"],
-  ["TW", "+886"], ["JP", "+81"], ["KR", "+82"], ["DE", "+49"], ["FR", "+33"],
-  ["IT", "+39"], ["ES", "+34"], ["NL", "+31"], ["BE", "+32"], ["CH", "+41"],
-  ["AT", "+43"], ["SE", "+46"], ["NO", "+47"], ["DK", "+45"], ["FI", "+358"],
-  ["IE", "+353"], ["PT", "+351"], ["PL", "+48"], ["TR", "+90"], ["ZA", "+27"],
-  ["NG", "+234"], ["EG", "+20"], ["BR", "+55"], ["MX", "+52"],
+  ["IN", "+91", "India"], ["US", "+1", "United States"], ["CA", "+1", "Canada"], ["GB", "+44", "United Kingdom"], ["AU", "+61", "Australia"],
+  ["NZ", "+64", "New Zealand"], ["AE", "+971", "United Arab Emirates"], ["SA", "+966", "Saudi Arabia"], ["QA", "+974", "Qatar"], ["KW", "+965", "Kuwait"],
+  ["OM", "+968", "Oman"], ["BH", "+973", "Bahrain"], ["JO", "+962", "Jordan"], ["SG", "+65", "Singapore"], ["MY", "+60", "Malaysia"],
+  ["ID", "+62", "Indonesia"], ["TH", "+66", "Thailand"], ["VN", "+84", "Vietnam"], ["PH", "+63", "Philippines"], ["PK", "+92", "Pakistan"],
+  ["BD", "+880", "Bangladesh"], ["NP", "+977", "Nepal"], ["LK", "+94", "Sri Lanka"], ["CN", "+86", "China"], ["HK", "+852", "Hong Kong"],
+  ["TW", "+886", "Taiwan"], ["JP", "+81", "Japan"], ["KR", "+82", "South Korea"], ["DE", "+49", "Germany"], ["FR", "+33", "France"],
+  ["IT", "+39", "Italy"], ["ES", "+34", "Spain"], ["NL", "+31", "Netherlands"], ["BE", "+32", "Belgium"], ["CH", "+41", "Switzerland"],
+  ["AT", "+43", "Austria"], ["SE", "+46", "Sweden"], ["NO", "+47", "Norway"], ["DK", "+45", "Denmark"], ["FI", "+358", "Finland"],
+  ["IE", "+353", "Ireland"], ["PT", "+351", "Portugal"], ["PL", "+48", "Poland"], ["TR", "+90", "Turkey"], ["ZA", "+27", "South Africa"],
+  ["NG", "+234", "Nigeria"], ["EG", "+20", "Egypt"], ["BR", "+55", "Brazil"], ["MX", "+52", "Mexico"],
 ] as const;

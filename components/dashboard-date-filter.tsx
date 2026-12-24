@@ -37,7 +37,7 @@ export function DateFilter({ defaultFrom, defaultTo }: DateFilterProps) {
   return (
     <div className="mb-4 flex flex-wrap items-end gap-3">
       <div>
-        <label className="mb-1.5 block text-[12px] font-medium text-slate-700" htmlFor="date-filter-from">
+        <label className="text-[12px] tracking-wide text-[#475467]" htmlFor="date-filter-from">
           From
         </label>
         <input
@@ -53,7 +53,7 @@ export function DateFilter({ defaultFrom, defaultTo }: DateFilterProps) {
         />
       </div>
       <div>
-        <label className="mb-1.5 block text-[12px] font-medium text-slate-700" htmlFor="date-filter-to">
+        <label className="text-[12px] tracking-wide text-[#475467]" htmlFor="date-filter-to">
           To
         </label>
         <input

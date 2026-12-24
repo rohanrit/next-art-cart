@@ -69,27 +69,27 @@ export function DeliverySteps({
       setError("Courier partner name and tracking number are required to generate the delivery document.");
       return;
     }
-    const preview = window.open("", "_blank");
-    if (preview) preview.opener = null;
     setPendingStep("dispatch");
-    generateDeliveryDocument({
-      orderId,
-      deliveryMethod: method,
-      carrierName: carrier,
-      trackingNumber: tracking,
-      notes: note,
-    }).then((result) => {
-      setPendingStep("");
-      if (result.error) {
-        preview?.close();
-        setError(result.error);
-        return;
+    startTransition(async () => {
+      try {
+        const result = await generateDeliveryDocument({
+          orderId,
+          deliveryMethod: method,
+          carrierName: carrier,
+          trackingNumber: tracking,
+          notes: note,
+        });
+        if (result.error) {
+          setError(result.error);
+          return;
+        }
+        setNote("");
+        router.refresh();
+      } catch {
+        setError("The delivery document could not be generated. Please try again.");
+      } finally {
+        setPendingStep("");
       }
-      const url = `/documents/delivery/${orderId}`;
-      if (preview) preview.location.href = url;
-      else window.open(url, "_blank", "noopener,noreferrer");
-      setNote("");
-      router.refresh();
     });
   }
 
@@ -249,7 +249,7 @@ export function DeliverySteps({
                           placeholder={method === "courier" ? "Dispatch note (optional)" : "Pickup note (who collects, when)"}
                           aria-label="Dispatch note"
                         />
-                        <button className={primaryButton} type="button" onClick={handleGenerateDocument} disabled={pendingStep !== ""}>
+                        <button className={primaryButton} type="button" onClick={handleGenerateDocument} disabled={pending || pendingStep !== ""}>
                           {pendingStep === "dispatch" ? (
                             <>
                               <Loader2 size={13} className="animate-spin" /> Generating…
@@ -295,7 +295,7 @@ export function DeliverySteps({
                           {deliveryTokens.length ? (
                             <ShareLinkList path="partner/delivery" tokens={deliveryTokens} />
                           ) : null}
-                          <button className={deliveryTokens.length ? secondaryButton : primaryButton} type="button" onClick={generatePartnerLink} disabled={pendingStep !== ""}>
+                          <button className={deliveryTokens.length ? secondaryButton : primaryButton} type="button" onClick={generatePartnerLink} disabled={pending || pendingStep !== ""}>
                             {pendingStep === "partner-link" ? (
                               <>
                                 <Loader2 size={13} className="animate-spin" /> Generating…
@@ -311,7 +311,7 @@ export function DeliverySteps({
                       ) : null}
 
                       {current && !completed && !deliveryApproved ? (
-                        <button className={secondaryButton} type="button" onClick={confirmDelivery} disabled={pendingStep !== ""}>
+                        <button className={secondaryButton} type="button" onClick={confirmDelivery} disabled={pending || pendingStep !== ""}>
                           {pendingStep === "confirm" ? (
                             <>
                               <Loader2 size={13} className="animate-spin" /> Saving…
@@ -351,7 +351,7 @@ export function DeliverySteps({
               placeholder="Reason for sending delivery back"
               aria-label="Reason for sending delivery back"
             />
-            <button className={primaryButton} type="button" onClick={handleReturn} disabled={pendingStep !== ""}>
+            <button className={primaryButton} type="button" onClick={handleReturn} disabled={pending || pendingStep !== ""}>
               {pendingStep === "return" ? "Sending…" : "Confirm"}
             </button>
             <button className={secondaryButton} type="button" onClick={() => { setReturnOpen(false); setReturnNote(""); }}>
