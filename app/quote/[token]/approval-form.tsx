@@ -17,7 +17,7 @@ export function ApprovalForm({ token }: { token: string }) {
   return (
     <form action={formAction}>
       <input type="hidden" name="token" value={token} />
-      <div className="mb-4 grid gap-[7px]">
+      <div className="mb-4">
         <label htmlFor="approverName">Your name *</label>
         <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="approverName" name="approverName" autoComplete="name" required />
       </div>

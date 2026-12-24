@@ -196,7 +196,7 @@ export function NewQuotationForm({ lead, products, frequentProductIds, quotation
       <div className="grid grid-cols-2 gap-x-[14px] gap-y-0 max-[680px]:grid-cols-1">
         <DateInput id="dueDate" name="dueDate" label="Deadline *" defaultValue={quotation?.dueDate ?? lead.target_date} required />
         <DateInput id="promisedDate" name="promisedDate" label="Delivery date" defaultValue={quotation?.promisedDate ?? undefined} />
-        <div className="col-span-full mb-4 grid gap-[7px] max-[680px]:col-auto">
+        <div className="col-span-full mb-4 max-[680px]:col-auto">
           <label htmlFor="customizationBrief">Customization brief</label>
           <textarea className="min-h-[95px] w-full resize-y rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="customizationBrief" name="customizationBrief" maxLength={4000} defaultValue={quotation?.customizationBrief ?? ""} />
         </div>
@@ -206,7 +206,7 @@ export function NewQuotationForm({ lead, products, frequentProductIds, quotation
       {products.length ? (
         <>
           <div className="relative" ref={productSearchRef}>
-            <div className="mb-4 grid gap-[7px]" style={{ marginBottom: 0 }}>
+            <div className="mb-4" style={{ marginBottom: 0 }}>
               <label htmlFor="productSearch">Search and add catalogue product</label>
               <input
                 className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
@@ -311,11 +311,11 @@ export function NewQuotationForm({ lead, products, frequentProductIds, quotation
 
       <h2 className="mb-[14px] mt-[9px] border-b border-line pb-[10px] text-[13px] font-bold">Pricing</h2>
       <div className="grid grid-cols-2 gap-x-[14px] gap-y-0 max-[680px]:grid-cols-1">
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="subtotalDisplay">Subtotal</label>
           <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="subtotalDisplay" value={formatCurrency(subtotal)} readOnly />
         </div>
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="discountAmount">Discount</label>
           <input
             className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
@@ -328,7 +328,7 @@ export function NewQuotationForm({ lead, products, frequentProductIds, quotation
             onChange={(event) => setDiscount(event.target.value)}
           />
         </div>
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="packagingAmount">Packaging</label>
           <input
             className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
@@ -341,7 +341,7 @@ export function NewQuotationForm({ lead, products, frequentProductIds, quotation
             onChange={(event) => setPackaging(event.target.value)}
           />
         </div>
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="taxAmount">Tax</label>
           <input
             className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
@@ -354,7 +354,7 @@ export function NewQuotationForm({ lead, products, frequentProductIds, quotation
             onChange={(event) => setTax(event.target.value)}
           />
         </div>
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="totalDisplay">Total amount *</label>
           <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="totalDisplay" value={formatCurrency(total)} readOnly />
         </div>
@@ -364,7 +364,7 @@ export function NewQuotationForm({ lead, products, frequentProductIds, quotation
 
       <h2 className="mb-[14px] mt-[9px] border-b border-line pb-[10px] text-[13px] font-bold">Payment &amp; terms</h2>
       <div className="grid grid-cols-2 gap-x-[14px] gap-y-0 max-[680px]:grid-cols-1">
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="paymentStatus">Payment status</label>
           <select
             className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
@@ -377,11 +377,11 @@ export function NewQuotationForm({ lead, products, frequentProductIds, quotation
             <option value="received">Received</option>
           </select>
         </div>
-        <div className="col-span-full mb-4 grid gap-[7px] max-[680px]:col-auto">
+        <div className="col-span-full mb-4 max-[680px]:col-auto">
           <label htmlFor="terms">Terms</label>
           <textarea className="min-h-[95px] w-full resize-y rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="terms" name="terms" defaultValue={quotation?.deliveryTerms || DEFAULT_TERMS} maxLength={4000} />
         </div>
-        <div className="col-span-full mb-4 grid gap-[7px] max-[680px]:col-auto">
+        <div className="col-span-full mb-4 max-[680px]:col-auto">
           <label htmlFor="notes">Internal notes</label>
           <textarea className="min-h-[95px] w-full resize-y rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="notes" name="notes" maxLength={4000} defaultValue={quotation?.notes ?? ""} />
         </div>

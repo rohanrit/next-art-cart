@@ -54,8 +54,8 @@ export function WorkflowControls({ orderId, nextLabel, completed, embedded = fal
           {completed ? "This order is delivered and complete." : <>Next step: <strong>{nextLabel}</strong></>}
         </p>
       </div>
-      <div className="mb-4 grid gap-[7px]">
-        <label htmlFor="workflowNote" className="text-[12px] font-bold text-[#344054]">Note (required to send back)</label>
+      <div className="mb-4">
+        <label htmlFor="workflowNote" className="text-[12px] tracking-wide text-[#475467]">Note (required to send back)</label>
         <textarea
           className="min-h-[95px] w-full resize-y rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
           id="workflowNote"
@@ -65,8 +65,8 @@ export function WorkflowControls({ orderId, nextLabel, completed, embedded = fal
           placeholder="Add a revision request, rejection reason, or progress note"
         />
       </div>
-      <div className="mb-4 grid gap-[7px]">
-        <label id="deliveryMethodLabel" className="text-[12px] font-bold text-[#344054]">Delivery method</label>
+      <div className="mb-4">
+        <label id="deliveryMethodLabel" className="text-[12px] tracking-wide text-[#475467]">Delivery method</label>
         <div
           className="inline-flex w-fit rounded-[9px] border border-[#cbd5e1] bg-white p-1"
           role="group"
@@ -88,12 +88,12 @@ export function WorkflowControls({ orderId, nextLabel, completed, embedded = fal
           ))}
         </div>
       </div>
-      <div className="mb-4 grid gap-[7px]">
-        <label htmlFor="carrierName" className="text-[12px] font-bold text-[#344054]">Carrier name</label>
+      <div className="mb-4">
+        <label htmlFor="carrierName" className="text-[12px] tracking-wide text-[#475467]">Carrier name</label>
         <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="carrierName" value={carrierName} onChange={(event) => setCarrierName(event.target.value)} />
       </div>
-      <div className="mb-4 grid gap-[7px]">
-        <label htmlFor="trackingNumber" className="text-[12px] font-bold text-[#344054]">Tracking number</label>
+      <div className="mb-4">
+        <label htmlFor="trackingNumber" className="text-[12px] tracking-wide text-[#475467]">Tracking number</label>
         <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="trackingNumber" value={trackingNumber} onChange={(event) => setTrackingNumber(event.target.value)} />
       </div>
       {error && <p className="my-[14px] rounded-[9px] bg-[#fff1f0] px-[13px] py-[11px] text-[12px] leading-[1.5] text-[#b42318]" role="alert">{error}</p>}

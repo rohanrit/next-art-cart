@@ -172,7 +172,7 @@ function MediaLibraryModalContent({
 
         <div className="border-b border-slate-100 px-5 py-3">
           <div className="flex flex-wrap items-center gap-2">
-            <label className="flex h-[38px] min-w-[180px] flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3">
+            <label className="mb-0 flex h-[38px] min-w-[180px] flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3">
               <Search size={15} className="text-slate-400" />
               <input
                 className="w-full border-0 bg-transparent p-0 font-sans text-[13px] text-slate-700 outline-none"
@@ -185,7 +185,7 @@ function MediaLibraryModalContent({
                 placeholder="Search files by name…"
               />
             </label>
-            <label className={`${secondaryButtonClass} cursor-pointer ${disabled || uploading ? "pointer-events-none opacity-50" : ""}`}>
+            <label className={`mb-0 ${secondaryButtonClass} cursor-pointer ${disabled || uploading ? "pointer-events-none opacity-50" : ""}`}>
               <input
                 className="hidden"
                 type="file"
