@@ -63,7 +63,6 @@ export default async function QuotationDetailPage({ params }: QuotationDetailPro
             <Link className="font-bold text-brand" href="/dashboard/quotations">Quotations</Link> / {quote.quotation_number}
           </p>
           <div className="mb-[7px] flex items-center gap-[10px] [&_span]:m-0 [&_span]:inline-flex [&_span]:items-center [&_span]:rounded-full [&_span]:border [&_span]:px-[9px] [&_span]:py-[5px] [&_span]:text-[10.5px] [&_span]:font-extrabold [&_span]:capitalize">
-
             <h1 className="mb-0">{quote.quotation_number}</h1>
             <span className={`inline-flex items-center rounded-full border mb-0 px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${quote.status === "approved" || quote.status === "completed" ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : quote.status === "submitted" || quote.status === "new" ? "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]" : quote.status === "rejected" ? "border-[#fda29b] bg-[#fee4e2] text-[#912018]" : quote.status === "draft" || quote.status === "open" ? "border-[#fec84b] bg-[#fef0c7] text-[#93370d]" : "border-transparent bg-[#f2f4f7] text-[#344054]"}`}>{quote.status}</span>
           </div>

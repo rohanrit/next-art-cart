@@ -90,7 +90,7 @@ export default async function DeliveryDocumentPage({ params }: DeliveryDocumentP
             <div>
               <h2 className="m-0 mb-[10px] text-[12px] font-bold uppercase tracking-[0.06em] text-[#344054]">Deliver to</h2>
               <DetailRow label="Customer" value={order.customer_name} />
-              <DetailRow label="WhatsApp" value={order.whatsapp_number} />
+              <DetailRow label="contact/whatsapp" value={order.whatsapp_number} />
               <DetailRow label="Email" value={order.customer_email} />
               <DetailRow label="Address" value={address} />
             </div>
@@ -116,7 +116,7 @@ export default async function DeliveryDocumentPage({ params }: DeliveryDocumentP
               Package contents · {items.length} {items.length === 1 ? "product" : "products"} ({totalQuantity} pcs)
             </h2>
             {items.length ? (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto border border-[#d5dee9] rounded-lg">
                 <table className="w-full border-collapse text-left [&_th]:bg-[#e9eef5] [&_th]:px-[10px] [&_th]:py-[8px] [&_th]:text-[10px] [&_th]:font-extrabold [&_th]:uppercase [&_th]:tracking-[0.06em] [&_th]:text-[#344054] [&_td]:border-t [&_td]:border-[#d5dee9] [&_td]:px-[10px] [&_td]:py-[9px] [&_td]:text-[11.5px] [&_td]:text-[#344054]">
                   <thead>
                     <tr>
