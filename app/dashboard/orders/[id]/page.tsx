@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CountdownTimer } from "@/components/countdown-timer";
@@ -123,7 +124,8 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
   const percent = completionPercent(ref);
   const timeline = workflowTimeline(ref);
   const completed = order.workflow_stage === "completed";
-  const overdue = !completed && order.due_date && order.due_date < new Date().toISOString().slice(0, 10);
+  await io();
+const overdue = !completed && order.due_date && order.due_date < new Date().toISOString().slice(0, 10);
 
   return (
     <>

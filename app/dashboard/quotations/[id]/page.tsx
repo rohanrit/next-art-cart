@@ -97,7 +97,7 @@ export default async function QuotationDetailPage({ params }: QuotationDetailPro
           <div className="flex justify-between gap-4.5 border-b border-slate-150 py-2.25 text-11.5 text-slate-600 last:border-b-0 [&_strong]:text-right [&_strong]:text-slate-800"><span>Payment</span><strong style={{ textTransform: "capitalize" }}>{quote.payment_status ?? "pending"}</strong></div>
         </section>
       </div>
-      <section className="rounded-13 border border-dashboard-border bg-white shadow-card" style={{ marginBottom: 16 }}>
+      <section className="overflow-hidden rounded-13 border border-dashboard-border bg-white shadow-card" style={{ marginBottom: 16 }}>
         <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-slate-100 px-4.75 py-4.25 [&_h2]:m-0 [&_h2]:text-15 [&_h2]:font-semibold [&_h2]:text-slate-950 [&_a]:text-11 [&_a]:font-bold [&_a]:text-brand"><h2>Quotation products</h2></div>
         {itemsResult.data?.length ? (
           <div className="overflow-x-auto">

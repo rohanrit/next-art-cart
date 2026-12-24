@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { io } from "next/cache";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CountdownTimer } from "@/components/countdown-timer";
@@ -154,6 +155,7 @@ async function OrdersList({
   dateTo?: string;
 }) {
   const { from, to } = pageRange(requestedPage);
+  await io();
   const nearDeadline = isoDate(addDays(new Date(), NEAR_DEADLINE_DAYS));
   const { supabase } = await requireStaff();
 
