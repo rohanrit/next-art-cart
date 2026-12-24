@@ -75,28 +75,28 @@ export function ShareButton({ quotationId, quotationNumber, customerEmail, token
   );
 
   return (
-    <div className="grid gap-[10px]">
+    <div className="grid gap-2.5">
       {tokens.length ? (
         <>
           {tokens.map((token) => (
-            <div key={token.id} className="rounded-[10px] border border-[#d9d4ff] bg-[#f8f7ff] p-[14px] text-[12px]">
+            <div key={token.id} className="rounded-10 border border-brand-300 bg-brand-50 p-3.5 text-xs">
               <a className="break-all font-semibold text-brand" href={linkFor(token.token)} target="_blank" rel="noreferrer">
                 {linkFor(token.token)}
               </a>
-              <p className="m-0 mt-[6px] text-[#475467]">
+              <p className="m-0 mt-1.5 text-slate-600">
                 Expires {formatDate(token.expiresAt)}
                 {token.viewedAt ? ` · Opened ${formatDate(token.viewedAt)}` : " · Not opened yet"}
               </p>
-              <div className="mt-[10px] flex flex-wrap items-center gap-2">
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
                 <button
-                  className="inline-flex min-h-8 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-100"
+                  className="inline-flex min-h-8 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-11.5 font-semibold text-slate-700 transition hover:bg-slate-100"
                   type="button"
                   onClick={() => copyLink(token.token)}
                 >
                   {copiedToken === token.token ? "Copied" : "Copy link"}
                 </button>
                 <a
-                  className="inline-flex min-h-8 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-100"
+                  className="inline-flex min-h-8 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-11.5 font-semibold text-slate-700 transition hover:bg-slate-100"
                   href={linkFor(token.token)}
                   target="_blank"
                   rel="noreferrer"
@@ -108,24 +108,24 @@ export function ShareButton({ quotationId, quotationNumber, customerEmail, token
           ))}
           <div className="flex flex-wrap items-center gap-2">
             <button
-              className="inline-flex min-h-10 items-center justify-center rounded-[10px] border border-[#b8c4d4] bg-white px-4 text-[12.5px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc] disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex min-h-10 items-center justify-center rounded-10 border border-slate-400 bg-white px-4 text-12.5 font-bold text-slate-700 transition duration-150 hover:bg-slate-75 disabled:cursor-wait disabled:opacity-60"
               type="button"
               onClick={handleRegenerate}
               disabled={pending}
             >
               {pending ? "Refreshing…" : "Regenerate link"}
             </button>
-            <a className="text-[12px] font-bold text-brand" href={`mailto:${customerEmail}?subject=${subject}&body=${body}`}>
+            <a className="text-xs font-bold text-brand" href={`mailto:${customerEmail}?subject=${subject}&body=${body}`}>
               Open email draft for {customerEmail}
             </a>
           </div>
-          <p className="m-0 text-[11px] leading-[1.6] text-[#475467]">
+          <p className="m-0 text-11 leading-1.6 text-slate-600">
             Regenerating revokes the existing links and issues a fresh one. Automated email delivery is not configured, so share the link manually.
           </p>
         </>
       ) : (
         <button
-          className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-10 border border-transparent bg-brand px-4.25 text-sm font-bold text-white shadow-brand transition duration-150 hover:bg-brand-700 disabled:cursor-wait disabled:opacity-60"
           type="button"
           onClick={handleCreate}
           disabled={pending}
@@ -134,7 +134,7 @@ export function ShareButton({ quotationId, quotationNumber, customerEmail, token
         </button>
       )}
       {error ? (
-        <p className="m-0 rounded-[9px] bg-[#fff1f0] px-[13px] py-[11px] text-[12px] leading-[1.5] text-[#b42318]" role="alert">
+        <p className="m-0 rounded-9 bg-red-50 px-3.25 py-2.75 text-xs leading-normal text-red-600" role="alert">
           {error}
         </p>
       ) : null}

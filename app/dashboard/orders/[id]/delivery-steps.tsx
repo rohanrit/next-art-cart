@@ -32,11 +32,11 @@ const STEP_META: Record<string, { icon: typeof Truck; description: string }> = {
 };
 
 const inputClass =
-  "min-h-[38px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-2 text-[12px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]";
+  "min-h-9.5 w-full rounded-9 border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none placeholder:text-slate-500 focus:border-brand-400 focus:shadow-[0_0_0_3px_#5946d21a]";
 const primaryButton =
-  "inline-flex min-h-9 w-fit items-center justify-center gap-1.5 rounded-lg border border-transparent bg-brand px-3.5 text-[11.5px] font-bold text-white shadow-[0_4px_12px_#5946d233] transition hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60";
+  "inline-flex min-h-9 w-fit items-center justify-center gap-1.5 rounded-lg border border-transparent bg-brand px-3.5 text-11.5 font-bold text-white shadow-brand-sm transition hover:bg-brand-700 disabled:cursor-wait disabled:opacity-60";
 const secondaryButton =
-  "inline-flex min-h-9 w-fit items-center justify-center gap-1.5 rounded-lg border border-[#b8c4d4] bg-white px-3.5 text-[11.5px] font-bold text-[#344054] transition hover:bg-[#f8f8fc] disabled:cursor-wait disabled:opacity-60";
+  "inline-flex min-h-9 w-fit items-center justify-center gap-1.5 rounded-lg border border-slate-400 bg-white px-3.5 text-11.5 font-bold text-slate-700 transition hover:bg-slate-75 disabled:cursor-wait disabled:opacity-60";
 
 export function DeliverySteps({
   orderId,
@@ -168,50 +168,50 @@ export function DeliverySteps({
               key={step.substep}
               className={`rounded-xl border p-3.5 transition ${
                 done
-                  ? "border-[#abefc6] bg-[#f6fef9]"
+                  ? "border-emerald-200 bg-emerald-25"
                   : current
-                    ? "border-[#d9d4ff] bg-white shadow-[0_4px_14px_rgba(89,70,210,.08)]"
-                    : "border-[#e6e9f0] bg-[#fafbfc]"
+                    ? "border-brand-300 bg-white shadow-brand-soft"
+                    : "border-slate-200 bg-slate-50"
               }`}
             >
               <div className="flex items-start gap-3">
                 <span
                   aria-hidden="true"
                   className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${
-                    done ? "bg-[#d1fadf] text-[#05603a]" : current ? "bg-[#eef2ff] text-[#4f46e5]" : "bg-[#f2f4f7] text-[#98a2b3]"
+                    done ? "bg-emerald-100 text-emerald-800" : current ? "bg-indigo-50 text-indigo-600" : "bg-slate-125 text-slate-450"
                   }`}
                 >
                   {done ? <Check size={15} strokeWidth={3} /> : <Icon size={15} />}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className={`text-[12.5px] font-bold ${done ? "text-[#05603a]" : "text-[#172033]"}`}>{step.label}</span>
+                    <span className={`text-12.5 font-bold ${done ? "text-emerald-800" : "text-slate-900"}`}>{step.label}</span>
                     <span
-                      className={`rounded-full border px-[7px] py-[2px] text-[9.5px] font-extrabold uppercase tracking-[0.04em] ${
+                      className={`rounded-full border px-1.75 py-0.5 text-9.5 font-extrabold uppercase tracking-4 ${
                         done
-                          ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]"
+                          ? "border-emerald-300 bg-emerald-100 text-emerald-800"
                           : current
-                            ? "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]"
-                            : "border-slate-200 bg-[#f2f4f7] text-[#475467]"
+                            ? "border-blue-300 bg-blue-100 text-blue-700"
+                            : "border-slate-200 bg-slate-125 text-slate-600"
                       }`}
                     >
                       {done ? "done" : current ? "current" : "pending"}
                     </span>
                   </div>
-                  <p className="m-0 mt-0.5 text-[11px] leading-[1.5] text-[#475467]">{meta?.description}</p>
+                  <p className="m-0 mt-0.5 text-11 leading-normal text-slate-600">{meta?.description}</p>
 
                   {step.substep === "delivery_dispatch" && (current || done) ? (
                     done ? (
-                      <div className="mt-2.5 grid gap-2 rounded-xl border border-[#d1fadf] bg-white p-3">
+                      <div className="mt-2.5 grid gap-2 rounded-xl border border-emerald-100 bg-white p-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="m-0 inline-flex items-center gap-1.5 text-[11.5px] font-bold text-[#05603a]">
+                          <p className="m-0 inline-flex items-center gap-1.5 text-11.5 font-bold text-emerald-800">
                             <FileText size={13} aria-hidden="true" /> Delivery document generated
                           </p>
-                          {dispatchedAt ? <span className="text-[10.5px] text-[#475467]">{formatDate(dispatchedAt)}</span> : null}
+                          {dispatchedAt ? <span className="text-10.5 text-slate-600">{formatDate(dispatchedAt)}</span> : null}
                         </div>
-                        {summaryText ? <p className="m-0 text-[11px] font-semibold text-[#05603a]">{summaryText}</p> : null}
+                        {summaryText ? <p className="m-0 text-11 font-semibold text-emerald-800">{summaryText}</p> : null}
                         <a
-                          className="inline-flex min-h-8 w-fit items-center gap-1.5 rounded-lg border border-[#b8c4d4] bg-white px-3 text-[11.5px] font-bold text-[#344054] transition hover:bg-[#f8f8fc]"
+                          className="inline-flex min-h-8 w-fit items-center gap-1.5 rounded-lg border border-slate-400 bg-white px-3 text-11.5 font-bold text-slate-700 transition hover:bg-slate-75"
                           href={`/documents/delivery/${orderId}`}
                           target="_blank"
                           rel="noreferrer"
@@ -220,13 +220,13 @@ export function DeliverySteps({
                         </a>
                       </div>
                     ) : (
-                      <div className="mt-2.5 grid gap-2 rounded-lg border border-[#eef0f4] bg-[#fcfcfe] p-2.5">
-                        <div className="inline-flex w-fit rounded-[9px] border border-[#cbd5e1] bg-white p-1" role="group" aria-label="Delivery type">
+                      <div className="mt-2.5 grid gap-2 rounded-lg border border-slate-175 bg-slate-25 p-2.5">
+                        <div className="inline-flex w-fit rounded-9 border border-slate-300 bg-white p-1" role="group" aria-label="Delivery type">
                           {(["courier", "pickup"] as const).map((option) => (
                             <button
                               key={option}
-                              className={`min-h-7 rounded-[7px] px-3 text-[11.5px] font-bold capitalize transition ${
-                                method === option ? "bg-brand text-white" : "text-[#344054] hover:bg-[#f8f8fc]"
+                              className={`min-h-7 rounded-7 px-3 text-11.5 font-bold capitalize transition ${
+                                method === option ? "bg-brand text-white" : "text-slate-700 hover:bg-slate-75"
                               }`}
                               type="button"
                               aria-pressed={method === option}
@@ -237,7 +237,7 @@ export function DeliverySteps({
                           ))}
                         </div>
                         {method === "courier" ? (
-                          <div className="grid grid-cols-2 gap-2 max-[680px]:grid-cols-1">
+                          <div className="grid grid-cols-2 gap-2 max-mobile:grid-cols-1">
                             <input className={inputClass} value={carrier} onChange={(event) => setCarrier(event.target.value)} placeholder="Courier partner name" aria-label="Courier partner name" />
                             <input className={inputClass} value={tracking} onChange={(event) => setTracking(event.target.value)} placeholder="Tracking number" aria-label="Tracking number" />
                           </div>
@@ -261,7 +261,7 @@ export function DeliverySteps({
                           )}
                         </button>
                         {method === "courier" && (!carrier.trim() || !tracking.trim()) ? (
-                          <p className="m-0 text-[10.5px] font-semibold text-[#93370d]">
+                          <p className="m-0 text-10.5 font-semibold text-orange-700">
                             Courier partner name and tracking number are required to generate the delivery document.
                           </p>
                         ) : null}
@@ -271,17 +271,17 @@ export function DeliverySteps({
 
                   {step.substep === "delivery_track" && (current || done) ? (
                     <div className="mt-2.5 grid gap-2.5">
-                      <div className="grid gap-2 rounded-lg border border-[#eef0f4] bg-[#fcfcfe] p-2.5">
-                        <p className="m-0 text-[11px] leading-[1.5] text-[#475467]">
+                      <div className="grid gap-2 rounded-lg border border-slate-175 bg-slate-25 p-2.5">
+                        <p className="m-0 text-11 leading-normal text-slate-600">
                           {summaryText ? (
-                            <>Shipment: <strong className="text-[#172033]">{summaryText}</strong></>
+                            <>Shipment: <strong className="text-slate-900">{summaryText}</strong></>
                           ) : (
                             "No courier details are recorded yet."
                           )}
                         </p>
-                        <p className="m-0 text-[11px] leading-[1.5] text-[#475467]">
+                        <p className="m-0 text-11 leading-normal text-slate-600">
                           Delivery partner approval:{" "}
-                          <strong className={deliveryApproved ? "text-[#05603a]" : "text-[#93370d]"}>
+                          <strong className={deliveryApproved ? "text-emerald-800" : "text-orange-700"}>
                             {deliveryApproved ? "delivered & approved" : "waiting"}
                           </strong>
                         </p>
@@ -289,7 +289,7 @@ export function DeliverySteps({
 
                       {!completed && !deliveryApproved ? (
                         <div className="grid gap-2">
-                          <p className="m-0 inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-[#5547a2]">
+                          <p className="m-0 inline-flex items-center gap-1.5 text-10.5 font-extrabold uppercase tracking-6 text-brand-800">
                             <Link2 size={12} aria-hidden="true" /> Delivery partner approval link
                           </p>
                           {deliveryTokens.length ? (
@@ -325,7 +325,7 @@ export function DeliverySteps({
                       ) : null}
 
                       {completed || deliveryApproved ? (
-                        <p className="m-0 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#05603a]">
+                        <p className="m-0 inline-flex items-center gap-1.5 text-11 font-semibold text-emerald-800">
                           <BadgeCheck size={13} aria-hidden="true" />
                           Delivery completed{deliveryApproved ? " · approved by the delivery partner" : ""}. The order is marked
                           completed.
@@ -344,7 +344,7 @@ export function DeliverySteps({
         returnOpen ? (
           <div className="flex flex-wrap items-center gap-2">
             <input
-              className="min-h-[38px] min-w-[200px] flex-1 rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-2 text-[12px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
+              className="min-h-9.5 min-w-50 flex-1 rounded-9 border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none placeholder:text-slate-500 focus:border-brand-400 focus:shadow-[0_0_0_3px_#5946d21a]"
               value={returnNote}
               onChange={(event) => setReturnNote(event.target.value)}
               maxLength={1000}
@@ -359,13 +359,13 @@ export function DeliverySteps({
             </button>
           </div>
         ) : (
-          <button className="w-fit text-[11.5px] font-bold text-[#475467] underline underline-offset-2 transition hover:text-[#b42318]" type="button" onClick={() => setReturnOpen(true)}>
+          <button className="w-fit text-11.5 font-bold text-slate-600 underline underline-offset-2 transition hover:text-red-600" type="button" onClick={() => setReturnOpen(true)}>
             Send back a step
           </button>
         )
       ) : null}
 
-      {error ? <p className="m-0 rounded-[9px] bg-[#fff1f0] px-[13px] py-[11px] text-[12px] leading-[1.5] text-[#b42318]" role="alert">{error}</p> : null}
+      {error ? <p className="m-0 rounded-9 bg-red-50 px-3.25 py-2.75 text-xs leading-normal text-red-600" role="alert">{error}</p> : null}
     </div>
   );
 }

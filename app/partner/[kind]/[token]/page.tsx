@@ -87,27 +87,27 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
   ].filter(Boolean).join(", ");
 
   return (
-    <main className="min-h-screen bg-[#f7f8fb] px-5 pb-[70px] pt-9">
+    <main className="min-h-screen bg-background px-5 pb-17.5 pt-9">
       <div className="mx-auto w-[min(100%,800px)]">
-        <header className="mx-auto flex max-w-[1160px] items-center justify-between px-7 py-[26px]" style={{ maxWidth: "none", padding: 0 }}>
-          <Link className="inline-flex items-center gap-[10px] text-[17px] font-bold tracking-[-0.03em]" href="/">
-            <Image unoptimized className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/api/branding/logo" alt="TheArtCart logo" width={34} height={34} />
+        <header className="mx-auto flex max-w-290 items-center justify-between px-7 py-6.5" style={{ maxWidth: "none", padding: 0 }}>
+          <Link className="inline-flex items-center gap-2.5 text-17 font-bold tracking-n3" href="/">
+            <Image unoptimized className="block h-8.5 w-8.5 flex-shrink-0 bg-white object-cover" src="/api/branding/logo" alt="TheArtCart logo" width={34} height={34} />
             <span>TheArtCart</span>
           </Link>
-          <span className={`inline-flex items-center rounded-full border px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${decided ? (task.decision === "approved" ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : "border-[#fda29b] bg-[#fee4e2] text-[#912018]") : "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]"}`}>
+          <span className={`inline-flex items-center rounded-full border px-2.25 py-1.25 text-10.5 font-extrabold capitalize ${decided ? (task.decision === "approved" ? "border-emerald-300 bg-emerald-100 text-emerald-800" : "border-red-200 bg-red-100 text-red-700") : "border-blue-300 bg-blue-100 text-blue-700"}`}>
             {decided ? (task.decision === "approved" ? "Approved" : "Rejected") : "Awaiting action"}
           </span>
         </header>
 
-        <section className="mt-[22px] overflow-hidden rounded-2xl border border-line bg-white shadow-[0_12px_35px_#1822300a]">
-          <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
-            <div className="flex items-start justify-between gap-[18px] max-[680px]:flex-col">
+        <section className="mt-5.5 overflow-hidden rounded-2xl border border-line bg-white shadow-md">
+          <div className="border-b border-line px-6 py-5.5 last:border-b-0 max-mobile:p-4.5">
+            <div className="flex items-start justify-between gap-4.5 max-mobile:flex-col">
               <div>
                 <h1>{title}</h1>
                 <p>{task.orderNumber} · {task.customerName}</p>
               </div>
               <div style={{ textAlign: "right" }}>
-                <span className="text-[#475467]" style={{ display: "block", fontSize: 11 }}>Delivery date</span>
+                <span className="text-slate-600" style={{ display: "block", fontSize: 11 }}>Delivery date</span>
                 <strong style={{ display: "block", marginTop: 5, fontSize: 14 }}>{formatDate(task.dueDate)}</strong>
               </div>
             </div>
@@ -115,14 +115,14 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
 
           {task.kind === "printing" ? (
             <>
-              <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
-                <div className={draftUrls.length > 1 ? "grid gap-4" : "flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch"}>
+              <div className="border-b border-line px-6 py-5.5 last:border-b-0 max-mobile:p-4.5">
+                <div className={draftUrls.length > 1 ? "grid gap-4" : "flex items-start justify-between gap-5 max-mobile:flex-col max-mobile:items-stretch"}>
                   <div className="min-w-0">
-                    <span className="block text-[13px] font-bold text-[#344054]">Approved design to print</span>
-                    <p className="text-[#475467]">Use this approved artwork for all listed products.</p>
+                    <span className="block text-13 font-bold text-slate-700">Approved design to print</span>
+                    <p className="text-slate-600">Use this approved artwork for all listed products.</p>
                   </div>
                   {draftUrls.length > 0 ? (
-                    <div className={draftUrls.length === 1 ? "grid w-[260px] shrink-0 gap-3 max-[680px]:w-full" : ""}>
+                    <div className={draftUrls.length === 1 ? "grid w-65 shrink-0 gap-3 max-mobile:w-full" : ""}>
                       <DraftGallery
                         urls={draftUrls}
                         label="Approved design for printing"
@@ -132,22 +132,22 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
                   ) : null}
                 </div>
                 {draftUrls.length === 0 ? (
-                  <div className="mt-4 rounded-[10px] border border-[#f5b84b] bg-[#fffaeb] px-[14px] py-3 text-[12px] leading-[1.5] text-[#7c2d12]">No approved design draft is attached to this order.</div>
+                  <div className="mt-4 rounded-10 border border-amber-500 bg-amber-50 px-3.5 py-3 text-xs leading-normal text-orange-800">No approved design draft is attached to this order.</div>
                 ) : null}
               </div>
 
-              <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
-                <h2 className="block mb-2 text-[13px] font-bold text-[#344054]">Products to print</h2>
+              <div className="border-b border-line px-6 py-5.5 last:border-b-0 max-mobile:p-4.5">
+                <h2 className="block mb-2 text-13 font-bold text-slate-700">Products to print</h2>
                 <div className="grid gap-2">
                   {task.items.map((item, index) => (
-                    <div className="grid grid-cols-[minmax(0,1fr)_90px] items-center gap-3 rounded-[10px] border border-line bg-[#fcfcfe] px-[14px] py-3 max-[680px]:grid-cols-[minmax(0,1fr)_72px]" key={`${item.code}-${index}`}>
-                      <div className="flex flex-col gap-[3px] overflow-hidden">
+                    <div className="grid grid-cols-[minmax(0,1fr)_90px] items-center gap-3 rounded-10 border border-line bg-slate-25 px-3.5 py-3 max-mobile:grid-cols-[minmax(0,1fr)_72px]" key={`${item.code}-${index}`}>
+                      <div className="flex flex-col gap-0.75 overflow-hidden">
                         <strong>{item.name}</strong>
                         {item.description ? <small>{item.description}</small> : null}
                       </div>
-                      <div className="grid justify-items-end gap-[3px]">
-                        <span className="text-[12px] text-[#1d4ed8]">Quantity</span>
-                        <strong className="text-[#1d4ed8]">{item.quantity}</strong>
+                      <div className="grid justify-items-end gap-0.75">
+                        <span className="text-xs text-blue-700">Quantity</span>
+                        <strong className="text-blue-700">{item.quantity}</strong>
                       </div>
                     </div>
                   ))}
@@ -156,14 +156,14 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
             </>
           ) : (
             <>
-              <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
+              <div className="border-b border-line px-6 py-5.5 last:border-b-0 max-mobile:p-4.5">
                 <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-left [&_th]:bg-[#e9eef5] [&_th]:px-[14px] [&_th]:py-[11px] [&_th]:text-[10.5px] [&_th]:font-extrabold [&_th]:uppercase [&_th]:tracking-[0.06em] [&_th]:text-[#344054] [&_td]:whitespace-nowrap [&_td]:border-t [&_td]:border-[#d5dee9] [&_td]:px-[14px] [&_td]:py-[13px] [&_td]:text-[12.5px] [&_td]:text-[#344054] [&_td:first-child]:font-semibold [&_td:first-child]:text-[#172033] [&_tbody_tr:hover_td]:bg-[#f1f5f9]">
+                  <table className="w-full border-collapse text-left [&_th]:bg-slate-225 [&_th]:px-3.5 [&_th]:py-2.75 [&_th]:text-10.5 [&_th]:font-extrabold [&_th]:uppercase [&_th]:tracking-6 [&_th]:text-slate-700 [&_td]:whitespace-nowrap [&_td]:border-t [&_td]:border-slate-275 [&_td]:px-3.5 [&_td]:py-3.25 [&_td]:text-12.5 [&_td]:text-slate-700 [&_td:first-child]:font-semibold [&_td:first-child]:text-slate-900 [&_tbody_tr:hover_td]:bg-slate-100">
                     <thead><tr><th>Product</th><th>Quantity</th><th>Unit price</th><th>Amount</th></tr></thead>
                     <tbody>
                       {task.items.map((item, index) => (
                         <tr key={`${item.code}-${index}`}>
-                          <td>{item.name}{item.description ? <><br /><span className="text-[#475467]">{item.description}</span></> : null}</td>
+                          <td>{item.name}{item.description ? <><br /><span className="text-slate-600">{item.description}</span></> : null}</td>
                           <td>{item.quantity}</td>
                           <td>{formatCurrency(item.unitPrice, task.currency)}</td>
                           <td>{formatCurrency(item.lineTotal, task.currency)}</td>
@@ -172,30 +172,30 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
                     </tbody>
                   </table>
                 </div>
-                <div className="flex justify-end gap-10 pt-[15px] text-[13px] font-bold text-[#344054]">
+                <div className="flex justify-end gap-10 pt-3.75 text-13 font-bold text-slate-700">
                   <span>Total</span>
                   <span>{formatCurrency(total, task.currency)}</span>
                 </div>
               </div>
-              <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
-                <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]"><span>Deliver to</span><strong>{address}</strong></div>
-                <div className="rounded-[10px] bg-[#f7f6ff] p-[13px] text-[11px] leading-[1.6] text-[#5547a2]" style={{ marginTop: 12 }}>{task.deliveryTerms}</div>
+              <div className="border-b border-line px-6 py-5.5 last:border-b-0 max-mobile:p-4.5">
+                <div className="flex justify-between gap-4.5 border-b border-slate-150 py-2.25 text-11.5 text-slate-600 last:border-b-0 [&_strong]:text-right [&_strong]:text-slate-800"><span>Deliver to</span><strong>{address}</strong></div>
+                <div className="rounded-10 bg-brand-75 p-3.25 text-11 leading-1.6 text-brand-800" style={{ marginTop: 12 }}>{task.deliveryTerms}</div>
               </div>
             </>
           )}
 
-          <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
+          <div className="border-b border-line px-6 py-5.5 last:border-b-0 max-mobile:p-4.5">
             {decided ? (
-              <div className="rounded-[10px] border border-[#abefc6] bg-[#ecfdf3] p-[14px] text-[12px] leading-[1.6] text-[#067647]">
+              <div className="rounded-10 border border-emerald-200 bg-emerald-50 p-3.5 text-xs leading-1.6 text-emerald-700">
                 This {task.kind} task was {task.decision}
                 {task.decisionAt ? ` on ${formatDateTime(task.decisionAt)}` : ""}.
                 {task.decisionNote ? <><br />Note: {task.decisionNote}</> : null}
               </div>
             ) : (
               <>
-                <h2 className="block text-[13px] font-bold text-[#344054]">{task.kind === "printing" ? "Confirm the printed products" : "Confirm the delivery"}</h2>
-                <p className="text-[#475467] mb-5">Review the items above. Approving moves the order to the next fulfilment stage.</p>
-                <Suspense fallback={<div className="skeleton-shimmer rounded-[10px] bg-[#eef2f7]" style={{ height: 50 }} />}>
+                <h2 className="block text-13 font-bold text-slate-700">{task.kind === "printing" ? "Confirm the printed products" : "Confirm the delivery"}</h2>
+                <p className="text-slate-600 mb-5">Review the items above. Approving moves the order to the next fulfilment stage.</p>
+                <Suspense fallback={<div className="skeleton-shimmer rounded-10 bg-dashboard-bg" style={{ height: 50 }} />}>
                   <PartnerDecisionForm token={token} />
                 </Suspense>
               </>
@@ -203,7 +203,7 @@ export default async function PartnerTaskPage({ params }: PartnerPageProps) {
           </div>
         </section>
 
-        <p className="text-[#475467]" style={{ margin: "18px 0", textAlign: "center", fontSize: 11 }}>
+        <p className="text-slate-600" style={{ margin: "18px 0", textAlign: "center", fontSize: 11 }}>
           This secure link is intended for the assigned {task.kind} partner.
         </p>
         <SiteFooter />

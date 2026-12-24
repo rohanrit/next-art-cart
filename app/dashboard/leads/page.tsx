@@ -55,7 +55,7 @@ export default async function LeadsPage({ searchParams }: LeadsPageProps) {
 
   return (
     <>
-      <div className="mb-6 flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch">
+      <div className="mb-6 flex items-start justify-between gap-5 max-mobile:flex-col max-mobile:items-stretch">
         <div>
           <div className="flex items-start gap-2">
             <div className="w-12 h-12 rounded-full bg-brand flex items-center justify-center shrink-0">
@@ -68,7 +68,7 @@ export default async function LeadsPage({ searchParams }: LeadsPageProps) {
           </div>
         </div>
         <Link
-          className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-10 border border-transparent bg-brand px-4.25 text-sm font-bold text-white shadow-brand transition duration-150 hover:bg-brand-700 disabled:cursor-wait disabled:opacity-60"
           href="/dashboard/quotations"
         >
           Choose an Quotation
@@ -85,7 +85,7 @@ export default async function LeadsPage({ searchParams }: LeadsPageProps) {
                 href={leadsHref(item.key, search, undefined, dateFrom, dateTo)}
                 title={item.title}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold transition ${
+                className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                   active ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-400 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
               >
@@ -96,12 +96,12 @@ export default async function LeadsPage({ searchParams }: LeadsPageProps) {
         </div>
 
         <DateFilter defaultFrom={dateFrom} defaultTo={dateTo} />
-        <form className="flex items-center gap-2 max-[680px]:w-full" action="/dashboard/leads" method="get">
+        <form className="flex items-center gap-2 max-mobile:w-full" action="/dashboard/leads" method="get">
           {filter ? <input type="hidden" name="filter" value={filter} /> : null}
           {dateFrom ? <input type="hidden" name="date_from" value={dateFrom} /> : null}
           {dateTo ? <input type="hidden" name="date_to" value={dateTo} /> : null}
           <input
-            className="min-h-[42px] min-w-0 flex-1 max-w-[260px] rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a] max-[680px]:max-w-none"
+            className="min-h-10.5 min-w-0 flex-1 max-w-65 rounded-9 border border-slate-300 bg-white px-3 py-2.5 text-13 text-slate-900 outline-none placeholder:text-slate-500 focus:border-brand-400 focus:shadow-[0_0_0_3px_#5946d21a] max-mobile:max-w-none"
             type="text"
             name="q"
             defaultValue={search}
@@ -109,14 +109,14 @@ export default async function LeadsPage({ searchParams }: LeadsPageProps) {
             aria-label="Search leads"
           />
           <button
-            className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-[9px] border border-[#b8c4d4] bg-white px-4 text-[13px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
+            className="inline-flex min-h-10.5 shrink-0 items-center justify-center rounded-9 border border-slate-400 bg-white px-4 text-13 font-bold text-slate-700 transition duration-150 hover:bg-slate-75"
             type="submit"
           >
             Search
           </button>
           {search ? (
             <Link
-              className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-[9px] border border-line bg-white px-4 text-[13px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
+              className="inline-flex min-h-10.5 shrink-0 items-center justify-center rounded-9 border border-line bg-white px-4 text-13 font-bold text-slate-700 transition duration-150 hover:bg-slate-75"
               href={leadsHref(filter, undefined, undefined, dateFrom, dateTo)}
             >
               Clear
@@ -209,10 +209,10 @@ async function LeadsList({
 
   return (
     <>
-      <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]">
+      <section className="overflow-hidden rounded-13 border border-dashboard-border bg-white shadow-card">
         {leads?.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left [&_th]:bg-[#e9eef5] [&_th]:px-[14px] [&_th]:py-[11px] [&_th]:text-[10.5px] [&_th]:font-extrabold [&_th]:uppercase [&_th]:tracking-[0.06em] [&_th]:text-[#344054] [&_td]:whitespace-nowrap [&_td]:border-t [&_td]:border-[#d5dee9] [&_td]:px-[14px] [&_td]:py-[13px] [&_td]:text-[12.5px] [&_td]:text-[#344054] [&_td:first-child]:font-semibold [&_td:first-child]:text-[#172033] [&_tbody_tr:hover_td]:bg-[#f1f5f9]">
+            <table className="w-full border-collapse text-left [&_th]:bg-slate-225 [&_th]:px-3.5 [&_th]:py-2.75 [&_th]:text-10.5 [&_th]:font-extrabold [&_th]:uppercase [&_th]:tracking-6 [&_th]:text-slate-700 [&_td]:whitespace-nowrap [&_td]:border-t [&_td]:border-slate-275 [&_td]:px-3.5 [&_td]:py-3.25 [&_td]:text-12.5 [&_td]:text-slate-700 [&_td:first-child]:font-semibold [&_td:first-child]:text-slate-900 [&_tbody_tr:hover_td]:bg-slate-100">
               <thead>
                 <tr>
                   <th>Lead</th>
@@ -230,12 +230,12 @@ async function LeadsList({
                     <td>
                       {lead.enquiry_number}
                       <br />
-                      <span className="text-[#475467]">{formatDate(lead.created_at)}</span>
+                      <span className="text-slate-600">{formatDate(lead.created_at)}</span>
                     </td>
                     <td>
                       {lead.name}
                       <br />
-                      <span className="text-[#475467]">{lead.email}</span>
+                      <span className="text-slate-600">{lead.email}</span>
                     </td>
                     <td>
                       {lead.country_code} {lead.whatsapp_number}
@@ -244,7 +244,7 @@ async function LeadsList({
                     <td>{formatDate(lead.target_date)}</td>
                     <td>
                       <span
-                        className={`inline-flex items-center rounded-full border px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${lead.status === "approved" || lead.status === "completed" ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : lead.status === "submitted" || lead.status === "new" ? "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]" : lead.status === "rejected" ? "border-[#fda29b] bg-[#fee4e2] text-[#912018]" : lead.status === "draft" || lead.status === "open" ? "border-[#fec84b] bg-[#fef0c7] text-[#93370d]" : "border-transparent bg-[#f2f4f7] text-[#344054]"}`}
+                        className={`inline-flex items-center rounded-full border px-2.25 py-1.25 text-10.5 font-extrabold capitalize ${lead.status === "approved" || lead.status === "completed" ? "border-emerald-300 bg-emerald-100 text-emerald-800" : lead.status === "submitted" || lead.status === "new" ? "border-blue-300 bg-blue-100 text-blue-700" : lead.status === "rejected" ? "border-red-200 bg-red-100 text-red-700" : lead.status === "draft" || lead.status === "open" ? "border-amber-300 bg-amber-100 text-orange-700" : "border-transparent bg-slate-125 text-slate-700"}`}
                       >
                         {lead.status}
                       </span>
@@ -252,7 +252,7 @@ async function LeadsList({
                     <td>
                       {lead.orders && lead.orders.length > 0 ? (
                         <Link
-                          className="inline-flex min-h-8 items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-3 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-100"
+                          className="inline-flex min-h-8 items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-3 text-11.5 font-semibold text-slate-700 transition hover:bg-slate-100"
                           href={`/dashboard/orders/${lead.orders[0].id}`}
                         >
                           View order
@@ -267,7 +267,7 @@ async function LeadsList({
             </table>
           </div>
         ) : (
-          <div className="px-4 py-[30px] text-center text-[12px] leading-[1.6] text-[#475467]">
+          <div className="px-4 py-7.5 text-center text-xs leading-1.6 text-slate-600">
             {search || filter || dateFrom || dateTo
               ? "No leads match the selected filters."
               : "There are no leads yet. Share the enquiry form with customers to get started."}
@@ -290,7 +290,7 @@ function QuotationCell({ quotation, leadId }: { quotation?: LeadQuotation; leadI
   if (!quotation) {
     return (
       <Link
-        className="inline-flex min-h-8 items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-3 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-100"
+        className="inline-flex min-h-8 items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-3 text-11.5 font-semibold text-slate-700 transition hover:bg-slate-100"
         href={`/dashboard/quotations/new?lead=${leadId}`}
       >
         Create quote
@@ -306,13 +306,13 @@ function QuotationCell({ quotation, leadId }: { quotation?: LeadQuotation; leadI
         {quotation.quotation_number}
       </Link>
       <span
-        className={`inline-flex items-center rounded-full border px-[9px] py-[3px] text-[10px] font-extrabold capitalize ${quotation.status === "approved" ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : quotation.status === "submitted" ? "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]" : "border-[#fec84b] bg-[#fef0c7] text-[#93370d]"}`}
+        className={`inline-flex items-center rounded-full border px-2.25 py-0.75 text-10 font-extrabold capitalize ${quotation.status === "approved" ? "border-emerald-300 bg-emerald-100 text-emerald-800" : quotation.status === "submitted" ? "border-blue-300 bg-blue-100 text-blue-700" : "border-amber-300 bg-amber-100 text-orange-700"}`}
       >
         {quotation.status}
       </span>
       {editable ? (
         <Link
-          className="inline-flex min-h-8 items-center justify-center rounded-lg border border-line bg-white px-2.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100"
+          className="inline-flex min-h-8 items-center justify-center rounded-lg border border-line bg-white px-2.5 text-11 font-semibold text-slate-700 transition hover:bg-slate-100"
           href={`/dashboard/quotations/${quotation.id}/edit`}
         >
           Edit

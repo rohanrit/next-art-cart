@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { io } from "next/cache";
 import { updateTag } from "next/cache";
 import { requireStaff } from "@/lib/auth";
 
@@ -39,6 +40,7 @@ export async function saveOrganization(formData: FormData): Promise<Organization
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the organization details." };
 
   const { supabase, user } = await requireStaff();
+  await io();
   const { data: adminRoles } = await supabase
     .from("user_roles")
     .select("role")
@@ -61,7 +63,7 @@ export async function saveOrganization(formData: FormData): Promise<Organization
       favicon_path: parsed.data.faviconPath || null,
       payment_qr_path: parsed.data.paymentQrPath || null,
       updated_by: user.id,
-      updated_at: new Date().toISOString(),
+updated_at: new Date().toISOString(),
     }, { onConflict: "id" });
   if (error) {
     console.error("Could not update organization settings.", error);

@@ -60,7 +60,7 @@ export function DateInput({
   onChange,
   required,
   disabled,
-  className = "min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]",
+  className = "min-h-10.5 w-full rounded-9 border border-slate-300 bg-white px-3 py-2.5 text-13 text-slate-900 outline-none placeholder:text-slate-500 focus:border-brand-400 focus:shadow-[0_0_0_3px_#5946d21a]",
 }: DateInputProps) {
   const initialIso = useMemo(() => {
     const source = defaultValue ?? value;

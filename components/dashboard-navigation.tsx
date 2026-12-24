@@ -29,7 +29,7 @@ export function DashboardNavigation({ collapsed = false, onNavigate }: Dashboard
   return (
     <>
       <p
-        className={`mx-[10px] mb-2 mt-7 text-[10.5px] font-extrabold tracking-[0.13em] text-[#94a8c4] transition-opacity duration-200 ${
+        className={`mx-2.5 mb-2 mt-7 text-10.5 font-extrabold tracking-13 text-slate-450 transition-opacity duration-200 ${
           collapsed ? "pointer-events-none hidden" : ""
         }`}
       >
@@ -42,12 +42,12 @@ export function DashboardNavigation({ collapsed = false, onNavigate }: Dashboard
             (link.href !== "/dashboard" && pathname.startsWith(`${link.href}/`));
           return (
             <Link
-              className={`group flex items-center rounded-xl text-[13px] font-semibold transition-all duration-200 ${
-                collapsed ? "justify-center gap-0 px-0 py-[13px]" : "gap-[11px] px-[12px] py-[11px]"
+              className={`group flex items-center rounded-xl text-13 font-semibold transition-all duration-200 ${
+                collapsed ? "justify-center gap-0 px-0 py-3.25" : "gap-2.75 px-3 py-2.75"
               } ${
                 active
-                  ? "bg-brand text-white shadow-[0_8px_20px_#5946d24d]"
-                  : "text-[#d9e2ee] hover:bg-white/10 hover:text-white"
+                  ? "bg-brand text-white shadow-brand-lg"
+                  : "text-slate-250 hover:bg-white/10 hover:text-white"
               }`}
               href={link.href}
               key={link.href}
@@ -57,8 +57,8 @@ export function DashboardNavigation({ collapsed = false, onNavigate }: Dashboard
               onClick={onNavigate}
             >
               <span
-                className={`grid place-items-center text-[14px] transition-transform duration-200 group-hover:scale-105 ${
-                  collapsed ? "w-auto" : "w-[19px]"
+                className={`grid place-items-center text-sm transition-transform duration-200 group-hover:scale-105 ${
+                  collapsed ? "w-auto" : "w-4.75"
                 }`}
                 aria-hidden="true"
               >

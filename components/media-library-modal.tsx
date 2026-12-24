@@ -14,7 +14,7 @@ import {
 import { FALLBACK_IMAGE } from "@/lib/image-assets";
 
 const PAGE_SIZE = 24;
-const secondaryButtonClass = "inline-flex h-[38px] items-center justify-center gap-[7px] rounded-lg border border-slate-200 bg-white px-3.5 font-sans text-[13px] font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50";
+const secondaryButtonClass = "inline-flex h-9.5 items-center justify-center gap-1.75 rounded-lg border border-slate-200 bg-white px-3.5 font-sans text-13 font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50";
 
 function matchesAccept(asset: MediaAssetRow, accept: string): boolean {
   const normalized = String(accept || "*/*").trim().toLowerCase();
@@ -150,32 +150,32 @@ function MediaLibraryModalContent({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-slate-900/60 px-4 pb-8 pt-6"
+      className="fixed inset-0 z-70 flex items-start justify-center overflow-y-auto bg-slate-900/60 px-4 pb-8 pt-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[calc(100vh-48px)] w-full max-w-[1100px] flex-col rounded-[14px] border border-line bg-white shadow-[0_24px_60px_rgba(15,23,42,0.28)]" role="dialog" aria-modal="true" aria-label="Media gallery">
+      <div className="flex max-h-[calc(100vh-48px)] w-full max-w-275 flex-col rounded-14 border border-line bg-white shadow-2xl" role="dialog" aria-modal="true" aria-label="Media gallery">
         <div className="flex items-start justify-between gap-3.5 border-b border-slate-100 px-5 py-4">
           <div>
-            <h2 className="m-0 text-[17px] tracking-[-0.01em]">Media gallery</h2>
-            <p className="mt-1.5 text-[12px] text-slate-400">
+            <h2 className="m-0 text-17 tracking-n1">Media gallery</h2>
+            <p className="mt-1.5 text-xs text-slate-400">
               {multiple
                 ? `Search uploaded files, click to build a selection, then attach. Selected: ${selectedPaths.length}${maxSelect ? ` / ${maxSelect}` : ""}`
                 : `Search uploaded files, then click one to attach it. Current: ${currentLabel}`}
             </p>
           </div>
-          <button className="grid h-[38px] w-[38px] place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50" type="button" onClick={onClose} aria-label="Close media gallery">
+          <button className="grid h-9.5 w-9.5 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50" type="button" onClick={onClose} aria-label="Close media gallery">
             <X size={17} />
           </button>
         </div>
 
         <div className="border-b border-slate-100 px-5 py-3">
           <div className="flex flex-wrap items-center gap-2">
-            <label className="mb-0 flex h-[38px] min-w-[180px] flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3">
+            <label className="mb-0 flex h-9.5 min-w-45 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3">
               <Search size={15} className="text-slate-400" />
               <input
-                className="w-full border-0 bg-transparent p-0 font-sans text-[13px] text-slate-700 outline-none"
+                className="w-full border-0 bg-transparent p-0 font-sans text-13 text-slate-700 outline-none"
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
@@ -196,12 +196,12 @@ function MediaLibraryModalContent({
               <Upload size={15} /> {uploading ? "Uploading…" : "Upload"}
             </label>
           </div>
-          {error ? <p className="mb-0 mt-2 text-[12px] text-red-600">{error}</p> : null}
+          {error ? <p className="mb-0 mt-2 text-xs text-red-600">{error}</p> : null}
         </div>
 
-        <div className="min-h-[220px] flex-1 overflow-y-auto px-5 py-4">
+        <div className="min-h-55 flex-1 overflow-y-auto px-5 py-4">
           {visibleAssets.length === 0 ? (
-            <p className="m-0 py-10 text-center text-[12.5px] text-slate-400">{loading ? "Loading media…" : "No matching files found."}</p>
+            <p className="m-0 py-10 text-center text-12.5 text-slate-400">{loading ? "Loading media…" : "No matching files found."}</p>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {visibleAssets.map((asset) => {
@@ -228,15 +228,15 @@ function MediaLibraryModalContent({
                     }}
                   >
                     {isImageAsset(asset) ? (
-                      <Image unoptimized className="h-[100px] w-full rounded-lg border border-slate-200 bg-white object-contain" src={previewUrl ?? FALLBACK_IMAGE} alt={asset.file_name} width={200} height={100} />
+                      <Image unoptimized className="h-25 w-full rounded-lg border border-slate-200 bg-white object-contain" src={previewUrl ?? FALLBACK_IMAGE} alt={asset.file_name} width={200} height={100} />
                     ) : (
-                      <span className="grid h-[100px] place-items-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-slate-400"><FileText size={22} /></span>
+                      <span className="grid h-25 place-items-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-slate-400"><FileText size={22} /></span>
                     )}
-                    <span className="flex items-start gap-1 text-[12px] font-semibold text-slate-700">
+                    <span className="flex items-start gap-1 text-xs font-semibold text-slate-700">
                       {active ? <Check size={13} className="mt-0.5 shrink-0 text-indigo-600" /> : null}
                       <span className="truncate">{asset.file_name}</span>
                     </span>
-                    <span className="text-[10.5px] text-slate-400">{asset.scope} · {Math.max(Math.ceil(asset.size_bytes / 1024), 1)} KB</span>
+                    <span className="text-10.5 text-slate-400">{asset.scope} · {Math.max(Math.ceil(asset.size_bytes / 1024), 1)} KB</span>
                   </button>
                 );
               })}
@@ -252,7 +252,7 @@ function MediaLibraryModalContent({
         <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 px-5 py-4">
           {multiple && selectedPaths.length > 0 ? (
             <button
-              className="inline-flex h-[38px] items-center rounded-lg border border-red-200 bg-red-50 px-3.5 text-[13px] font-semibold text-red-600 transition hover:bg-red-100"
+              className="inline-flex h-9.5 items-center rounded-lg border border-red-200 bg-red-50 px-3.5 text-13 font-semibold text-red-600 transition hover:bg-red-100"
               type="button"
               disabled={disabled}
               onClick={() => setPendingSelection([])}
@@ -262,7 +262,7 @@ function MediaLibraryModalContent({
           ) : null}
           {!multiple && toPaths(value).length > 0 ? (
             <button
-              className="inline-flex h-[38px] items-center rounded-lg border border-red-200 bg-red-50 px-3.5 text-[13px] font-semibold text-red-600 transition hover:bg-red-100"
+              className="inline-flex h-9.5 items-center rounded-lg border border-red-200 bg-red-50 px-3.5 text-13 font-semibold text-red-600 transition hover:bg-red-100"
               type="button"
               disabled={disabled}
               onClick={() => {
@@ -275,7 +275,7 @@ function MediaLibraryModalContent({
           ) : null}
           {multiple ? (
             <button
-              className="inline-flex h-[38px] items-center gap-[7px] rounded-lg border-0 bg-[#4f46e5] px-3.5 font-sans text-[13px] font-semibold text-white transition hover:bg-[#4338ca] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-9.5 items-center gap-1.75 rounded-lg border-0 bg-indigo-600 px-3.5 font-sans text-13 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
               type="button"
               disabled={disabled || selectedPaths.length === 0}
               onClick={() => {

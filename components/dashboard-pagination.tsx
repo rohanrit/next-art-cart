@@ -10,7 +10,7 @@ type DashboardPaginationProps = {
 };
 
 const buttonClass =
-  "inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-3 text-[12px] font-semibold transition";
+  "inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-3 text-xs font-semibold transition";
 const activeClass = "border-indigo-600 bg-indigo-600 text-white";
 const idleClass = "border-slate-300 bg-white text-slate-700 hover:bg-slate-50";
 const disabledClass = "border-slate-200 bg-slate-100 text-slate-400";
@@ -48,7 +48,7 @@ export function DashboardPagination({
 
   return (
     <nav className="mt-4 flex flex-wrap items-center justify-between gap-3" aria-label="Pagination">
-      <p className="m-0 text-[12px] font-medium text-slate-600">
+      <p className="m-0 text-xs font-medium text-slate-600">
         Showing {start}–{end} of {totalCount}
       </p>
       <div className="flex flex-wrap items-center gap-1.5">
@@ -66,7 +66,7 @@ export function DashboardPagination({
           const hasGap = previous ? pageNumber - previous > 1 : false;
           return (
             <span key={pageNumber} className="contents">
-              {hasGap ? <span className="px-1 text-[12px] text-slate-500">…</span> : null}
+              {hasGap ? <span className="px-1 text-xs text-slate-500">…</span> : null}
               <Link
                 className={`${buttonClass} ${pageNumber === currentPage ? activeClass : idleClass}`}
                 href={hrefFor(pageNumber)}

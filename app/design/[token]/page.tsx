@@ -62,40 +62,40 @@ export default async function DesignPage({ params }: DesignPageProps) {
   const draftUrls = parseDraftUrls(task.designDraftPath);
   const title = "Design approval";
   return (
-    <main className="min-h-screen bg-[#f7f8fb] px-5 pb-[70px] pt-9">
+    <main className="min-h-screen bg-background px-5 pb-17.5 pt-9">
       <div className="mx-auto w-[min(100%,800px)]">
-        <header className="mx-auto flex max-w-[1160px] items-center justify-between px-7 py-[26px]" style={{ maxWidth: "none", padding: 0 }}>
-          <Link className="inline-flex items-center gap-[10px] text-[17px] font-bold tracking-[-0.03em]" href="/">
-            <Image unoptimized className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src="/api/branding/logo" alt="TheArtCart logo" width={34} height={34} />
+        <header className="mx-auto flex max-w-290 items-center justify-between px-7 py-6.5" style={{ maxWidth: "none", padding: 0 }}>
+          <Link className="inline-flex items-center gap-2.5 text-17 font-bold tracking-n3" href="/">
+            <Image unoptimized className="block h-8.5 w-8.5 flex-shrink-0 bg-white object-cover" src="/api/branding/logo" alt="TheArtCart logo" width={34} height={34} />
             <span>TheArtCart</span>
           </Link>
-          <span className={`inline-flex items-center rounded-full border px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${decided ? (task.decision === "approved" ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : "border-[#fda29b] bg-[#fee4e2] text-[#912018]") : "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]"}`}>
+          <span className={`inline-flex items-center rounded-full border px-2.25 py-1.25 text-10.5 font-extrabold capitalize ${decided ? (task.decision === "approved" ? "border-emerald-300 bg-emerald-100 text-emerald-800" : "border-red-200 bg-red-100 text-red-700") : "border-blue-300 bg-blue-100 text-blue-700"}`}>
             {decided ? (task.decision === "approved" ? "Approved" : "Rejected") : "Awaiting action"}
           </span>
         </header>
 
-        <section className="mt-[22px] overflow-hidden rounded-2xl border border-line bg-white shadow-[0_12px_35px_#1822300a]">
-          <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
-            <div className="flex items-start justify-between gap-[18px] max-[680px]:flex-col">
+        <section className="mt-5.5 overflow-hidden rounded-2xl border border-line bg-white shadow-md">
+          <div className="border-b border-line px-6 py-5.5 last:border-b-0 max-mobile:p-4.5">
+            <div className="flex items-start justify-between gap-4.5 max-mobile:flex-col">
               <div>
                 <h1>{title}</h1>
                 <p>{task.orderNumber} · {task.customerName}</p>
               </div>
               <div style={{ textAlign: "right" }}>
-                <span className="text-[#475467]" style={{ display: "block", fontSize: 11 }}>Due date</span>
+                <span className="text-slate-600" style={{ display: "block", fontSize: 11 }}>Due date</span>
                 <strong style={{ display: "block", marginTop: 5, fontSize: 14 }}>{formatDate(task.dueDate)}</strong>
               </div>
             </div>
           </div>
 
-          <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
-            <div className={draftUrls.length > 1 ? "grid gap-4" : "flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch"}>
+          <div className="border-b border-line px-6 py-5.5 last:border-b-0 max-mobile:p-4.5">
+            <div className={draftUrls.length > 1 ? "grid gap-4" : "flex items-start justify-between gap-5 max-mobile:flex-col max-mobile:items-stretch"}>
               <div className="min-w-0">
-                <span className="block text-[13px] font-bold text-[#344054]">Design draft</span>
+                <span className="block text-13 font-bold text-slate-700">Design draft</span>
                 <p className="text-muted">Review the artwork before approving or requesting changes.</p>
               </div>
               {draftUrls.length > 0 ? (
-                <div className={draftUrls.length === 1 ? "grid w-[260px] shrink-0 gap-3 max-[680px]:w-full" : ""}>
+                <div className={draftUrls.length === 1 ? "grid w-65 shrink-0 gap-3 max-mobile:w-full" : ""}>
                   <DraftGallery
                     urls={draftUrls}
                     label="Draft design for client approval"
@@ -104,24 +104,24 @@ export default async function DesignPage({ params }: DesignPageProps) {
                 </div>
               ) : null}
             </div>
-            <div className="grid grid-cols-[110px_minmax(0,1fr)] items-start gap-3 rounded-[10px] bg-[#f7f6ff] p-[13px] text-[12px] leading-[1.6] text-[#5547a2] max-[680px]:grid-cols-1 max-[680px]:gap-1 mt-5">
+            <div className="grid grid-cols-[110px_minmax(0,1fr)] items-start gap-3 rounded-10 bg-brand-75 p-3.25 text-xs leading-1.6 text-brand-800 max-mobile:grid-cols-1 max-mobile:gap-1 mt-5">
               <span>Delivery terms</span>
               <p>{task.deliveryTerms}</p>
             </div>
           </div>
 
           {decided ? (
-            <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
-              <div className="rounded-[10px] border border-[#abefc6] bg-[#ecfdf3] p-[14px] text-[12px] leading-[1.6] text-[#067647]">
+            <div className="border-b border-line px-6 py-5.5 last:border-b-0 max-mobile:p-4.5">
+              <div className="rounded-10 border border-emerald-200 bg-emerald-50 p-3.5 text-xs leading-1.6 text-emerald-700">
                 This design task was {task.decision}
                 {task.decisionAt ? ` on ${formatDateTime(task.decisionAt)}` : ""}.
                 {task.decisionNote ? <><br />Note: {task.decisionNote}</> : null}
               </div>
             </div>
           ) : (
-            <div className="border-b border-line px-6 py-[22px] last:border-b-0 max-[680px]:p-[18px]">
+            <div className="border-b border-line px-6 py-5.5 last:border-b-0 max-mobile:p-4.5">
               <div className="min-w-0 mb-5">
-                <span className="block text-[13px] font-bold text-[#344054]">Review the design draft</span>
+                <span className="block text-13 font-bold text-slate-700">Review the design draft</span>
                 <p className="text-muted">Approving moves the order to the Printing stage. Rejecting will request a new design and keep the order in Design.</p>
               </div>
               <DesignDecisionForm token={token} />
@@ -129,7 +129,7 @@ export default async function DesignPage({ params }: DesignPageProps) {
           )}
         </section>
 
-        <p className="text-[#475467]" style={{ margin: "18px 0", textAlign: "center", fontSize: 11 }}>
+        <p className="text-slate-600" style={{ margin: "18px 0", textAlign: "center", fontSize: 11 }}>
           This secure link is intended for the assigned client.
         </p>
         <SiteFooter />

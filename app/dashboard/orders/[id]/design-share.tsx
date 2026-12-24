@@ -120,27 +120,27 @@ export function DesignShare({ orderId, label, tokens, latestDraftUrls = [], canC
   const gallery = latestDraftUrls.length > 1;
 
   return (
-    <div className={gallery ? "grid gap-4" : "flex items-start gap-4 max-[680px]:flex-col"}>
+    <div className={gallery ? "grid gap-4" : "flex items-start gap-4 max-mobile:flex-col"}>
       {latestDraftUrls.length ? (
-        <div className={gallery ? "" : "w-[200px] shrink-0 max-[680px]:w-full"}>
+        <div className={gallery ? "" : "w-50 shrink-0 max-mobile:w-full"}>
           <DraftGallery urls={latestDraftUrls} label="Latest design draft" />
         </div>
       ) : null}
       <div className="grid min-w-0 flex-1 gap-4">
         {tokens.length ? (
-        <div className="grid gap-[10px]">
+        <div className="grid gap-2.5">
           <ShareLinkList path="design" tokens={tokens} />
           {canCreate ? (
             <div className="flex flex-wrap items-center gap-2">
               <button
-                className="inline-flex min-h-10 items-center justify-center rounded-[10px] border border-[#b8c4d4] bg-white px-4 text-[12.5px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc] disabled:cursor-wait disabled:opacity-60"
+                className="inline-flex min-h-10 items-center justify-center rounded-10 border border-slate-400 bg-white px-4 text-12.5 font-bold text-slate-700 transition duration-150 hover:bg-slate-75 disabled:cursor-wait disabled:opacity-60"
                 type="button"
                 onClick={handleRegenerate}
                 disabled={pending}
               >
                 {pending ? "Refreshing…" : "Regenerate link"}
               </button>
-              <span className="text-[11px] leading-[1.6] text-[#475467]">
+              <span className="text-11 leading-1.6 text-slate-600">
                 Regenerating revokes the current link and reuses the last draft design.
               </span>
             </div>
@@ -154,7 +154,7 @@ export function DesignShare({ orderId, label, tokens, latestDraftUrls = [], canC
             <label htmlFor="designDraftUrl">Draft design image or file URL *</label>
             <div className="flex items-center gap-2">
               <input
-                className="min-h-[42px] min-w-0 flex-1 rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
+                className="min-h-10.5 min-w-0 flex-1 rounded-9 border border-slate-300 bg-white px-3 py-2.5 text-13 text-slate-900 outline-none placeholder:text-slate-500 focus:border-brand-400 focus:shadow-[0_0_0_3px_#5946d21a]"
                 id="designDraftUrl"
                 type="url"
                 value={manualUrl}
@@ -168,7 +168,7 @@ export function DesignShare({ orderId, label, tokens, latestDraftUrls = [], canC
                 placeholder="https://..."
               />
               <button
-                className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-[9px] border border-[#b8c4d4] bg-white px-4 text-[13px] font-bold text-[#344054] transition hover:bg-[#f8f8fc] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-10.5 shrink-0 items-center justify-center rounded-9 border border-slate-400 bg-white px-4 text-13 font-bold text-slate-700 transition hover:bg-slate-75 disabled:cursor-not-allowed disabled:opacity-60"
                 type="button"
                 onClick={addManualUrl}
                 disabled={!manualUrl.trim()}
@@ -183,7 +183,7 @@ export function DesignShare({ orderId, label, tokens, latestDraftUrls = [], canC
                 onChange={(event) => handleFiles(event.target.files)}
               />
               <button
-                className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-[7px] rounded-[9px] border border-transparent bg-brand px-4 text-[13px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60"
+                className="inline-flex min-h-10.5 shrink-0 items-center justify-center gap-1.75 rounded-9 border border-transparent bg-brand px-4 text-13 font-bold text-white shadow-brand transition hover:bg-brand-700 disabled:cursor-wait disabled:opacity-60"
                 type="button"
                 onClick={() => inputRef.current?.click()}
                 disabled={uploading}
@@ -192,13 +192,13 @@ export function DesignShare({ orderId, label, tokens, latestDraftUrls = [], canC
                 {uploading ? "Uploading..." : "Browse"}
               </button>
             </div>
-            <p className="m-0 text-[11.5px] leading-[1.5] text-[#475467]">
+            <p className="m-0 text-11.5 leading-normal text-slate-600">
               Upload one or more files or paste a public link. Files are shared with the customer and printing partner.
             </p>
           </div>
 
           {uploadError ? (
-            <p className="m-0 rounded-[9px] bg-[#fff1f0] px-[13px] py-[11px] text-[12px] leading-[1.5] text-[#b42318]" role="alert">
+            <p className="m-0 rounded-9 bg-red-50 px-3.25 py-2.75 text-xs leading-normal text-red-600" role="alert">
               {uploadError}
             </p>
           ) : null}
@@ -206,7 +206,7 @@ export function DesignShare({ orderId, label, tokens, latestDraftUrls = [], canC
           {urls.length > 0 ? (
             <ul className="m-0 grid list-none gap-2 p-0">
               {urls.map((url) => (
-                <li key={url} className="flex items-center gap-3 rounded-[10px] border border-line bg-[#fcfcfe] p-2 overflow-hidden">
+                <li key={url} className="flex items-center gap-3 rounded-10 border border-line bg-slate-25 p-2 overflow-hidden">
                   {isImageUrl(url) ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={url} alt={fileNameFromUrl(url)} className="h-10 w-10 shrink-0 rounded object-cover max-w-full" />
@@ -216,7 +216,7 @@ export function DesignShare({ orderId, label, tokens, latestDraftUrls = [], canC
                     </span>
                   )}
                   <a
-                    className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-[#344054] hover:text-brand"
+                    className="min-w-0 flex-1 truncate text-12.5 font-semibold text-slate-700 hover:text-brand"
                     href={url}
                     target="_blank"
                     rel="noreferrer"
@@ -239,7 +239,7 @@ export function DesignShare({ orderId, label, tokens, latestDraftUrls = [], canC
 
           <button
             type="button"
-            className="inline-flex min-h-11 w-full items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2.5 rounded-10 border border-transparent bg-brand px-4.25 text-sm font-bold text-white shadow-brand transition duration-150 hover:bg-brand-700 disabled:cursor-wait disabled:opacity-60"
             onClick={handleShare}
             disabled={pending || uploading || urls.length === 0}
           >
@@ -249,7 +249,7 @@ export function DesignShare({ orderId, label, tokens, latestDraftUrls = [], canC
       ) : null}
 
       {error ? (
-        <p className="m-0 rounded-[9px] bg-[#fff1f0] px-[13px] py-[11px] text-[12px] leading-[1.5] text-[#b42318]" role="alert">
+        <p className="m-0 rounded-9 bg-red-50 px-3.25 py-2.75 text-xs leading-normal text-red-600" role="alert">
           {error}
         </p>
       ) : null}

@@ -22,16 +22,16 @@ export type ProductRecord = {
 };
 
 const inputClass =
-  "min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]";
+  "min-h-10.5 w-full rounded-9 border border-slate-300 bg-white px-3 py-2.5 text-13 text-slate-900 outline-none placeholder:text-slate-500 focus:border-brand-400 focus:shadow-[0_0_0_3px_#5946d21a]";
 
 const textareaClass =
-  "min-h-[95px] w-full resize-y rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]";
+  "min-h-23.75 w-full resize-y rounded-9 border border-slate-300 bg-white px-3 py-2.5 text-13 text-slate-900 outline-none placeholder:text-slate-500 focus:border-brand-400 focus:shadow-[0_0_0_3px_#5946d21a]";
 
 const primaryButtonClass =
-  "inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2.5 rounded-10 border border-transparent bg-brand px-4.25 text-sm font-bold text-white shadow-brand transition duration-150 hover:bg-brand-700 disabled:cursor-wait disabled:opacity-60";
 
 const secondaryButtonClass =
-  "inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]";
+  "inline-flex min-h-11 items-center justify-center gap-2.5 rounded-10 border border-line bg-white px-4.25 text-sm font-bold text-slate-700 transition duration-150 hover:bg-slate-75";
 
 type ProductFormProps = {
   product?: ProductRecord;
@@ -64,9 +64,9 @@ export function ProductForm({ product, onSaved, onCancel, cancelHref }: ProductF
   }
 
   return (
-    <form className="mb-[14px] rounded-[13px] border border-dashboard-border bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,.06)]" action={submit}>
+    <form className="mb-3.5 rounded-13 border border-dashboard-border bg-white p-5 shadow-card" action={submit}>
       <input type="hidden" name="id" value={product?.id ?? ""} />
-      <div className="grid grid-cols-2 gap-x-[14px] gap-y-0 max-[680px]:grid-cols-1">
+      <div className="grid grid-cols-2 gap-x-3.5 gap-y-0 max-mobile:grid-cols-1">
         <div className="mb-4">
           <label htmlFor="productCode">Product code *</label>
           <input className={inputClass} id="productCode" name="productCode" defaultValue={product?.product_code ?? ""} required />
@@ -75,7 +75,7 @@ export function ProductForm({ product, onSaved, onCancel, cancelHref }: ProductF
           <label htmlFor="name">Name *</label>
           <input className={inputClass} id="name" name="name" defaultValue={product?.name ?? ""} required />
         </div>
-        <div className="col-span-full mb-4 max-[680px]:col-auto">
+        <div className="col-span-full mb-4 max-mobile:col-auto">
           <label htmlFor="description">Description</label>
           <textarea className={textareaClass} id="description" name="description" defaultValue={product?.description ?? ""} />
         </div>
@@ -98,7 +98,7 @@ export function ProductForm({ product, onSaved, onCancel, cancelHref }: ProductF
           <label htmlFor="sortOrder">Sort order</label>
           <input className={inputClass} id="sortOrder" name="sortOrder" type="number" min="0" defaultValue={product?.sort_order ?? 0} />
         </div>
-        <div className="col-span-full mb-4 max-[680px]:col-auto">
+        <div className="col-span-full mb-4 max-mobile:col-auto">
           <label htmlFor="pricingDetails">Pricing details</label>
           <textarea className={textareaClass} id="pricingDetails" name="pricingDetails" defaultValue={product?.pricing_details ?? ""} />
         </div>
@@ -113,16 +113,16 @@ export function ProductForm({ product, onSaved, onCancel, cancelHref }: ProductF
           <label htmlFor="sourceUrl">Source URL</label>
           <input className={inputClass} id="sourceUrl" name="sourceUrl" defaultValue={product?.source_url ?? ""} />
         </div>
-        <label className="col-span-full mb-0 flex min-h-10 items-center gap-[9px] rounded-[9px] border border-line px-[10px] py-2 text-[12px] text-[#475467] max-[680px]:col-auto">
+        <label className="col-span-full mb-0 flex min-h-10 items-center gap-2.25 rounded-9 border border-line px-2.5 py-2 text-xs text-slate-600 max-mobile:col-auto">
           <input type="checkbox" name="isActive" defaultChecked={product?.is_active ?? true} /> Active catalogue product
         </label>
       </div>
       {error ? (
-        <p className="my-[14px] rounded-[9px] bg-[#fff1f0] px-[13px] py-[11px] text-[12px] leading-[1.5] text-[#b42318]" role="alert">
+        <p className="my-3.5 rounded-9 bg-red-50 px-3.25 py-2.75 text-xs leading-normal text-red-600" role="alert">
           {error}
         </p>
       ) : null}
-      <div className="flex gap-[10px] max-[680px]:flex-col max-[680px]:items-stretch mt-[14px]">
+      <div className="flex gap-2.5 max-mobile:flex-col max-mobile:items-stretch mt-3.5">
         <button className={primaryButtonClass} type="submit" disabled={pending}>
           {pending ? "Saving..." : product ? "Save product" : "Create product"}
         </button>

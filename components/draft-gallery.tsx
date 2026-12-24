@@ -36,7 +36,7 @@ export function DraftGallery({ urls, label, fileLinkLabel = "Open file" }: Draft
         href={url}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex min-h-11 items-center justify-center gap-[10px] justify-self-start rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
+        className="inline-flex min-h-11 items-center justify-center gap-2.5 justify-self-start rounded-10 border border-line bg-white px-4.25 text-sm font-bold text-slate-700 transition duration-150 hover:bg-slate-75"
       >
         <FileText size={16} aria-hidden="true" />
         {fileLinkLabel}
@@ -46,7 +46,7 @@ export function DraftGallery({ urls, label, fileLinkLabel = "Open file" }: Draft
 
   // Multiple attachments: gallery card view capped at 4 columns.
   return (
-    <div className="grid grid-cols-2 gap-2.5 min-[640px]:grid-cols-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
       {urls.map((url, index) =>
         isImageUrl(url) ? (
           <DraftPreview
@@ -62,10 +62,10 @@ export function DraftGallery({ urls, label, fileLinkLabel = "Open file" }: Draft
             href={url}
             target="_blank"
             rel="noreferrer"
-            className="grid aspect-[4/3] place-items-center gap-2 rounded-xl border border-line bg-[#f8fafc] p-3 text-center transition hover:border-[#9b8bf0] hover:bg-white"
+            className="grid aspect-[4/3] place-items-center gap-2 rounded-xl border border-line bg-slate-50 p-3 text-center transition hover:border-brand-400 hover:bg-white"
           >
-            <FileText size={20} className="text-[#5547a2]" aria-hidden="true" />
-            <span className="line-clamp-2 text-[11px] font-semibold text-[#344054]">
+            <FileText size={20} className="text-brand-800" aria-hidden="true" />
+            <span className="line-clamp-2 text-11 font-semibold text-slate-700">
               {fileNameFromUrl(url)}
             </span>
           </a>

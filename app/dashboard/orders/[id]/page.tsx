@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CountdownTimer } from "@/components/countdown-timer";
@@ -123,22 +124,23 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
   const percent = completionPercent(ref);
   const timeline = workflowTimeline(ref);
   const completed = order.workflow_stage === "completed";
-  const overdue = !completed && order.due_date && order.due_date < new Date().toISOString().slice(0, 10);
+  await io();
+const overdue = !completed && order.due_date && order.due_date < new Date().toISOString().slice(0, 10);
 
   return (
     <>
-      <div className="mb-6 flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch [&_h1]:m-0 [&_h1]:mb-[7px] [&_h1]:text-[26px] [&_h1]:font-bold [&_h1]:tracking-[-0.04em] [&_h1]:text-dashboard-text [&_p]:m-0 [&_p]:text-[13px] [&_p]:text-dashboard-muted">
+      <div className="mb-6 flex items-start justify-between gap-5 max-mobile:flex-col max-mobile:items-stretch [&_h1]:m-0 [&_h1]:mb-1.75 [&_h1]:text-26 [&_h1]:font-bold [&_h1]:tracking-n4 [&_h1]:text-dashboard-text [&_p]:m-0 [&_p]:text-13 [&_p]:text-dashboard-muted">
         <div>
-          <p className="text-[#475467]" style={{ margin: "0 0 7px", fontSize: 11 }}>
+          <p className="text-slate-600" style={{ margin: "0 0 7px", fontSize: 11 }}>
             <Link className="font-bold text-brand" href="/dashboard/orders">
               Orders
             </Link>{" "}
             / {order.order_number}
           </p>
-          <div className="mb-[7px] flex items-center gap-[10px] [&_span]:m-0 [&_span]:inline-flex [&_span]:items-center [&_span]:rounded-full [&_span]:border [&_span]:px-[9px] [&_span]:py-[5px] [&_span]:text-[10.5px] [&_span]:font-extrabold [&_span]:capitalize">
+          <div className="mb-1.75 flex items-center gap-2.5 [&_span]:m-0 [&_span]:inline-flex [&_span]:items-center [&_span]:rounded-full [&_span]:border [&_span]:px-2.25 [&_span]:py-1.25 [&_span]:text-10.5 [&_span]:font-extrabold [&_span]:capitalize">
             <h1>{order.order_number}</h1>
             <span
-              className={`inline-flex items-center rounded-full border px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${order.status === "approved" || order.status === "completed" ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : order.status === "submitted" || order.status === "new" ? "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]" : order.status === "rejected" ? "border-[#fda29b] bg-[#fee4e2] text-[#912018]" : order.status === "draft" || order.status === "open" ? "border-[#fec84b] bg-[#fef0c7] text-[#93370d]" : "border-transparent bg-[#f2f4f7] text-[#344054]"}`}
+              className={`inline-flex items-center rounded-full border px-2.25 py-1.25 text-10.5 font-extrabold capitalize ${order.status === "approved" || order.status === "completed" ? "border-emerald-300 bg-emerald-100 text-emerald-800" : order.status === "submitted" || order.status === "new" ? "border-blue-300 bg-blue-100 text-blue-700" : order.status === "rejected" ? "border-red-200 bg-red-100 text-red-700" : order.status === "draft" || order.status === "open" ? "border-amber-300 bg-amber-100 text-orange-700" : "border-transparent bg-slate-125 text-slate-700"}`}
             >
               {order.status}
             </span>
@@ -151,7 +153,7 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
           <LiveOrderUpdates orderId={order.id} />
           {relatedQuotation ? (
             <Link
-              className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-[#b8c4d4] bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
+              className="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-10 border border-slate-400 bg-white px-4.25 text-sm font-bold text-slate-700 transition duration-150 hover:bg-slate-75"
               href={`/dashboard/quotations/${relatedQuotation.id}`}
             >
               View quotation {relatedQuotation.quotation_number}
@@ -160,80 +162,86 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
         </div>
       </div>
       {overdue ? (
-        <div className="mb-[19px] rounded-[10px] border border-[#f5b84b] bg-[#fffaeb] px-[14px] py-3 text-[12px] leading-[1.5] text-[#7c2d12]" role="alert">
+        <div className="mb-4.75 rounded-10 border border-amber-500 bg-amber-50 px-3.5 py-3 text-xs leading-normal text-orange-800" role="alert">
           Delay: this order passed its due date and is still at {stageLabel(order.workflow_stage)} / {currentLabel(ref)}.
         </div>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-[14px] max-[680px]:grid-cols-1" style={{ marginBottom: 16 }}>
-        <section className="rounded-xl border border-dashboard-border bg-white p-[18px] shadow-[0_8px_24px_rgba(15,23,42,.06)] [&_h2]:mb-[14px] [&_h2]:mt-0 [&_h2]:text-[13px] [&_h2]:font-semibold [&_h2]:text-[#0f172a]">
+      <div className="grid grid-cols-2 gap-3.5 max-mobile:grid-cols-1" style={{ marginBottom: 16 }}>
+        <section className="rounded-xl border border-dashboard-border bg-white p-4.5 shadow-card [&_h2]:mb-3.5 [&_h2]:mt-0 [&_h2]:text-13 [&_h2]:font-semibold [&_h2]:text-slate-950">
           <h2>Delivery</h2>
-          <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]">
+          <div className="flex justify-between gap-4.5 border-b border-slate-150 py-2.25 text-11.5 text-slate-600 last:border-b-0 [&_strong]:text-right [&_strong]:text-slate-800">
             <span>Quoted date</span>
             <strong>{formatDate(order.original_due_date)}</strong>
           </div>
-          <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]">
+          <div className="flex justify-between gap-4.5 border-b border-slate-150 py-2.25 text-11.5 text-slate-600 last:border-b-0 [&_strong]:text-right [&_strong]:text-slate-800">
             <span>Current due date</span>
             <strong>
               {formatDate(order.due_date)}
               {order.due_date_adjusted ? (
                 <>
                   <br />
-                  <span className="text-[#475467]">Adjusted to allow 7 working days</span>
+                  <span className="text-slate-600">Adjusted to allow 7 working days</span>
                 </>
               ) : null}
             </strong>
           </div>
-          <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]">
+          <div className="flex justify-between gap-4.5 border-b border-slate-150 py-2.25 text-11.5 text-slate-600 last:border-b-0 [&_strong]:text-right [&_strong]:text-slate-800">
             <span>Address</span>
             <strong>
               {order.delivery_city}, {order.delivery_country}
             </strong>
           </div>
-          <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]">
+          <div className="flex justify-between gap-4.5 border-b border-slate-150 py-2.25 text-11.5 text-slate-600 last:border-b-0 [&_strong]:text-right [&_strong]:text-slate-800">
             <span>WhatsApp</span>
             <strong>{order.whatsapp_number}</strong>
           </div>
           {order.workflow_stage === "delivery" || order.dispatched_at ? (
             <>
-              <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]">
+              <div className="flex justify-between gap-4.5 border-b border-slate-150 py-2.25 text-11.5 text-slate-600 last:border-b-0 [&_strong]:text-right [&_strong]:text-slate-800">
                 <span>Delivery method</span>
                 <strong>{order.delivery_method || "—"}</strong>
               </div>
-              <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]">
+              <div className="flex justify-between gap-4.5 border-b border-slate-150 py-2.25 text-11.5 text-slate-600 last:border-b-0 [&_strong]:text-right [&_strong]:text-slate-800">
                 <span>Carrier</span>
                 <strong>{order.carrier_name || "—"}</strong>
               </div>
-              <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]">
+              <div className="flex justify-between gap-4.5 border-b border-slate-150 py-2.25 text-11.5 text-slate-600 last:border-b-0 [&_strong]:text-right [&_strong]:text-slate-800">
                 <span>Tracking</span>
                 <strong>{order.tracking_number || "—"}</strong>
               </div>
-              <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]">
+              <div className="flex justify-between gap-4.5 border-b border-slate-150 py-2.25 text-11.5 text-slate-600 last:border-b-0 [&_strong]:text-right [&_strong]:text-slate-800">
                 <span>Dispatch note</span>
                 <strong>{order.dispatch_notes || "—"}</strong>
               </div>
             </>
           ) : null}
         </section>
-        <section className="rounded-xl border border-dashboard-border bg-white p-[18px] shadow-[0_8px_24px_rgba(15,23,42,.06)] [&_h2]:mb-[14px] [&_h2]:mt-0 [&_h2]:text-[13px] [&_h2]:font-semibold [&_h2]:text-[#0f172a]">
+        <section className="rounded-xl border border-dashboard-border bg-white p-4.5 shadow-card [&_h2]:mb-3.5 [&_h2]:mt-0 [&_h2]:text-13 [&_h2]:font-semibold [&_h2]:text-slate-950">
           <h2>Workflow</h2>
-          <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]">
+          <div className="flex justify-between gap-4.5 border-b border-slate-150 py-2.25 text-11.5 text-slate-600 last:border-b-0 [&_strong]:text-right [&_strong]:text-slate-800">
             <span>Stage</span>
             <strong>{stageLabel(order.workflow_stage)}</strong>
           </div>
-          <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]">
+          <div className="flex justify-between gap-4.5 border-b border-slate-150 py-2.25 text-11.5 text-slate-600 last:border-b-0 [&_strong]:text-right [&_strong]:text-slate-800">
             <span>Current step</span>
             <strong>{currentLabel(ref)}</strong>
           </div>
-          <div className="flex justify-between gap-[18px] border-b border-[#f0f1f5] py-[9px] text-[11.5px] text-[#475467] last:border-b-0 [&_strong]:text-right [&_strong]:text-[#1e293b]">
+          <div className="flex justify-between gap-4.5 border-b border-slate-150 py-2.25 text-11.5 text-slate-600 last.border-b-0 [&_strong]:text-right [&_strong]:text-slate-800">
             <span>Time remaining</span>
             <strong>
-              <CountdownTimer targetDate={order.due_date} />
+              {completed ? (
+                <span className="text-slate-600">
+                  {order.due_date_adjusted ? formatDate(order.due_date_adjusted) : formatDate(order.due_date)} delivered
+                </span>
+              ) : (
+                <CountdownTimer targetDate={order.due_date} />
+              )}
             </strong>
           </div>
           <div style={{ marginTop: 12 }}>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 5 }}>
-              <span className="text-[#475467]">Completion</span>
+              <span className="text-slate-600">Completion</span>
               <strong>{percent}%</strong>
             </div>
             <div style={{ height: 8, background: "#e5e7eb", borderRadius: 999, overflow: "hidden" }}>
@@ -250,13 +258,13 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
         </section>
       </div>
 
-      <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginBottom: 16 }}>
-        <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px] [&_h2]:m-0 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:text-[#0f172a] [&_a]:text-[11px] [&_a]:font-bold [&_a]:text-brand">
+      <section className="overflow-hidden rounded-13 border border-dashboard-border bg-white shadow-card" style={{ marginBottom: 16 }}>
+        <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-slate-100 px-4.75 py-4.25 [&_h2]:m-0 [&_h2]:text-15 [&_h2]:font-semibold [&_h2]:text-slate-950 [&_a]:text-11 [&_a]:font-bold [&_a]:text-brand">
           <h2>Order items</h2>
         </div>
         {items.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left [&_th]:bg-[#e9eef5] [&_th]:px-[14px] [&_th]:py-[11px] [&_th]:text-[10.5px] [&_th]:font-extrabold [&_th]:uppercase [&_th]:tracking-[0.06em] [&_th]:text-[#344054] [&_td]:whitespace-nowrap [&_td]:border-t [&_td]:border-[#d5dee9] [&_td]:px-[14px] [&_td]:py-[13px] [&_td]:text-[12.5px] [&_td]:text-[#344054] [&_td:first-child]:font-semibold [&_td:first-child]:text-[#172033] [&_tbody_tr:hover_td]:bg-[#f1f5f9]">
+            <table className="w-full border-collapse text-left [&_th]:bg-slate-225 [&_th]:px-3.5 [&_th]:py-2.75 [&_th]:text-10.5 [&_th]:font-extrabold [&_th]:uppercase [&_th]:tracking-6 [&_th]:text-slate-700 [&_td]:whitespace-nowrap [&_td]:border-t [&_td]:border-slate-275 [&_td]:px-3.5 [&_td]:py-3.25 [&_td]:text-12.5 [&_td]:text-slate-700 [&_td:first-child]:font-semibold [&_td:first-child]:text-slate-900 [&_tbody_tr:hover_td]:bg-slate-100">
               <thead>
                 <tr>
                   <th>Product</th>
@@ -271,7 +279,7 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
                     <td>
                       {item.product_name}
                       <br />
-                      <span className="text-[#475467]">{item.product_code}</span>
+                      <span className="text-slate-600">{item.product_code}</span>
                     </td>
                     <td>{item.quantity}</td>
                     <td>{formatCurrency(item.unit_price)}</td>
@@ -290,15 +298,15 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
             </table>
           </div>
         ) : (
-          <div className="px-4 py-12 text-center text-[12px] leading-[1.6] text-[#475467]">No items were copied to this order.</div>
+          <div className="px-4 py-12 text-center text-xs leading-1.6 text-slate-600">No items were copied to this order.</div>
         )}
       </section>
 
-      <div className="grid grid-cols-2 gap-4 max-[680px]:grid-cols-1">
-        <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]">
-          <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px] [&_h2]:m-0 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:text-[#0f172a] [&_a]:text-[11px] [&_a]:font-bold [&_a]:text-brand">
+      <div className="grid grid-cols-2 gap-4 max-mobile:grid-cols-1">
+        <section className="overflow-hidden rounded-13 border border-dashboard-border bg-white shadow-card">
+          <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-slate-100 px-4.75 py-4.25 [&_h2]:m-0 [&_h2]:text-15 [&_h2]:font-semibold [&_h2]:text-slate-950 [&_a]:text-11 [&_a]:font-bold [&_a]:text-brand">
             <h2>Fulfilment stages </h2>
-            <p className="m-0 text-[12px] font-semibold tracking-wide uppercase">
+            <p className="m-0 text-xs font-semibold tracking-wide uppercase">
               100%
             </p>
           </div>
@@ -323,7 +331,7 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
                       />
                       <span style={{ fontWeight: step.status === "current" ? 700 : 400 }}>{step.label}</span>
                       {step.status === "completed" ? (
-                        <span className="text-[#475467]" style={{ fontSize: 11 }}>
+                        <span className="text-slate-600" style={{ fontSize: 11 }}>
                           done
                         </span>
                       ) : null}
@@ -336,8 +344,8 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginBottom: 16 }}>
-          <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px] [&_h2]:m-0 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:text-[#0f172a] [&_a]:text-[11px] [&_a]:font-bold [&_a]:text-brand">
+        <section className="overflow-hidden rounded-13 border border-dashboard-border bg-white shadow-card" style={{ marginBottom: 16 }}>
+          <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-slate-100 px-4.75 py-4.25 [&_h2]:m-0 [&_h2]:text-15 [&_h2]:font-semibold [&_h2]:text-slate-950 [&_a]:text-11 [&_a]:font-bold [&_a]:text-brand">
             <h2>Stage history</h2>
           </div>
           <div style={{ padding: 18, display: "grid", gap: 10 }}>
@@ -347,18 +355,18 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
                   <li key={event.id} style={{ fontSize: 12, lineHeight: 1.5 }}>
                     <strong style={{ textTransform: "capitalize" }}>{event.action}</strong> · {stepLabel(event.stage, event.substep)}
                     <br />
-                    <span className="text-[#475467]">{formatDateTime(event.created_at)}</span>
+                    <span className="text-slate-600">{formatDateTime(event.created_at)}</span>
                     {event.note ? (
                       <>
                         <br />
-                        <span className="text-[#475467]">{event.note}</span>
+                        <span className="text-slate-600">{event.note}</span>
                       </>
                     ) : null}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-[#475467]" style={{ margin: 0, fontSize: 12 }}>
+              <p className="text-slate-600" style={{ margin: 0, fontSize: 12 }}>
                 No stage updates yet.
               </p>
             )}
@@ -366,30 +374,30 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
         </section>
       </div>
 
-      <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginTop: 16 }}>
-        <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px] [&_h2]:m-0 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:text-[#0f172a] [&_a]:text-[11px] [&_a]:font-bold [&_a]:text-brand">
+      <section className="overflow-hidden rounded-13 border border-dashboard-border bg-white shadow-card" style={{ marginTop: 16 }}>
+        <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-slate-100 px-4.75 py-4.25 [&_h2]:m-0 [&_h2]:text-15 [&_h2]:font-semibold [&_h2]:text-slate-950 [&_a]:text-11 [&_a]:font-bold [&_a]:text-brand">
           <h2>Design sharing</h2>
         </div>
         <div style={{ padding: 18 }}>
           {order.workflow_stage === "design" ? (
             <>
               <DesignShare orderId={order.id} label="design" tokens={designTokens} latestDraftUrls={latestDesignDraftUrls} />
-              <p className="text-[#475467]" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
+              <p className="text-slate-600" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
                 Share the draft design using the secure client link below. Approval or revision happens on the client page.
               </p>
             </>
           ) : designTokens.length ? (
             <DesignShare orderId={order.id} label="design" tokens={designTokens} latestDraftUrls={latestDesignDraftUrls} canCreate={false} />
           ) : (
-            <p className="text-[#475467]" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
+            <p className="text-slate-600" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
               Secure design share links become available while the order is in the Design stage.
             </p>
           )}
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginTop: 16 }}>
-        <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px] [&_h2]:m-0 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:text-[#0f172a] [&_a]:text-[11px] [&_a]:font-bold [&_a]:text-brand">
+      <section className="overflow-hidden rounded-13 border border-dashboard-border bg-white shadow-card" style={{ marginTop: 16 }}>
+        <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-slate-100 px-4.75 py-4.25 [&_h2]:m-0 [&_h2]:text-15 [&_h2]:font-semibold [&_h2]:text-slate-950 [&_a]:text-11 [&_a]:font-bold [&_a]:text-brand">
           <h2>Partner approvals</h2>
         </div>
         <div style={{ padding: 18 }}>
@@ -404,7 +412,7 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
               }
             />
           ) : (
-            <p className="text-[#475467]" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
+            <p className="text-slate-600" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
               Secure printing approval links become available while the order is in the Printing stage. The delivery
               partner link is created under the Delivery section.
             </p>
@@ -412,8 +420,8 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginTop: 16 }}>
-        <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px] [&_h2]:m-0 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:text-[#0f172a] [&_a]:text-[11px] [&_a]:font-bold [&_a]:text-brand">
+      <section className="overflow-hidden rounded-13 border border-dashboard-border bg-white shadow-card" style={{ marginTop: 16 }}>
+        <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-slate-100 px-4.75 py-4.25 [&_h2]:m-0 [&_h2]:text-15 [&_h2]:font-semibold [&_h2]:text-slate-950 [&_a]:text-11 [&_a]:font-bold [&_a]:text-brand">
           <h2>Packaging</h2>
         </div>
         <div>
@@ -442,15 +450,15 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
               }}
             />
           ) : (
-            <p className="p-4 text-[#475467]" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
+            <p className="p-4 text-slate-600" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
               Packaging verification becomes available once the order reaches the Packaging stage.
             </p>
           )}
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]" style={{ marginTop: 16 }}>
-        <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-[#f1f5f9] px-[19px] py-[17px] [&_h2]:m-0 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:text-[#0f172a] [&_a]:text-[11px] [&_a]:font-bold [&_a]:text-brand">
+      <section className="overflow-hidden rounded-13 border border-dashboard-border bg-white shadow-card" style={{ marginTop: 16 }}>
+        <div className="flex items-center justify-between gap-4 border-b border-dashboard-border bg-slate-100 px-4.75 py-4.25 [&_h2]:m-0 [&_h2]:text-15 [&_h2]:font-semibold [&_h2]:text-slate-950 [&_a]:text-11 [&_a]:font-bold [&_a]:text-brand">
           <h2>Delivery</h2>
         </div>
         <div>
@@ -468,7 +476,7 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
               />
             </div>
           ) : (
-            <p className="p-4 text-[#475467]" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
+            <p className="p-4 text-slate-600" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
               Delivery steps become available once the order reaches the Delivery stage.
             </p>
           )}

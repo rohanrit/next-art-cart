@@ -193,6 +193,19 @@ export async function advanceOrderStage(input: {
     return { error: "The order stage could not be updated." };
   }
 
+  // Save the actual delivery/approval date when order reaches completed stage,
+  // so it's separate from the original due_date field.
+  if (target.stage === "completed") {
+    const { error: dateError } = await supabase
+      .from("orders")
+      .update({ due_date_adjusted: new Date().toISOString() })
+      .eq("id", order.id);
+    if (dateError) {
+      console.error("Could not save delivery approval date.", dateError);
+      // Don't fail the workflow advance if date save fails
+    }
+  }
+
   if (order.workflow_stage === "delivery" && parsed.data.saveDeliveryDetails) {
     const { error: trackingError } = await supabase.rpc("update_order_delivery_details", {
       p_order_id: order.id,

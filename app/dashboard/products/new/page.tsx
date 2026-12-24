@@ -9,7 +9,7 @@ export default async function NewProductPage() {
 
   return (
     <>
-      <div className="mb-6 flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch">
+      <div className="mb-6 flex items-start justify-between gap-5 max-mobile:flex-col max-mobile:items-stretch">
         <div>
           <div className="flex items-start gap-2">
             <div className="w-12 h-12 rounded-full bg-brand flex items-center justify-center shrink-0">
