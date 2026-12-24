@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { ChevronDown, Package, Plus } from "lucide-react";
 import { DateInput } from "@/components/date-input";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { createQuotation, updateQuotation } from "./actions";
@@ -236,24 +237,37 @@ export function NewQuotationForm({ lead, products, frequentProductIds, quotation
                   <>
                     {visibleProducts.map((product) => (
                       <button
-                        className="flex w-full items-center justify-between gap-3 border-0 border-b border-[#edf0f4] bg-white px-3 py-[10px] text-left last:border-b-0 hover:bg-[#f8f7ff]"
+                        className="group flex w-full items-center gap-3 border-0 border-b border-[#eef1f6] bg-white px-4 py-3 text-left transition duration-150 last:border-b-0 hover:bg-[#f8f7ff]"
                         type="button"
                         key={product.id}
                         onClick={() => addProduct(product.id)}
                       >
-                        <span>
-                          <strong>{product.name}</strong>
-                          <small>{product.product_code} · {product.category} · {formatCurrency(product.unit_price)}</small>
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#eef2ff] text-brand transition group-hover:bg-brand group-hover:text-white">
+                          <Package size={16} aria-hidden="true" />
                         </span>
-                        <span className="text-[11px] font-extrabold text-brand">Add</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[13px] font-semibold text-[#172033]">{product.name}</span>
+                          <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11.5px] text-[#667085]">
+                            <span>{product.product_code}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{product.category}</span>
+                            <span aria-hidden="true">·</span>
+                            <strong className="font-semibold text-[#344054]">{formatCurrency(product.unit_price)}</strong>
+                          </span>
+                        </span>
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#d9d3ff] bg-[#f3f1ff] px-2.5 py-1 text-[11px] font-bold text-brand transition group-hover:border-brand group-hover:bg-brand group-hover:text-white">
+                          <Plus size={12} strokeWidth={2.5} aria-hidden="true" />
+                          Add
+                        </span>
                       </button>
                     ))}
                     {hasMoreProducts ? (
                       <button
-                        className="w-full border-0 bg-white px-3 py-[10px] text-center text-[11px] font-extrabold text-brand hover:bg-[#f8f7ff]"
+                        className="flex w-full items-center justify-center gap-1.5 border-0 bg-[#fafbff] px-4 py-3 text-[11.5px] font-semibold text-brand transition hover:bg-[#f3f1ff]"
                         type="button"
                         onClick={() => setVisibleCount((count) => count + 10)}
                       >
+                        <ChevronDown size={14} aria-hidden="true" />
                         Load more ({matchingProducts.length - visibleCount} remaining)
                       </button>
                     ) : null}
@@ -365,17 +379,30 @@ export function NewQuotationForm({ lead, products, frequentProductIds, quotation
       <h2 className="mb-[14px] mt-[9px] border-b border-line pb-[10px] text-[13px] font-bold">Payment &amp; terms</h2>
       <div className="grid grid-cols-2 gap-x-[14px] gap-y-0 max-[680px]:grid-cols-1">
         <div className="mb-4">
-          <label htmlFor="paymentStatus">Payment status</label>
-          <select
-            className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
-            id="paymentStatus"
-            name="paymentStatus"
-            value={paymentStatus}
-            onChange={(event) => setPaymentStatus(event.target.value)}
-          >
-            <option value="pending">Pending</option>
-            <option value="received">Received</option>
-          </select>
+          <p className="m-0 mb-1.5 text-[12px] tracking-wide text-[#475467]" id="paymentStatusLabel">Payment status</p>
+          <input type="hidden" name="paymentStatus" value={paymentStatus} />
+          <div className="inline-flex w-fit rounded-[9px] border border-[#cbd5e1] bg-white p-1" role="group" aria-labelledby="paymentStatusLabel">
+            {(["pending", "received"] as const).map((status) => {
+              const active = (paymentStatus === "received" ? "received" : "pending") === status;
+              return (
+                <button
+                  key={status}
+                  className={`min-h-8 rounded-[7px] px-4 text-[12px] font-bold capitalize transition ${
+                    active
+                      ? status === "received"
+                        ? "bg-[#ecfdf3] text-[#027a48] shadow-[0_1px_3px_rgba(2,122,72,.12)]"
+                        : "bg-[#f2f4f7] text-[#475467] shadow-[0_1px_3px_rgba(15,23,42,.08)]"
+                      : "text-[#667085] hover:bg-[#f8fafc]"
+                  }`}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setPaymentStatus(status)}
+                >
+                  {status}
+                </button>
+              );
+            })}
+          </div>
         </div>
         <div className="col-span-full mb-4 max-[680px]:col-auto">
           <label htmlFor="terms">Terms</label>

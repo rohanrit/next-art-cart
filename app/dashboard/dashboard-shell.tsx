@@ -80,64 +80,68 @@ export function DashboardShell({ children, email, name, brandVersion }: Dashboar
 
   return (
     <div className="min-h-screen bg-dashboard-bg">
-      <aside className="fixed inset-y-0 left-0 z-[3] flex w-[244px] flex-col border-r border-[var(--dashboard-border)] bg-dashboard-sidebar px-4 py-6 text-white shadow-[8px_0_24px_rgba(15,23,42,.08)] max-[900px]:static max-[900px]:w-auto max-[900px]:border-r-0 max-[900px]:border-b max-[900px]:border-line max-[900px]:px-[18px] max-[900px]:py-[14px]">
-        <Link className="inline-flex items-center gap-[10px] text-[17px] font-bold tracking-[-0.03em]" href="/dashboard">
-          <Image unoptimized className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src={logoSrc} alt="TheArtCart logo" width={34} height={34} priority />
-          <span>TheArtCart</span>
-        </Link>
-        <DashboardNavigation />
+      <aside className="fixed inset-y-0 left-0 z-[3] flex w-[244px] p-1  max-[900px]:static max-[900px]:w-auto max-[900px]:px-[18px] max-[900px]:py-[14px]">
+        <div className="flex w-[244px] flex-col border-r border-[var(--dashboard-border)] rounded-2xl bg-dashboard-sidebar px-4 py-6 text-white shadow-[8px_0_24px_rgba(15,23,42,.08)] max-[900px]:static max-[900px]:w-auto max-[900px]:border-r-0 max-[900px]:border-b max-[900px]:border-line max-[900px]:px-[18px] max-[900px]:py-[14px]">
+          <Link className="inline-flex items-center gap-[10px] text-[17px] font-bold tracking-[-0.03em]" href="/dashboard">
+            <Image unoptimized className="block h-[34px] w-[34px] flex-shrink-0 bg-white object-cover" src={logoSrc} alt="TheArtCart logo" width={34} height={34} priority />
+            <span>TheArtCart</span>
+          </Link>
+          <DashboardNavigation />
+        </div>
       </aside>
       <main className="min-h-screen bg-dashboard-bg pb-[50px] ml-[244px] max-[900px]:ml-0 max-[900px]:pb-[35px]">
-        <header className="sticky top-0 z-[2] flex min-h-[76px] items-center justify-end gap-2 border-b border-dashboard-border bg-white px-[34px] shadow-[0_4px_18px_rgba(15,23,42,.07)] max-[900px]:min-h-[58px] max-[900px]:px-[18px]">
-          <a className="inline-flex min-h-[38px] items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60 mx-3 max-[680px]:mx-0 max-[680px]:px-[10px] max-[680px]:text-[11px]" href="/enquiry" target="_blank" rel="noopener noreferrer">
-            Open Enquiry <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" className="text-gray-100" />
-          </a>
-          <button
-            className="relative inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-[#b8c4d4] bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
-            aria-label="Unattended leads"
-            onClick={() => setNotificationOpen(true)}
-          >
-            <Bell size={16} strokeWidth={2.2} />
-            {unattendedLeads.length > 0 ? (
-              <span className="absolute -right-[7px] -top-[7px] grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#b42318] px-[5px] text-[10px] font-bold leading-none text-white shadow-[0_0_0_2px_#fff]">{unattendedLeads.length > 99 ? "99+" : unattendedLeads.length}</span>
-            ) : null}
-          </button>
-          <div className="relative" ref={profileRef}>
+        <header className="sticky top-0 z-[2] p-1 max-[900px]:min-h-[58px] max-[900px]:px-[18px]">
+          <div className="flex min-h-[76px] items-center justify-end gap-2 border-b border-dashboard-border rounded-2xl bg-white px-[34px] shadow-[0_4px_18px_rgba(15,23,42,.07)] max-[900px]:min-h-[58px] max-[900px]:px-[18px]">
+            <a className="inline-flex min-h-[38px] items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60 mx-3 max-[680px]:mx-0 max-[680px]:px-[10px] max-[680px]:text-[11px]" href="/enquiry" target="_blank" rel="noopener noreferrer">
+              Open Enquiry <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" className="text-gray-100" />
+            </a>
             <button
-              className="flex min-h-11 items-center gap-[9px] rounded-[9px]  border border-[#eef2ff] bg-transparent px-[7px] py-[5px] hover:border-dashboard-border hover:bg-[#f8fafc] max-[680px]:gap-[3px] max-[680px]:p-1"
-              type="button"
-              aria-expanded={profileOpen}
-              aria-haspopup="menu"
-              onClick={() => setProfileOpen((open) => !open)}
+              className="relative inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-[#b8c4d4] bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
+              aria-label="Unattended leads"
+              onClick={() => setNotificationOpen(true)}
             >
-              <span className="grid h-[34px] w-[34px] place-items-center rounded-full bg-[#eef2ff] text-[11px] font-extrabold text-[#4f46e5]">{initials}</span>
-              <span className="grid max-w-[150px] text-left max-[680px]:hidden">
-                <strong>{name}</strong>
-                <small>{email}</small>
-              </span>
-              <ChevronDown size={15} strokeWidth={2.2} aria-hidden="true" />
+              <Bell size={16} strokeWidth={2.2} />
+              {unattendedLeads.length > 0 ? (
+                <span className="absolute -right-[7px] -top-[7px] grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#b42318] px-[5px] text-[10px] font-bold leading-none text-white shadow-[0_0_0_2px_#fff]">{unattendedLeads.length > 99 ? "99+" : unattendedLeads.length}</span>
+              ) : null}
             </button>
-            {profileOpen ? (
-              <div className="absolute right-0 top-[calc(100%+8px)] z-20 w-[220px] overflow-hidden rounded-xl border border-dashboard-border bg-white shadow-[0_18px_45px_#1822301f] max-[680px]:fixed max-[680px]:right-3 max-[680px]:top-[66px]" role="menu">
-                <div className="grid gap-[3px] px-[14px] pb-[10px] pt-[13px]">
+            <div className="relative" ref={profileRef}>
+              <button
+                className="flex min-h-11 items-center gap-[9px] rounded-[9px]  border border-[#eef2ff] bg-transparent px-[7px] py-[5px] hover:border-dashboard-border hover:bg-[#f8fafc] max-[680px]:gap-[3px] max-[680px]:p-1"
+                type="button"
+                aria-expanded={profileOpen}
+                aria-haspopup="menu"
+                onClick={() => setProfileOpen((open) => !open)}
+              >
+                <span className="grid h-[34px] w-[34px] place-items-center rounded-full bg-[#eef2ff] text-[11px] font-extrabold text-[#4f46e5]">{initials}</span>
+                <span className="grid max-w-[150px] text-left max-[680px]:hidden">
                   <strong>{name}</strong>
                   <small>{email}</small>
+                </span>
+                <ChevronDown size={15} strokeWidth={2.2} aria-hidden="true" />
+              </button>
+              {profileOpen ? (
+                <div className="absolute right-0 top-[calc(100%+8px)] z-20 w-[220px] overflow-hidden rounded-xl border border-dashboard-border bg-white shadow-[0_18px_45px_#1822301f] max-[680px]:fixed max-[680px]:right-3 max-[680px]:top-[66px]" role="menu">
+                  <div className="grid gap-[3px] px-[14px] pb-[10px] pt-[13px]">
+                    <strong>{name}</strong>
+                    <small>{email}</small>
+                  </div>
+                  <div className="h-px bg-[#edf0f4]" />
+                  <Link className="flex items-center gap-[9px] px-[14px] py-[10px] text-[12px] font-semibold text-slate-700 transition hover:bg-slate-50" href="/dashboard/teams" role="menuitem" onClick={() => setProfileOpen(false)}>
+                    <Users size={15} />
+                    Teams
+                  </Link>
+                  <Link className="flex items-center gap-[9px] px-[14px] py-[10px] text-[12px] font-semibold text-slate-700 transition hover:bg-slate-50" href="/dashboard/organization" role="menuitem" onClick={() => setProfileOpen(false)}>
+                    <Building2 size={15} />
+                    Organization
+                  </Link>
+                  <div className="h-px bg-[#edf0f4]" />
+                  <form action={logout}>
+                    <button className="flex w-full items-center gap-[9px] border-0 bg-white px-[14px] py-[10px] text-left text-[12px] font-bold text-[#b42318] hover:bg-[#fff1f0]" type="submit" role="menuitem"><LogOut size={15} />Sign out</button>
+                  </form>
                 </div>
-                <div className="h-px bg-[#edf0f4]" />
-                <Link className="flex items-center gap-[9px] px-[14px] py-[10px] text-[12px] font-semibold text-slate-700 transition hover:bg-slate-50" href="/dashboard/teams" role="menuitem" onClick={() => setProfileOpen(false)}>
-                  <Users size={15} />
-                  Teams
-                </Link>
-                <Link className="flex items-center gap-[9px] px-[14px] py-[10px] text-[12px] font-semibold text-slate-700 transition hover:bg-slate-50" href="/dashboard/organization" role="menuitem" onClick={() => setProfileOpen(false)}>
-                  <Building2 size={15} />
-                  Organization
-                </Link>
-                <div className="h-px bg-[#edf0f4]" />
-                <form action={logout}>
-                  <button className="flex w-full items-center gap-[9px] border-0 bg-white px-[14px] py-[10px] text-left text-[12px] font-bold text-[#b42318] hover:bg-[#fff1f0]" type="submit" role="menuitem"><LogOut size={15} />Sign out</button>
-                </form>
-              </div>
-            ) : null}
+              ) : null}
+            </div>
           </div>
         </header>
         <Modal
