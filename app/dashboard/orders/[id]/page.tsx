@@ -227,10 +227,16 @@ const overdue = !completed && order.due_date && order.due_date < new Date().toIS
             <span>Current step</span>
             <strong>{currentLabel(ref)}</strong>
           </div>
-          <div className="flex justify-between gap-4.5 border-b border-slate-150 py-2.25 text-11.5 text-slate-600 last:border-b-0 [&_strong]:text-right [&_strong]:text-slate-800">
+          <div className="flex justify-between gap-4.5 border-b border-slate-150 py-2.25 text-11.5 text-slate-600 last.border-b-0 [&_strong]:text-right [&_strong]:text-slate-800">
             <span>Time remaining</span>
             <strong>
-              <CountdownTimer targetDate={order.due_date} />
+              {completed ? (
+                <span className="text-slate-600">
+                  {order.due_date_adjusted ? formatDate(order.due_date_adjusted) : formatDate(order.due_date)} delivered
+                </span>
+              ) : (
+                <CountdownTimer targetDate={order.due_date} />
+              )}
             </strong>
           </div>
           <div style={{ marginTop: 12 }}>

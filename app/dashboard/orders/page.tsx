@@ -245,7 +245,13 @@ async function OrdersList({
                           </>
                         )}
                         <br />
-                        <CountdownTimer targetDate={order.due_date} />
+                        {order.status !== "completed" ? (
+                          <CountdownTimer targetDate={order.due_date} />
+                        ) : (
+                          <span className="text-slate-600">
+                            {order.due_date_adjusted ? formatDate(order.due_date_adjusted) : formatDate(order.due_date)} delivered
+                          </span>
+                        )}
                       </td>
                       <td>
                         {stageLabel(order.workflow_stage)} · {percent}%
