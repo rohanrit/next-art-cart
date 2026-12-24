@@ -400,6 +400,9 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
               tokens={printingPartnerTokens}
               approvedDraftUrls={approvedDesignDraftUrls}
               activeKind={order.workflow_stage === "printing" ? "printing" : null}
+              printingApproved={
+                order.workflow_stage === "printing" && order.workflow_substep === "printing_approved"
+              }
             />
           ) : (
             <p className="text-[#475467]" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>

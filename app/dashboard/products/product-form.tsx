@@ -109,7 +109,7 @@ export function ProductForm({ product, onSaved, onCancel, cancelHref }: ProductF
           onChange={setImageUrl}
           hint="Browse or upload an image from the media library."
         />
-        <div className="mb-4 grid gap-[7px]">
+        <div className="mb-4">
           <label htmlFor="sourceUrl">Source URL</label>
           <input className={inputClass} id="sourceUrl" name="sourceUrl" defaultValue={product?.source_url ?? ""} />
         </div>
@@ -122,7 +122,7 @@ export function ProductForm({ product, onSaved, onCancel, cancelHref }: ProductF
           {error}
         </p>
       ) : null}
-      <div className="flex gap-[10px] max-[680px]:flex-col max-[680px]:items-stretch">
+      <div className="flex gap-[10px] max-[680px]:flex-col max-[680px]:items-stretch mt-[14px]">
         <button className={primaryButtonClass} type="submit" disabled={pending}>
           {pending ? "Saving..." : product ? "Save product" : "Create product"}
         </button>

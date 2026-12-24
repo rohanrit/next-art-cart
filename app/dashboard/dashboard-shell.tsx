@@ -104,7 +104,7 @@ export function DashboardShell({ children, email, name, brandVersion }: Dashboar
           </button>
           <div className="relative" ref={profileRef}>
             <button
-              className="flex min-h-11 items-center gap-[9px] rounded-[9px] border border-transparent bg-transparent px-[7px] py-[5px] hover:border-dashboard-border hover:bg-[#f8fafc] max-[680px]:gap-[3px] max-[680px]:p-1"
+              className="flex min-h-11 items-center gap-[9px] rounded-[9px]  border border-[#eef2ff] bg-transparent px-[7px] py-[5px] hover:border-dashboard-border hover:bg-[#f8fafc] max-[680px]:gap-[3px] max-[680px]:p-1"
               type="button"
               aria-expanded={profileOpen}
               aria-haspopup="menu"

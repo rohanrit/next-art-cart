@@ -210,6 +210,74 @@ export async function advanceOrderStage(input: {
   return {};
 }
 
+export async function confirmPrintingApproval(
+  orderId: string
+): Promise<WorkflowActionResult> {
+  const parsedId = z.uuid().safeParse(orderId);
+  if (!parsedId.success) {
+    return { error: "Invalid order." };
+  }
+
+  const { supabase } = await requireStaff();
+  const { data: order, error } = await supabase
+    .from("orders")
+    .select("id,workflow_stage,workflow_substep")
+    .eq("id", parsedId.data)
+    .maybeSingle();
+
+  if (error || !order) {
+    console.error("Could not load the order for printing approval.", error);
+    return { error: "The order could not be found." };
+  }
+
+  if (order.workflow_stage !== "printing" || order.workflow_substep !== "printing_approved") {
+    return { error: "Printing approval can only be confirmed at the final printing step." };
+  }
+
+  // Reuse an open printing partner link or issue one, then record approval
+  // through the same RPC used by partner links so the order advances to Packaging.
+  const { data: existing, error: tokenError } = await supabase
+    .from("order_partner_tokens")
+    .select("token")
+    .eq("order_id", order.id)
+    .eq("partner_kind", "printing")
+    .is("revoked_at", null)
+    .is("decision", null)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (tokenError) {
+    console.error("Could not load the printing partner link.", tokenError);
+    return { error: "The existing printing partner link could not be loaded." };
+  }
+
+  let token = existing?.token ?? "";
+  if (!token) {
+    const { data: newToken, error: createError } = await supabase.rpc("create_order_partner_token", {
+      p_order_id: order.id,
+      p_kind: "printing",
+    });
+    if (createError || !newToken) {
+      console.error("Could not create a printing partner link.", createError);
+      return { error: "A printing partner link could not be prepared." };
+    }
+    token = newToken;
+  }
+
+  const { error: decisionError } = await supabase.rpc("decide_order_partner_task", {
+    p_token: token,
+    p_decision: "approved",
+    p_note: "Printing approved by staff · proceeding to packaging",
+  });
+  if (decisionError) {
+    console.error("Could not confirm printing approval.", decisionError);
+    return { error: "The printing approval could not be confirmed." };
+  }
+
+  return {};
+}
+
 const partnerSchema = z.object({
   orderId: z.uuid(),
   kind: z.enum(["printing", "delivery"]),
