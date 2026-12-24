@@ -143,9 +143,8 @@ export default async function OrderDetailPage({ params }: OrderDetailProps) {
               {order.status}
             </span>
           </div>
-
           <p>
-            {order.customer_name} · Created {formatDateTime(order.created_at)}
+            For: <strong>{order.customer_name}</strong> · Created: <strong>{formatDateTime(order.created_at)}</strong>
           </p>
         </div>
         <div className="flex flex-col items-end gap-2">

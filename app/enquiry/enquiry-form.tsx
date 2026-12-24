@@ -43,11 +43,11 @@ export function EnquiryForm({ source, referralCode }: EnquiryFormProps) {
           <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="email" name="email" type="email" autoComplete="email" required />
         </div>
         <div className="mb-4 grid gap-[7px]">
-          <label htmlFor="countryCode">WhatsApp country code *</label>
+          <label htmlFor="countryCode">Country code *</label>
           <select className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="countryCode" name="countryCode" defaultValue="" required>
-            <option value="" disabled>Choose code</option>
-            {countryCodes.map(([code, dialCode]) => (
-              <option key={code} value={code}>{code} ({dialCode})</option>
+            <option value="" disabled>Choose country</option>
+            {countryCodes.map(([code, dialCode, countryName]) => (
+              <option key={code} value={code}>{countryName} ({dialCode})</option>
             ))}
           </select>
         </div>
