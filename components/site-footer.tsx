@@ -20,12 +20,12 @@ async function BrandFooterLinks() {
   if (!links.length) return null;
 
   return (
-    <footer className="mx-auto flex w-full max-w-[1160px] flex-wrap items-center justify-center gap-3 px-7 pb-8 pt-6 text-[12px] text-[#475467]">
+    <footer className="mx-auto flex w-full max-w-290 flex-wrap items-center justify-center gap-3 px-7 pb-8 pt-6 text-xs text-slate-600">
       <span className="font-semibold">Follow {brand.businessName}</span>
       {links.map((link) => (
         <a
           key={link.label}
-          className="inline-flex min-h-8 items-center justify-center rounded-full border border-line bg-white px-3.5 text-[12px] font-semibold text-[#344054] transition hover:bg-[#f8f8fc]"
+          className="inline-flex min-h-8 items-center justify-center rounded-full border border-line bg-white px-3.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-75"
           href={link.href}
           target="_blank"
           rel="noopener noreferrer"

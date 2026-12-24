@@ -18,11 +18,11 @@ export function PartnerDecisionForm({ token }: { token: string }) {
     <form action={formAction}>
       <input type="hidden" name="token" value={token} />
       <div className="mb-4">
-        <label className="text-[12px] tracking-wide text-[#475467]" htmlFor="note">
+        <label className="text-xs tracking-wide text-slate-600" htmlFor="note">
           Note (required to reject)
         </label>
         <textarea
-          className="min-h-[95px] w-full resize-y rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
+          className="min-h-23.75 w-full resize-y rounded-9 border border-slate-300 bg-white px-3 py-2.5 text-13 text-slate-900 outline-none placeholder:text-slate-500 focus:border-brand-400 focus:shadow-[0_0_0_3px_#5946d21a]"
           id="note"
           name="note"
           maxLength={1000}
@@ -31,17 +31,17 @@ export function PartnerDecisionForm({ token }: { token: string }) {
       </div>
       {state.message && (
         <p
-          className={`rounded-[9px] px-[13px] py-[11px] text-[12px] leading-[1.5] ${state.status === "success" ? "bg-[#ecfdf3] text-[#067647]" : "bg-[#fff1f0] text-[#b42318]"}`}
+          className={`rounded-9 px-3.25 py-2.75 text-xs leading-normal ${state.status === "success" ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600"}`}
           role={state.status === "success" ? "status" : "alert"}
         >
           {state.message}
         </p>
       )}
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-        <button className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60" type="submit" name="decision" value="approved" disabled={pending}>
+        <button className="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-10 border border-transparent bg-brand px-4.25 text-sm font-bold text-white shadow-brand transition duration-150 hover:bg-brand-700 disabled:cursor-wait disabled:opacity-60" type="submit" name="decision" value="approved" disabled={pending}>
           {pending ? "Saving…" : "Approve"}
         </button>
-        <button className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]" type="submit" name="decision" value="rejected" disabled={pending}>
+        <button className="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-10 border border-line bg-white px-4.25 text-sm font-bold text-slate-700 transition duration-150 hover:bg-slate-75" type="submit" name="decision" value="rejected" disabled={pending}>
           Reject
         </button>
       </div>

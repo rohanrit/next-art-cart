@@ -54,8 +54,8 @@ export function PaymentQr({ initialHasQr }: PaymentQrProps) {
   }
 
   return (
-    <div className="grid justify-items-start gap-[10px]">
-      <p className="m-0 text-[12px] leading-[1.6] text-[#475467]">
+    <div className="grid justify-items-start gap-2.5">
+      <p className="m-0 text-xs leading-1.6 text-slate-600">
         {missing
           ? "No payment QR code is available right now. Please contact TheArtCart support to get payment details."
           : hasQr
@@ -84,7 +84,7 @@ export function PaymentQr({ initialHasQr }: PaymentQrProps) {
         />
       )}
       <button
-        className="inline-flex min-h-8 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-wait disabled:opacity-60"
+        className="inline-flex min-h-8 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-11.5 font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-wait disabled:opacity-60"
         type="button"
         onClick={reload}
         disabled={checking}

@@ -16,7 +16,7 @@ type MediaFieldProps = {
 };
 
 const secondaryButtonClass =
-  "inline-flex min-h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-[12px] font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50";
 
 export function MediaField({ id, label, value, onChange, disabled = false, hint }: MediaFieldProps) {
   const [open, setOpen] = useState(false);
@@ -43,7 +43,7 @@ export function MediaField({ id, label, value, onChange, disabled = false, hint 
       <label htmlFor={id}>{label}</label>
       <input type="hidden" id={id} name={id} value={value} />
       <div className="flex items-center gap-3">
-        <span className="grid h-[72px] w-[72px] shrink-0 place-items-center overflow-hidden rounded-[9px] border border-dashed border-[#cbd5e1] bg-[#f8fafc]">
+        <span className="grid h-18 w-18 shrink-0 place-items-center overflow-hidden rounded-9 border border-dashed border-slate-300 bg-slate-50">
           {previewUrl ? (
             <Image unoptimized className="h-full w-full object-contain" src={previewUrl} alt={`${label} preview`} width={72} height={72} />
           ) : (
@@ -56,7 +56,7 @@ export function MediaField({ id, label, value, onChange, disabled = false, hint 
           </button>
           {value ? (
             <button
-              className="inline-flex min-h-9 items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3 text-[12px] font-semibold text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-9 items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-semibold text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
               type="button"
               onClick={() => onChange("")}
               disabled={disabled}
@@ -66,7 +66,7 @@ export function MediaField({ id, label, value, onChange, disabled = false, hint 
           ) : null}
         </span>
       </div>
-      {hint ? <p className="m-0 text-[11.5px] leading-[1.5] text-[#475467]">{hint}</p> : null}
+      {hint ? <p className="m-0 text-11.5 leading-normal text-slate-600">{hint}</p> : null}
       <MediaLibraryModal
         open={open}
         onClose={() => setOpen(false)}

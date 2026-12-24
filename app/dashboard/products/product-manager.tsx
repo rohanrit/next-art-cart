@@ -31,7 +31,7 @@ export function ProductManager({ products, totalCount }: { products: ProductReco
 
   return (
     <>
-      <div className="mb-6 flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch">
+      <div className="mb-6 flex items-start justify-between gap-5 max-mobile:flex-col max-mobile:items-stretch">
         <div>
           <div className="flex items-start gap-2">
             <div className="w-12 h-12 rounded-full bg-brand flex items-center justify-center shrink-0">
@@ -44,7 +44,7 @@ export function ProductManager({ products, totalCount }: { products: ProductReco
           </div>
         </div>
         <Link
-          className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-10 border border-transparent bg-brand px-4.25 text-sm font-bold text-white shadow-brand transition duration-150 hover:bg-brand-700 disabled:cursor-wait disabled:opacity-60"
           href="/dashboard/products/new"
         >
           <Plus size={16} strokeWidth={2.2} aria-hidden="true" className="text-gray-100" /> New product
@@ -53,10 +53,10 @@ export function ProductManager({ products, totalCount }: { products: ProductReco
       {editing ? (
         <ProductForm product={editing} onCancel={() => setEditing(null)} onSaved={() => setEditing(null)} />
       ) : null}
-      <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]">
+      <section className="overflow-hidden rounded-13 border border-dashboard-border bg-white shadow-card">
         {products.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left [&_th]:bg-[#e9eef5] [&_th]:px-[14px] [&_th]:py-[11px] [&_th]:text-[10.5px] [&_th]:font-extrabold [&_th]:uppercase [&_th]:tracking-[0.06em] [&_th]:text-[#344054] [&_td]:whitespace-nowrap [&_td]:border-t [&_td]:border-[#d5dee9] [&_td]:px-[14px] [&_td]:py-[13px] [&_td]:text-[12.5px] [&_td]:text-[#344054] [&_td:first-child]:font-semibold [&_td:first-child]:text-[#172033] [&_tbody_tr:hover_td]:bg-[#f1f5f9]">
+            <table className="w-full border-collapse text-left [&_th]:bg-slate-225 [&_th]:px-3.5 [&_th]:py-2.75 [&_th]:text-10.5 [&_th]:font-extrabold [&_th]:uppercase [&_th]:tracking-6 [&_th]:text-slate-700 [&_td]:whitespace-nowrap [&_td]:border-t [&_td]:border-slate-275 [&_td]:px-3.5 [&_td]:py-3.25 [&_td]:text-12.5 [&_td]:text-slate-700 [&_td:first-child]:font-semibold [&_td:first-child]:text-slate-900 [&_tbody_tr:hover_td]:bg-slate-100">
               <thead>
                 <tr>
                   <th>Product</th>
@@ -73,14 +73,14 @@ export function ProductManager({ products, totalCount }: { products: ProductReco
                     <td>
                       {product.name}
                       <br />
-                      <span className="text-[#475467]">{product.product_code}</span>
+                      <span className="text-slate-600">{product.product_code}</span>
                     </td>
                     <td>{product.category}</td>
                     <td>{product.product_type}</td>
                     <td>₹{Number(product.unit_price).toLocaleString("en-IN")}</td>
                     <td>
                       <span
-                        className={`inline-flex items-center rounded-full border px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${product.is_active ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : "border-[#fec84b] bg-[#fef0c7] text-[#93370d]"}`}
+                        className={`inline-flex items-center rounded-full border px-2.25 py-1.25 text-10.5 font-extrabold capitalize ${product.is_active ? "border-emerald-300 bg-emerald-100 text-emerald-800" : "border-amber-300 bg-amber-100 text-orange-700"}`}
                       >
                         {product.is_active ? "Active" : "Inactive"}
                       </span>
@@ -88,14 +88,14 @@ export function ProductManager({ products, totalCount }: { products: ProductReco
                     <td className="whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         <button
-                          className="inline-flex min-h-8 items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-3 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-100"
+                          className="inline-flex min-h-8 items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-3 text-11.5 font-semibold text-slate-700 transition hover:bg-slate-100"
                           type="button"
                           onClick={() => setEditing(product)}
                         >
                           Edit
                         </button>
                         <button
-                          className="inline-flex min-h-8 items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3 text-[11.5px] font-semibold text-red-700 transition hover:bg-red-100"
+                          className="inline-flex min-h-8 items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3 text-11.5 font-semibold text-red-700 transition hover:bg-red-100"
                           type="button"
                           onClick={() => {
                             setDeleteError("");
@@ -112,7 +112,7 @@ export function ProductManager({ products, totalCount }: { products: ProductReco
             </table>
           </div>
         ) : (
-          <div className="px-4 py-[30px] text-center text-[12px] leading-[1.6] text-[#475467]">No products are in the catalogue.</div>
+          <div className="px-4 py-7.5 text-center text-xs leading-1.6 text-slate-600">No products are in the catalogue.</div>
         )}
       </section>
 
@@ -130,7 +130,7 @@ export function ProductManager({ products, totalCount }: { products: ProductReco
         footer={
           <>
             <button
-              className="inline-flex min-h-10 items-center justify-center rounded-[10px] border border-line bg-white px-4 text-[13px] font-bold text-[#344054] transition hover:bg-[#f8f8fc] disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex min-h-10 items-center justify-center rounded-10 border border-line bg-white px-4 text-13 font-bold text-slate-700 transition hover:bg-slate-75 disabled:cursor-wait disabled:opacity-60"
               type="button"
               disabled={pending}
               onClick={() => {
@@ -141,7 +141,7 @@ export function ProductManager({ products, totalCount }: { products: ProductReco
               Cancel
             </button>
             <button
-              className="inline-flex min-h-10 items-center justify-center rounded-[10px] border border-transparent bg-[#d92d20] px-4 text-[13px] font-bold text-white transition hover:bg-[#b42318] disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex min-h-10 items-center justify-center rounded-10 border border-transparent bg-red-500 px-4 text-13 font-bold text-white transition hover:bg-red-600 disabled:cursor-wait disabled:opacity-60"
               type="button"
               disabled={pending}
               onClick={confirmDelete}
@@ -151,11 +151,11 @@ export function ProductManager({ products, totalCount }: { products: ProductReco
           </>
         }
       >
-        <p className="m-0 text-[13px] leading-[1.6] text-slate-600">
+        <p className="m-0 text-13 leading-1.6 text-slate-600">
           The product will be removed from the catalogue.
         </p>
         {deleteError ? (
-          <p className="mt-3 rounded-[9px] bg-[#fff1f0] px-[13px] py-[11px] text-[12px] leading-[1.5] text-[#b42318]" role="alert">
+          <p className="mt-3 rounded-9 bg-red-50 px-3.25 py-2.75 text-xs leading-normal text-red-600" role="alert">
             {deleteError}
           </p>
         ) : null}

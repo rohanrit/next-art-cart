@@ -33,16 +33,16 @@ export function DraftPreview({ url, label, compact = false, caption }: DraftPrev
         type="button"
         className={
           compact
-            ? "group relative grid aspect-[4/3] w-full cursor-zoom-in place-items-center overflow-hidden rounded-xl border border-line bg-[#f8fafc] p-2 transition hover:border-[#9b8bf0] hover:shadow-[0_6px_18px_rgba(85,71,162,.12)]"
-            : "grid min-h-[140px] cursor-zoom-in place-items-center overflow-hidden rounded-xl border border-line bg-[#f8fafc] p-2 transition hover:border-[#9b8bf0]"
+            ? "group relative grid aspect-[4/3] w-full cursor-zoom-in place-items-center overflow-hidden rounded-xl border border-line bg-slate-50 p-2 transition hover:border-brand-400 hover:shadow-[0_6px_18px_rgba(85,71,162,.12)]"
+            : "grid min-h-35 cursor-zoom-in place-items-center overflow-hidden rounded-xl border border-line bg-slate-50 p-2 transition hover:border-brand-400"
         }
         onClick={() => setOpen(true)}
         aria-label={`Open ${label} full size`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={url} alt={label} className="block max-h-[160px] w-full object-contain" />
+        <img src={url} alt={label} className="block max-h-40 w-full object-contain" />
         {compact && caption ? (
-          <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/70 to-transparent px-2.5 pb-2 pt-6 text-left text-[11px] font-semibold text-white">
+          <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/70 to-transparent px-2.5 pb-2 pt-6 text-left text-11 font-semibold text-white">
             {caption}
           </span>
         ) : null}
@@ -50,7 +50,7 @@ export function DraftPreview({ url, label, compact = false, caption }: DraftPrev
       {compact ? null : (
         <button
           type="button"
-          className="inline-flex min-h-11 items-center justify-center gap-[10px] justify-self-start rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
+          className="inline-flex min-h-11 items-center justify-center gap-2.5 justify-self-start rounded-10 border border-line bg-white px-4.25 text-sm font-bold text-slate-700 transition duration-150 hover:bg-slate-75"
           onClick={() => setOpen(true)}
         >
           Open full size
@@ -59,7 +59,7 @@ export function DraftPreview({ url, label, compact = false, caption }: DraftPrev
 
       {open ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 max-[680px]:p-2"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 max-mobile:p-2"
           role="dialog"
           aria-modal="true"
           aria-label={label}

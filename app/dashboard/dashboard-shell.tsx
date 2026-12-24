@@ -122,28 +122,28 @@ export function DashboardShell({ children, email, name, brandVersion }: Dashboar
     <div className="min-h-screen bg-dashboard-bg">
       {mobileNavOpen ? (
         <button
-          className="fixed inset-0 z-[8] bg-[#0f172a]/45 backdrop-blur-[2px] transition-opacity duration-300 min-[901px]:hidden"
+          className="fixed inset-0 z-8 bg-slate-950/45 backdrop-blur-[2px] transition-opacity duration-300 tablet-plus:hidden"
           aria-label="Close navigation"
           type="button"
           onClick={() => setMobileNavOpen(false)}
         />
       ) : null}
       <aside
-        className={`fixed bottom-3 left-3 top-3 z-10 flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-dashboard-sidebar text-white shadow-[0_18px_45px_rgba(15,23,42,.22)] transition-[width,transform] duration-300 ease-out max-[900px]:bottom-2 max-[900px]:left-2 max-[900px]:top-2 max-[900px]:w-[244px] max-[900px]:-translate-x-[110%] ${
-          sidebarCollapsed ? "w-[72px]" : "w-[244px]"
-        } ${mobileNavOpen ? "max-[900px]:translate-x-0" : ""}`}
+        className={`fixed bottom-3 left-3 top-3 z-10 flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-dashboard-sidebar text-white shadow-drawer transition-[width,transform] duration-300 ease-out max-tablet:bottom-2 max-tablet:left-2 max-tablet:top-2 max-tablet:w-61 max-tablet:-translate-x-[110%] ${
+          sidebarCollapsed ? "w-18" : "w-61"
+        } ${mobileNavOpen ? "max-tablet:translate-x-0" : ""}`}
       >
-        <div className="flex shrink-0 items-center justify-between gap-2 px-4 pb-4 pt-5 max-[900px]:justify-between">
+        <div className="flex shrink-0 items-center justify-between gap-2 px-4 pb-4 pt-5 max-tablet:justify-between">
           <Link
-            className={`inline-flex items-center gap-[10px] text-[17px] font-bold tracking-[-0.03em] ${showCollapsed ? "justify-center" : ""}`}
+            className={`inline-flex items-center gap-2.5 text-17 font-bold tracking-n3 ${showCollapsed ? "justify-center" : ""}`}
             href="/dashboard"
             onClick={() => setMobileNavOpen(false)}
           >
-            <Image unoptimized className="block h-[34px] w-[34px] flex-shrink-0 rounded-lg bg-white object-cover" src={logoSrc} alt="TheArtCart logo" width={34} height={34} priority />
+            <Image unoptimized className="block h-8.5 w-8.5 flex-shrink-0 rounded-lg bg-white object-cover" src={logoSrc} alt="TheArtCart logo" width={34} height={34} priority />
             {!showCollapsed ? <span className="truncate">TheArtCart</span> : null}
           </Link>
           <button
-            className="hidden rounded-lg p-1.5 text-[#b9c7da] transition hover:bg-white/10 hover:text-white max-[900px]:inline-flex"
+            className="hidden rounded-lg p-1.5 text-slate-350 transition hover:bg-white/10 hover:text-white max-tablet:inline-flex"
             type="button"
             aria-label="Close navigation"
             onClick={() => setMobileNavOpen(false)}
@@ -151,20 +151,20 @@ export function DashboardShell({ children, email, name, brandVersion }: Dashboar
             <X size={17} />
           </button>
         </div>
-        <div className="flex-1 overflow-x-hidden overflow-y-auto px-3 pb-5 max-[900px]:px-4">
+        <div className="flex-1 overflow-x-hidden overflow-y-auto px-3 pb-5 max-tablet:px-4">
           <DashboardNavigation collapsed={showCollapsed} onNavigate={() => setMobileNavOpen(false)} />
         </div>
       </aside>
       <main
-        className={`min-h-screen bg-dashboard-bg pb-[50px] transition-[margin] duration-300 ease-out max-[900px]:ml-0 max-[900px]:pb-[35px] ${
-          sidebarCollapsed ? "ml-[84px]" : "ml-[256px]"
+        className={`min-h-screen bg-dashboard-bg pb-12.5 transition-[margin] duration-300 ease-out max-tablet:ml-0 max-tablet:pb-8.75 ${
+          sidebarCollapsed ? "ml-21" : "ml-64"
         }`}
       >
-        <header className="sticky top-0 z-[5] px-3 pt-3 max-[900px]:px-2 max-[900px]:pt-2">
-          <div className="flex min-h-[72px] items-center justify-between gap-2 rounded-2xl border border-[#e6e9f0] bg-white/95 px-4 shadow-[0_8px_28px_rgba(15,23,42,.07)] backdrop-blur-md max-[900px]:min-h-[60px] max-[900px]:px-3">
+        <header className="sticky top-0 z-5 px-3 pt-3 max-tablet:px-2 max-tablet:pt-2">
+          <div className="flex min-h-18 items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white/95 px-4 shadow-card backdrop-blur-md max-tablet:min-h-15 max-tablet:px-3">
             <div className="flex min-w-0 items-center gap-2">
               <button
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#e6e9f0] bg-[#f8fafc] text-[#475467] transition duration-200 hover:border-brand hover:bg-[#f3f1ff] hover:text-brand"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition duration-200 hover:border-brand hover:bg-brand-100 hover:text-brand"
                 type="button"
                 aria-label="Toggle navigation"
                 aria-expanded={isMobile ? mobileNavOpen : !sidebarCollapsed}
@@ -178,59 +178,59 @@ export function DashboardShell({ children, email, name, brandVersion }: Dashboar
                   <PanelLeftClose size={18} strokeWidth={2.2} aria-hidden="true" />
                 )}
               </button>
-              <span className="truncate text-[14px] font-semibold tracking-[-0.01em] text-[#0f172a] max-[680px]:hidden">
+              <span className="truncate text-sm font-semibold tracking-n1 text-slate-950 max-mobile:hidden">
                 Dashboard
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <a className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl border border-transparent bg-brand px-4 text-[13px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] max-[680px]:px-3 max-[680px]:text-[11px]" href="/enquiry" target="_blank" rel="noopener noreferrer">
-                <span className="max-[480px]:hidden">Open Enquiry</span>
-                <span className="hidden max-[480px]:inline">Enquiry</span>
+              <a className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-transparent bg-brand px-4 text-13 font-bold text-white shadow-brand transition duration-150 hover:bg-brand-700 max-mobile:px-3 max-mobile:text-11" href="/enquiry" target="_blank" rel="noopener noreferrer">
+                <span className="max-xs:hidden">Open Enquiry</span>
+                <span className="hidden max-xs:inline">Enquiry</span>
                 <ArrowRight size={15} strokeWidth={2.2} aria-hidden="true" />
               </a>
               <button
-                className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#e6e9f0] bg-white text-[#344054] transition duration-150 hover:border-[#d3dae6] hover:bg-[#f8fafc]"
+                className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition duration-150 hover:border-slate-275 hover:bg-slate-50"
                 aria-label="Unattended leads"
                 onClick={() => setNotificationOpen(true)}
               >
                 <Bell size={17} strokeWidth={2.2} />
                 {unattendedLeads.length > 0 ? (
-                  <span className="absolute -right-[6px] -top-[6px] grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#b42318] px-[5px] text-[10px] font-bold leading-none text-white shadow-[0_0_0_2px_#fff]">{unattendedLeads.length > 99 ? "99+" : unattendedLeads.length}</span>
+                  <span className="absolute -right-1.5 -top-1.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-red-600 px-1.25 text-10 font-bold leading-none text-white shadow-ring-white">{unattendedLeads.length > 99 ? "99+" : unattendedLeads.length}</span>
                 ) : null}
               </button>
             <div className="relative" ref={profileRef}>
               <button
-                className="flex min-h-11 items-center gap-[9px] rounded-[9px]  border border-[#eef2ff] bg-transparent px-[7px] py-[5px] hover:border-dashboard-border hover:bg-[#f8fafc] max-[680px]:gap-[3px] max-[680px]:p-1"
+                className="flex min-h-11 items-center gap-2.25 rounded-9  border border-indigo-50 bg-transparent px-1.75 py-1.25 hover:border-dashboard-border hover:bg-slate-50 max-mobile:gap-0.75 max-mobile:p-1"
                 type="button"
                 aria-expanded={profileOpen}
                 aria-haspopup="menu"
                 onClick={() => setProfileOpen((open) => !open)}
               >
-                <span className="grid h-[34px] w-[34px] place-items-center rounded-full bg-[#eef2ff] text-[11px] font-extrabold text-[#4f46e5]">{initials}</span>
-                <span className="grid max-w-[150px] text-left max-[680px]:hidden">
+                <span className="grid h-8.5 w-8.5 place-items-center rounded-full bg-indigo-50 text-11 font-extrabold text-indigo-600">{initials}</span>
+                <span className="grid max-w-37.5 text-left max-mobile:hidden">
                   <strong>{name}</strong>
                   <small>{email}</small>
                 </span>
                 <ChevronDown size={15} strokeWidth={2.2} aria-hidden="true" />
               </button>
               {profileOpen ? (
-                <div className="absolute right-0 top-[calc(100%+8px)] z-20 w-[220px] overflow-hidden rounded-xl border border-dashboard-border bg-white shadow-[0_18px_45px_#1822301f] max-[680px]:fixed max-[680px]:right-3 max-[680px]:top-[86px]" role="menu">
-                  <div className="grid gap-[3px] px-[14px] pb-[10px] pt-[13px]">
+                <div className="absolute right-0 top-[calc(100%+8px)] z-20 w-55 overflow-hidden rounded-xl border border-dashboard-border bg-white shadow-xl max-mobile:fixed max-mobile:right-3 max-mobile:top-21.5" role="menu">
+                  <div className="grid gap-0.75 px-3.5 pb-2.5 pt-3.25">
                     <strong>{name}</strong>
                     <small>{email}</small>
                   </div>
-                  <div className="h-px bg-[#edf0f4]" />
-                  <Link className="flex items-center gap-[9px] px-[14px] py-[10px] text-[12px] font-semibold text-slate-700 transition hover:bg-slate-50" href="/dashboard/teams" role="menuitem" onClick={() => setProfileOpen(false)}>
+                  <div className="h-px bg-slate-175" />
+                  <Link className="flex items-center gap-2.25 px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50" href="/dashboard/teams" role="menuitem" onClick={() => setProfileOpen(false)}>
                     <Users size={15} />
                     Teams
                   </Link>
-                  <Link className="flex items-center gap-[9px] px-[14px] py-[10px] text-[12px] font-semibold text-slate-700 transition hover:bg-slate-50" href="/dashboard/organization" role="menuitem" onClick={() => setProfileOpen(false)}>
+                  <Link className="flex items-center gap-2.25 px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50" href="/dashboard/organization" role="menuitem" onClick={() => setProfileOpen(false)}>
                     <Building2 size={15} />
                     Organization
                   </Link>
-                  <div className="h-px bg-[#edf0f4]" />
+                  <div className="h-px bg-slate-175" />
                   <form action={logout}>
-                    <button className="flex w-full items-center gap-[9px] border-0 bg-white px-[14px] py-[10px] text-left text-[12px] font-bold text-[#b42318] hover:bg-[#fff1f0]" type="submit" role="menuitem"><LogOut size={15} />Sign out</button>
+                    <button className="flex w-full items-center gap-2.25 border-0 bg-white px-3.5 py-2.5 text-left text-xs font-bold text-red-600 hover:bg-red-50" type="submit" role="menuitem"><LogOut size={15} />Sign out</button>
                   </form>
                 </div>
               ) : null}
@@ -251,21 +251,21 @@ export function DashboardShell({ children, email, name, brandVersion }: Dashboar
         >
           {unattendedLeads.length === 0 ? (
             <div className="grid place-items-center gap-1 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-10 text-center">
-              <p className="m-0 text-[13.5px] font-semibold text-slate-700">No unattended leads</p>
-              <p className="m-0 text-[12px] text-slate-600">New leads will appear here as soon as they arrive.</p>
+              <p className="m-0 text-13.5 font-semibold text-slate-700">No unattended leads</p>
+              <p className="m-0 text-xs text-slate-600">New leads will appear here as soon as they arrive.</p>
             </div>
           ) : (
             <ul className="m-0 grid list-none gap-2 p-0">
               {unattendedLeads.map((lead) => (
                 <li key={lead.id} className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5">
                   <div className="min-w-0">
-                    <p className="m-0 text-[13px] font-semibold text-slate-900">
+                    <p className="m-0 text-13 font-semibold text-slate-900">
                       {lead.enquiry_number} · {lead.name}
                     </p>
-                    <p className="m-0 mt-1 text-[11.5px] text-slate-600">
+                    <p className="m-0 mt-1 text-11.5 text-slate-600">
                       Needed by {formatDate(lead.target_date)} ·{" "}
                       <span
-                        className={`inline-flex items-center rounded-full border px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${lead.status === "approved" || lead.status === "completed" ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : lead.status === "submitted" || lead.status === "new" ? "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]" : lead.status === "rejected" ? "border-[#fda29b] bg-[#fee4e2] text-[#912018]" : lead.status === "draft" || lead.status === "open" ? "border-[#fec84b] bg-[#fef0c7] text-[#93370d]" : "border-transparent bg-[#f2f4f7] text-[#344054]"}`}
+                        className={`inline-flex items-center rounded-full border px-2.25 py-1.25 text-10.5 font-extrabold capitalize ${lead.status === "approved" || lead.status === "completed" ? "border-emerald-300 bg-emerald-100 text-emerald-800" : lead.status === "submitted" || lead.status === "new" ? "border-blue-300 bg-blue-100 text-blue-700" : lead.status === "rejected" ? "border-red-200 bg-red-100 text-red-700" : lead.status === "draft" || lead.status === "open" ? "border-amber-300 bg-amber-100 text-orange-700" : "border-transparent bg-slate-125 text-slate-700"}`}
                       >
                         {lead.status}
                       </span>
@@ -273,7 +273,7 @@ export function DashboardShell({ children, email, name, brandVersion }: Dashboar
                   </div>
                   {lead.orders && lead.orders.length > 0 ? (
                     <Link
-                      className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100"
+                      className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-11 font-semibold text-slate-700 transition hover:bg-slate-100"
                       href={`/dashboard/orders/${lead.orders[0].id}`}
                       onClick={() => setNotificationOpen(false)}
                     >
@@ -281,7 +281,7 @@ export function DashboardShell({ children, email, name, brandVersion }: Dashboar
                     </Link>
                   ) : (
                     <Link
-                      className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100"
+                      className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-11 font-semibold text-slate-700 transition hover:bg-slate-100"
                       href={`/dashboard/quotations/new?lead=${lead.id}`}
                       onClick={() => setNotificationOpen(false)}
                     >
@@ -293,7 +293,7 @@ export function DashboardShell({ children, email, name, brandVersion }: Dashboar
             </ul>
           )}
         </Modal>
-        <div className="mx-auto max-w-[1240px] px-[34px] pt-[30px] max-[900px]:px-[18px]">{children}</div>
+        <div className="mx-auto max-w-310 px-8.5 pt-7.5 max-tablet:px-4.5">{children}</div>
       </main>
     </div>
   );

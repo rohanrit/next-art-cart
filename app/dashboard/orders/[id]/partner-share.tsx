@@ -74,9 +74,9 @@ export function PartnerShare({
   const gallery = approvedDraftUrls.length > 1;
 
   return (
-    <div className={gallery ? "grid gap-4" : "flex items-start gap-4 max-[680px]:flex-col"}>
+    <div className={gallery ? "grid gap-4" : "flex items-start gap-4 max-mobile:flex-col"}>
       {approvedDraftUrls.length ? (
-        <div className={gallery ? "" : "w-[200px] shrink-0 max-[680px]:w-full"}>
+        <div className={gallery ? "" : "w-50 shrink-0 max-mobile:w-full"}>
           <DraftGallery urls={approvedDraftUrls} label="Approved design" />
         </div>
       ) : null}
@@ -85,8 +85,8 @@ export function PartnerShare({
         const kindTokens = tokens.filter((token) => token.kind === kind);
         if (!kindTokens.length && activeKind !== kind) return null;
         return (
-          <div key={kind} className="grid gap-[10px]">
-            <p className="m-0 text-[12px] font-bold uppercase tracking-[0.04em] text-[#344054]">
+          <div key={kind} className="grid gap-2.5">
+            <p className="m-0 text-xs font-bold uppercase tracking-4 text-slate-700">
               {label}
             </p>
             <ShareLinkList path={`partner/${kind}`} tokens={kindTokens} />
@@ -94,7 +94,7 @@ export function PartnerShare({
               {kindTokens.length ? (
                 activeKind === kind && !(kind === "printing" && printingApproved) ? (
                   <button
-                    className="inline-flex min-h-10 items-center justify-center rounded-[10px] border border-[#b8c4d4] bg-white px-4 text-[12.5px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc] disabled:cursor-wait disabled:opacity-60"
+                    className="inline-flex min-h-10 items-center justify-center rounded-10 border border-slate-400 bg-white px-4 text-12.5 font-bold text-slate-700 transition duration-150 hover:bg-slate-75 disabled:cursor-wait disabled:opacity-60"
                     type="button"
                     onClick={() => handleRegenerate(kind)}
                     disabled={pending}
@@ -104,7 +104,7 @@ export function PartnerShare({
                 ) : null
               ) : (
                 <button
-                  className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60"
+                  className="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-10 border border-transparent bg-brand px-4.25 text-sm font-bold text-white shadow-brand transition duration-150 hover:bg-brand-700 disabled:cursor-wait disabled:opacity-60"
                   type="button"
                   onClick={() => handleCreate(kind)}
                   disabled={pending}
@@ -114,18 +114,18 @@ export function PartnerShare({
               )}
             </div>
             {kindTokens.length ? (
-              <p className="m-0 text-[11px] leading-[1.6] text-[#475467]">
+              <p className="m-0 text-11 leading-1.6 text-slate-600">
                 Partner links expire in 7 days and can be used once to approve or reject. Regenerating revokes the
                 current undecided link and issues a fresh one.
               </p>
             ) : null}
             {kind === "printing" && printingApproved ? (
-              <div className="mt-1 flex flex-wrap items-center gap-3 rounded-[10px] border border-[#d9e2f0] bg-[#f8faff] px-[13px] py-[11px]">
-                <p className="m-0 flex-1 text-[11.5px] leading-[1.5] text-[#475467]">
+              <div className="mt-1 flex flex-wrap items-center gap-3 rounded-10 border border-slate-250 bg-brand-75 px-3.25 py-2.75">
+                <p className="m-0 flex-1 text-11.5 leading-normal text-slate-600">
                   This order was sent back from Packaging. Confirm the printing approval to proceed to Packaging again.
                 </p>
                 <button
-                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-[10px] bg-brand px-4 text-[12.5px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-10 bg-brand px-4 text-12.5 font-bold text-white shadow-brand transition duration-150 hover:bg-brand-700 disabled:cursor-wait disabled:opacity-60"
                   type="button"
                   onClick={handleProceedToPackaging}
                   disabled={pending}
@@ -139,7 +139,7 @@ export function PartnerShare({
         );
       })}
       {error ? (
-        <p className="m-0 rounded-[9px] bg-[#fff1f0] px-[13px] py-[11px] text-[12px] leading-[1.5] text-[#b42318]" role="alert">
+        <p className="m-0 rounded-9 bg-red-50 px-3.25 py-2.75 text-xs leading-normal text-red-600" role="alert">
           {error}
         </p>
       ) : null}

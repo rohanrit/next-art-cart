@@ -62,7 +62,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
 
   return (
     <>
-      <div className="mb-6 flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch">
+      <div className="mb-6 flex items-start justify-between gap-5 max-mobile:flex-col max-mobile:items-stretch">
         <div>
           <div className="flex items-start gap-2">
             <div className="w-12 h-12 rounded-full bg-brand flex items-center justify-center shrink-0">
@@ -75,7 +75,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
           </div>
         </div>
         <Link
-          className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-10 border border-transparent bg-brand px-4.25 text-sm font-bold text-white shadow-brand transition duration-150 hover:bg-brand-700 disabled:cursor-wait disabled:opacity-60"
           href="/dashboard/quotations"
         >
           Choose an Quotation
@@ -91,7 +91,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
                 href={ordersHref(item.key, search, undefined, dateFrom, dateTo)}
                 title={item.title}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold transition ${
+                className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                   active ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-400 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
               >
@@ -102,12 +102,12 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
         </div>
 
         <DateFilter defaultFrom={dateFrom} defaultTo={dateTo} />
-        <form className="flex items-center gap-2 max-[680px]:w-full" action="/dashboard/orders" method="get">
+        <form className="flex items-center gap-2 max-mobile:w-full" action="/dashboard/orders" method="get">
           {filter ? <input type="hidden" name="filter" value={filter} /> : null}
           {dateFrom ? <input type="hidden" name="date_from" value={dateFrom} /> : null}
           {dateTo ? <input type="hidden" name="date_to" value={dateTo} /> : null}
           <input
-            className="min-h-[42px] min-w-0 flex-1 max-w-[260px] rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a] max-[680px]:max-w-none"
+            className="min-h-10.5 min-w-0 flex-1 max-w-65 rounded-9 border border-slate-300 bg-white px-3 py-2.5 text-13 text-slate-900 outline-none placeholder:text-slate-500 focus:border-brand-400 focus:shadow-[0_0_0_3px_#5946d21a] max-mobile:max-w-none"
             type="text"
             name="q"
             defaultValue={search}
@@ -115,14 +115,14 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
             aria-label="Search orders"
           />
           <button
-            className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-[9px] border border-[#b8c4d4] bg-white px-4 text-[13px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
+            className="inline-flex min-h-10.5 shrink-0 items-center justify-center rounded-9 border border-slate-400 bg-white px-4 text-13 font-bold text-slate-700 transition duration-150 hover:bg-slate-75"
             type="submit"
           >
             Search
           </button>
           {search ? (
             <Link
-              className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-[9px] border border-line bg-white px-4 text-[13px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
+              className="inline-flex min-h-10.5 shrink-0 items-center justify-center rounded-9 border border-line bg-white px-4 text-13 font-bold text-slate-700 transition duration-150 hover:bg-slate-75"
               href={ordersHref(filter, undefined, undefined, dateFrom, dateTo)}
             >
               Clear
@@ -200,10 +200,10 @@ async function OrdersList({
 
   return (
     <>
-      <section className="overflow-hidden rounded-[13px] border border-dashboard-border bg-white shadow-[0_8px_24px_rgba(15,23,42,.06)]">
+      <section className="overflow-hidden rounded-13 border border-dashboard-border bg-white shadow-card">
         {orders?.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left [&_th]:bg-[#e9eef5] [&_th]:px-[14px] [&_th]:py-[11px] [&_th]:text-[10.5px] [&_th]:font-extrabold [&_th]:uppercase [&_th]:tracking-[0.06em] [&_th]:text-[#344054] [&_td]:whitespace-nowrap [&_td]:border-t [&_td]:border-[#d5dee9] [&_td]:px-[14px] [&_td]:py-[13px] [&_td]:text-[12.5px] [&_td]:text-[#344054] [&_td:first-child]:font-semibold [&_td:first-child]:text-[#172033] [&_tbody_tr:hover_td]:bg-[#f1f5f9]">
+            <table className="w-full border-collapse text-left [&_th]:bg-slate-225 [&_th]:px-3.5 [&_th]:py-2.75 [&_th]:text-10.5 [&_th]:font-extrabold [&_th]:uppercase [&_th]:tracking-6 [&_th]:text-slate-700 [&_td]:whitespace-nowrap [&_td]:border-t [&_td]:border-slate-275 [&_td]:px-3.5 [&_td]:py-3.25 [&_td]:text-12.5 [&_td]:text-slate-700 [&_td:first-child]:font-semibold [&_td:first-child]:text-slate-900 [&_tbody_tr:hover_td]:bg-slate-100">
               <thead>
                 <tr>
                   <th>Order</th>
@@ -225,21 +225,21 @@ async function OrdersList({
                           {order.order_number}
                         </Link>
                         <br />
-                        <span className="text-[#475467]">
+                        <span className="text-slate-600">
                           {order.delivery_city}, {order.delivery_country}
                         </span>
                       </td>
                       <td>
                         {order.customer_name}
                         <br />
-                        <span className="text-[#475467]">{order.customer_email}</span>
+                        <span className="text-slate-600">{order.customer_email}</span>
                       </td>
                       <td>
                         {formatDate(order.due_date)}
                         {order.due_date_adjusted && (
                           <>
                             <br />
-                            <span className="text-[#475467]">Adjusted to allow 7 working days</span>
+                            <span className="text-slate-600">Adjusted to allow 7 working days</span>
                           </>
                         )}
                         <br />
@@ -248,18 +248,18 @@ async function OrdersList({
                       <td>
                         {stageLabel(order.workflow_stage)} · {percent}%
                         <br />
-                        <span className="text-[#475467]">{currentLabel(ref)}</span>
+                        <span className="text-slate-600">{currentLabel(ref)}</span>
                       </td>
                       <td>
                         <span
-                          className={`inline-flex items-center rounded-full border px-[9px] py-[5px] text-[10.5px] font-extrabold capitalize ${order.status === "approved" || order.status === "completed" ? "border-[#75e0a7] bg-[#d1fadf] text-[#05603a]" : order.status === "submitted" || order.status === "new" ? "border-[#93c5fd] bg-[#dbeafe] text-[#1d4ed8]" : order.status === "rejected" ? "border-[#fda29b] bg-[#fee4e2] text-[#912018]" : order.status === "draft" || order.status === "open" ? "border-[#fec84b] bg-[#fef0c7] text-[#93370d]" : "border-transparent bg-[#f2f4f7] text-[#344054]"}`}
+                          className={`inline-flex items-center rounded-full border px-2.25 py-1.25 text-10.5 font-extrabold capitalize ${order.status === "approved" || order.status === "completed" ? "border-emerald-300 bg-emerald-100 text-emerald-800" : order.status === "submitted" || order.status === "new" ? "border-blue-300 bg-blue-100 text-blue-700" : order.status === "rejected" ? "border-red-200 bg-red-100 text-red-700" : order.status === "draft" || order.status === "open" ? "border-amber-300 bg-amber-100 text-orange-700" : "border-transparent bg-slate-125 text-slate-700"}`}
                         >
                           {order.status}
                         </span>
                       </td>
                       <td>
                         <Link
-                          className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-700 transition hover:bg-slate-100"
+                          className="shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-11.5 font-semibold text-slate-700 transition hover:bg-slate-100"
                           href={`/dashboard/orders/${order.id}`}
                         >
                           View
@@ -272,7 +272,7 @@ async function OrdersList({
             </table>
           </div>
         ) : (
-          <div className="px-4 py-[30px] text-center text-[12px] leading-[1.6] text-[#475467]">
+          <div className="px-4 py-7.5 text-center text-xs leading-1.6 text-slate-600">
             {search || filter || dateFrom || dateTo ? "No orders match the selected filters." : "No orders yet. An order appears here after a quotation is approved."}
           </div>
         )}

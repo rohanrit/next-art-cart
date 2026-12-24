@@ -8,7 +8,7 @@ interface DateFilterProps {
   defaultTo?: string;
 }
 
-const inputClass = "min-h-[42px] min-w-0 flex-1 max-w-[200px] rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]";
+const inputClass = "min-h-10.5 min-w-0 flex-1 max-w-50 rounded-9 border border-slate-300 bg-white px-3 py-2.5 text-13 text-slate-900 outline-none placeholder:text-slate-500 focus:border-brand-400 focus:shadow-[0_0_0_3px_#5946d21a]";
 
 export function DateFilter({ defaultFrom, defaultTo }: DateFilterProps) {
   const router = useRouter();
@@ -37,7 +37,7 @@ export function DateFilter({ defaultFrom, defaultTo }: DateFilterProps) {
   return (
     <div className="mb-4 flex flex-wrap items-end gap-3">
       <div>
-        <label className="text-[12px] tracking-wide text-[#475467]" htmlFor="date-filter-from">
+        <label className="text-xs tracking-wide text-slate-600" htmlFor="date-filter-from">
           From
         </label>
         <input
@@ -53,7 +53,7 @@ export function DateFilter({ defaultFrom, defaultTo }: DateFilterProps) {
         />
       </div>
       <div>
-        <label className="text-[12px] tracking-wide text-[#475467]" htmlFor="date-filter-to">
+        <label className="text-xs tracking-wide text-slate-600" htmlFor="date-filter-to">
           To
         </label>
         <input
@@ -69,7 +69,7 @@ export function DateFilter({ defaultFrom, defaultTo }: DateFilterProps) {
         />
       </div>
       <button
-        className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-[9px] border border-[#b8c4d4] bg-white px-4 text-[13px] font-bold text-[#344054] transition hover:bg-[#f8f8fc] disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex min-h-10.5 shrink-0 items-center justify-center rounded-9 border border-slate-400 bg-white px-4 text-13 font-bold text-slate-700 transition hover:bg-slate-75 disabled:cursor-not-allowed disabled:opacity-60"
         onClick={resetFilter}
         type="button"
         aria-label="Reset date filter"

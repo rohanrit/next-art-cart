@@ -8,7 +8,7 @@
   --brand: #5946d2;
   --dashboard-bg: #eef2f7;
   --dashboard-sidebar: #17233c;
-  --dashboard-border: #cbd5e1;
+  --dashboard-border: rgb(203 213 225 / 0.4);
   --dashboard-text: #182230;
   --dashboard-muted: #475467;
 }
@@ -26,6 +26,162 @@
   --color-dashboard-muted: var(--dashboard-muted);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Responsive breakpoint range: xs, sm, md, lg, xl, 2xl, 3xl + project max-* aliases */
+  --breakpoint-xs: 480px;
+  --breakpoint-3xl: 1920px;
+  --breakpoint-mobile: 680px;
+  --breakpoint-tablet: 900px;
+  --breakpoint-mobile-plus: 621px;
+  --breakpoint-tablet-plus: 901px;
+
+  /* Cool slate range (exact project palette) */
+  --color-slate-25: #fcfcfe;
+  --color-slate-50: #f8fafc;
+  --color-slate-75: #f8f8fc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-125: #f2f4f7;
+  --color-slate-150: #f0f1f5;
+  --color-slate-175: #eef0f4;
+  --color-slate-200: #e6e9f0;
+  --color-slate-225: #e9eef5;
+  --color-slate-250: #dce3ee;
+  --color-slate-275: #d5dee9;
+  --color-slate-300: #cbd5e1;
+  --color-slate-350: #b9c7da;
+  --color-slate-400: #b8c4d4;
+  --color-slate-450: #98a2b3;
+  --color-slate-500: #667085;
+  --color-slate-600: #475467;
+  --color-slate-700: #344054;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #172033;
+  --color-slate-950: #0f172a;
+
+  /* Brand / indigo-violet range */
+  --color-brand-25: #fafbff;
+  --color-brand-50: #f8f7ff;
+  --color-brand-75: #f7f6ff;
+  --color-brand-100: #f3f1ff;
+  --color-brand-200: #e0daff;
+  --color-brand-250: #d9d3ff;
+  --color-brand-300: #d9d4ff;
+  --color-brand-350: #d7ddf0;
+  --color-brand-400: #9b8bf0;
+  --color-brand-600: #5946d2;
+  --color-brand-700: #4836bf;
+  --color-brand-800: #5547a2;
+  --color-indigo-50: #eef2ff;
+  --color-indigo-200: #c7d2fe;
+  --color-indigo-600: #4f46e5;
+  --color-indigo-700: #4338ca;
+  --color-violet-50: #f5f3ff;
+
+  /* Emerald / green range */
+  --color-emerald-25: #f6fef9;
+  --color-emerald-50: #ecfdf3;
+  --color-emerald-100: #d1fadf;
+  --color-emerald-200: #abefc6;
+  --color-emerald-300: #75e0a7;
+  --color-emerald-500: #21a67a;
+  --color-emerald-600: #027a48;
+  --color-emerald-700: #067647;
+  --color-emerald-800: #05603a;
+  --color-green-100: #dcfce7;
+  --color-green-600: #059669;
+  --color-green-700: #15803d;
+
+  /* Red range */
+  --color-red-50: #fff1f0;
+  --color-red-100: #fee4e2;
+  --color-red-200: #fda29b;
+  --color-red-500: #d92d20;
+  --color-red-600: #b42318;
+  --color-red-700: #912018;
+
+  /* Amber / orange range */
+  --color-amber-50: #fffaeb;
+  --color-amber-100: #fef0c7;
+  --color-amber-300: #fec84b;
+  --color-amber-500: #f5b84b;
+  --color-orange-700: #93370d;
+  --color-orange-800: #7c2d12;
+
+  /* Blue / cyan range */
+  --color-blue-100: #dbeafe;
+  --color-blue-300: #93c5fd;
+  --color-blue-700: #1d4ed8;
+  --color-cyan-100: #cffafe;
+  --color-cyan-600: #0891b2;
+  --color-cyan-700: #0e7490;
+
+  /* Text size range: exact project sizes in Tailwind text-* scale */
+  --text-9\.5: 9.5px;
+  --text-10: 10px;
+  --text-10\.5: 10.5px;
+  --text-11: 11px;
+  --text-11\.5: 11.5px;
+  --text-12\.5: 12.5px;
+  --text-13: 13px;
+  --text-13\.5: 13.5px;
+  --text-15: 15px;
+  --text-17: 17px;
+  --text-26: 26px;
+  --text-hero: clamp(42px, 7vw, 72px);
+  --text-xs--line-height: 1.5;
+  --text-sm--line-height: 1.5;
+
+  /* Leading range */
+  --leading-1\.03: 1.03;
+  --leading-1\.45: 1.45;
+  --leading-1\.6: 1.6;
+  --leading-1\.65: 1.65;
+  --leading-1\.7: 1.7;
+
+  /* Tracking range */
+  --tracking-n65: -0.065em;
+  --tracking-n4: -0.04em;
+  --tracking-n3: -0.03em;
+  --tracking-n2: -0.02em;
+  --tracking-n1: -0.01em;
+  --tracking-2: 0.02em;
+  --tracking-4: 0.04em;
+  --tracking-6: 0.06em;
+  --tracking-8: 0.08em;
+  --tracking-13: 0.13em;
+  --tracking-16: 0.16em;
+
+  /* Border radius range */
+  --radius-7: 7px;
+  --radius-9: 9px;
+  --radius-10: 10px;
+  --radius-11: 11px;
+  --radius-13: 13px;
+  --radius-14: 14px;
+  --radius-18: 18px;
+
+  /* Shadow range (exact existing elevations) */
+  --shadow-xs: 0 6px 28px rgba(15, 23, 42, .05);
+  --shadow-sm: 0 8px 25px #18223008;
+  --shadow-md: 0 12px 35px #1822300a;
+  --shadow-lg: 0 18px 55px #1822300b;
+  --shadow-xl: 0 18px 45px #1822301f;
+  --shadow-2xl: 0 24px 60px rgba(15, 23, 42, 0.28);
+  --shadow-card: 0 8px 24px rgba(15, 23, 42, .06);
+  --shadow-card-sm: 0 4px 18px rgba(15, 23, 42, .07);
+  --shadow-popover: 0 12px 30px #18223018;
+  --shadow-drawer: 0 18px 45px rgba(15, 23, 42, .22);
+  --shadow-side-drawer: 8px 0 24px rgba(15, 23, 42, .08);
+  --shadow-hairline: 0 1px 3px rgba(15, 23, 42, .08);
+  --shadow-success-sm: 0 1px 3px rgba(2, 122, 72, .12);
+  --shadow-brand: 0 6px 16px #5946d233;
+  --shadow-brand-sm: 0 4px 12px #5946d233;
+  --shadow-brand-xs: 0 2px 8px #5946d233;
+  --shadow-brand-md: 0 8px 20px #5946d238;
+  --shadow-brand-lg: 0 8px 20px #5946d24d;
+  --shadow-brand-soft: 0 4px 14px rgba(89, 70, 210, .08);
+  --shadow-focus-brand: 0 0 0 3px #5946d21f;
+  --shadow-ring-white: 0 0 0 2px #fff;
 }
 
 @layer base {
@@ -37,7 +193,7 @@
   * { box-sizing: border-box; }
   a { color: inherit; text-decoration: none; }
   button, input, select, textarea { font: inherit; }
-  label { @apply mb-1.5 block text-[12px] tracking-wide text-[#475467]; cursor: pointer; }
+  label { @apply mb-1.5 block text-xs tracking-wide text-slate-600 cursor-pointer; }
   a, button, [role="button"], [role="tab"], summary, select,
   input[type="checkbox"], input[type="radio"], input[type="file"] { cursor: pointer; }
   button:disabled, [aria-disabled="true"] { cursor: not-allowed; }

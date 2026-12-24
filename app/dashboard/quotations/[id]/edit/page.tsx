@@ -59,12 +59,12 @@ export default async function EditQuotationPage({ params }: EditQuotationPagePro
 
   return (
     <>
-      <div className="mb-6 flex items-start justify-between gap-5 max-[680px]:flex-col max-[680px]:items-stretch">
+      <div className="mb-6 flex items-start justify-between gap-5 max-mobile:flex-col max-mobile:items-stretch">
         <div>
           <h1>Edit quotation {quote.quotation_number}</h1>
           <p>For {leadResult.data.name} · {leadResult.data.enquiry_number}</p>
         </div>
-        <Link className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]" href={`/dashboard/quotations/${id}`}>Cancel</Link>
+        <Link className="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-10 border border-line bg-white px-4.25 text-sm font-bold text-slate-700 transition duration-150 hover:bg-slate-75" href={`/dashboard/quotations/${id}`}>Cancel</Link>
       </div>
       <NewQuotationForm
         lead={leadResult.data}

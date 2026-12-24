@@ -11,7 +11,7 @@ type WorkflowControlsProps = {
   embedded?: boolean;
 };
 
-const headingStyles = "[&_h2]:mb-[14px] [&_h2]:mt-0 [&_h2]:text-[13px] [&_h2]:font-semibold [&_h2]:text-[#0f172a]";
+const headingStyles = "[&_h2]:mb-3.5 [&_h2]:mt-0 [&_h2]:text-13 [&_h2]:font-semibold [&_h2]:text-slate-950";
 
 export function WorkflowControls({ orderId, nextLabel, completed, embedded = false }: WorkflowControlsProps) {
   const router = useRouter();
@@ -48,16 +48,16 @@ export function WorkflowControls({ orderId, nextLabel, completed, embedded = fal
 
   const content = (
     <>
-      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 max-[680px]:flex-col max-[680px]:items-start">
-        <h3 className="m-0 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-600">Delivery workflow</h3>
-        <p className="m-0 ml-auto text-[12px] leading-[1.6] text-[#475467] max-[680px]:ml-0">
+      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 max-mobile:flex-col max-mobile:items-start">
+        <h3 className="m-0 text-11 font-bold uppercase tracking-8 text-slate-600">Delivery workflow</h3>
+        <p className="m-0 ml-auto text-xs leading-1.6 text-slate-600 max-mobile:ml-0">
           {completed ? "This order is delivered and complete." : <>Next step: <strong>{nextLabel}</strong></>}
         </p>
       </div>
       <div className="mb-4">
-        <label htmlFor="workflowNote" className="text-[12px] tracking-wide text-[#475467]">Note (required to send back)</label>
+        <label htmlFor="workflowNote" className="text-xs tracking-wide text-slate-600">Note (required to send back)</label>
         <textarea
-          className="min-h-[95px] w-full resize-y rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]"
+          className="min-h-23.75 w-full resize-y rounded-9 border border-slate-300 bg-white px-3 py-2.5 text-13 text-slate-900 outline-none placeholder:text-slate-500 focus:border-brand-400 focus:shadow-[0_0_0_3px_#5946d21a]"
           id="workflowNote"
           value={note}
           onChange={(event) => setNote(event.target.value)}
@@ -66,18 +66,18 @@ export function WorkflowControls({ orderId, nextLabel, completed, embedded = fal
         />
       </div>
       <div className="mb-4">
-        <label id="deliveryMethodLabel" className="text-[12px] tracking-wide text-[#475467]">Delivery method</label>
+        <label id="deliveryMethodLabel" className="text-xs tracking-wide text-slate-600">Delivery method</label>
         <div
-          className="inline-flex w-fit rounded-[9px] border border-[#cbd5e1] bg-white p-1"
+          className="inline-flex w-fit rounded-9 border border-slate-300 bg-white p-1"
           role="group"
           aria-labelledby="deliveryMethodLabel"
         >
           {(["courier", "pickup"] as const).map((method) => (
             <button
               key={method}
-              className={`min-h-8 rounded-[7px] px-4 text-[12.5px] font-bold capitalize transition duration-150 ${deliveryMethod === method
-                  ? "bg-brand text-white shadow-[0_2px_8px_#5946d233]"
-                  : "text-[#344054] hover:bg-[#f8f8fc]"
+              className={`min-h-8 rounded-7 px-4 text-12.5 font-bold capitalize transition duration-150 ${deliveryMethod === method
+                  ? "bg-brand text-white shadow-brand-xs"
+                  : "text-slate-700 hover:bg-slate-75"
                 }`}
               type="button"
               aria-pressed={deliveryMethod === method}
@@ -89,17 +89,17 @@ export function WorkflowControls({ orderId, nextLabel, completed, embedded = fal
         </div>
       </div>
       <div className="mb-4">
-        <label htmlFor="carrierName" className="text-[12px] tracking-wide text-[#475467]">Carrier name</label>
-        <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="carrierName" value={carrierName} onChange={(event) => setCarrierName(event.target.value)} />
+        <label htmlFor="carrierName" className="text-xs tracking-wide text-slate-600">Carrier name</label>
+        <input className="min-h-10.5 w-full rounded-9 border border-slate-300 bg-white px-3 py-2.5 text-13 text-slate-900 outline-none placeholder:text-slate-500 focus:border-brand-400 focus:shadow-[0_0_0_3px_#5946d21a]" id="carrierName" value={carrierName} onChange={(event) => setCarrierName(event.target.value)} />
       </div>
       <div className="mb-4">
-        <label htmlFor="trackingNumber" className="text-[12px] tracking-wide text-[#475467]">Tracking number</label>
-        <input className="min-h-[42px] w-full rounded-[9px] border border-[#cbd5e1] bg-white px-3 py-[10px] text-[13px] text-[#172033] outline-none placeholder:text-[#667085] focus:border-[#9b8bf0] focus:shadow-[0_0_0_3px_#5946d21a]" id="trackingNumber" value={trackingNumber} onChange={(event) => setTrackingNumber(event.target.value)} />
+        <label htmlFor="trackingNumber" className="text-xs tracking-wide text-slate-600">Tracking number</label>
+        <input className="min-h-10.5 w-full rounded-9 border border-slate-300 bg-white px-3 py-2.5 text-13 text-slate-900 outline-none placeholder:text-slate-500 focus:border-brand-400 focus:shadow-[0_0_0_3px_#5946d21a]" id="trackingNumber" value={trackingNumber} onChange={(event) => setTrackingNumber(event.target.value)} />
       </div>
-      {error && <p className="my-[14px] rounded-[9px] bg-[#fff1f0] px-[13px] py-[11px] text-[12px] leading-[1.5] text-[#b42318]" role="alert">{error}</p>}
+      {error && <p className="my-3.5 rounded-9 bg-red-50 px-3.25 py-2.75 text-xs leading-normal text-red-600" role="alert">{error}</p>}
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         <button
-          className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-transparent bg-brand px-[17px] text-[14px] font-bold text-white shadow-[0_6px_16px_#5946d233] transition duration-150 hover:bg-[#4836bf] disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-10 border border-transparent bg-brand px-4.25 text-sm font-bold text-white shadow-brand transition duration-150 hover:bg-brand-700 disabled:cursor-wait disabled:opacity-60"
           type="button"
           disabled={pending || completed}
           onClick={() => run("advance")}
@@ -107,7 +107,7 @@ export function WorkflowControls({ orderId, nextLabel, completed, embedded = fal
           {pending ? "Saving…" : completed ? "Order delivered" : `Advance: ${nextLabel}`}
         </button>
         <button
-          className="inline-flex min-h-11 items-center justify-center gap-[10px] rounded-[10px] border border-line bg-white px-[17px] text-[14px] font-bold text-[#344054] transition duration-150 hover:bg-[#f8f8fc]"
+          className="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-10 border border-line bg-white px-4.25 text-sm font-bold text-slate-700 transition duration-150 hover:bg-slate-75"
           type="button"
           disabled={pending}
           onClick={() => run("return")}
@@ -123,7 +123,7 @@ export function WorkflowControls({ orderId, nextLabel, completed, embedded = fal
   }
 
   return (
-    <section className={`rounded-xl border border-dashboard-border bg-white p-[18px] shadow-[0_8px_24px_rgba(15,23,42,.06)] ${headingStyles}`}>
+    <section className={`rounded-xl border border-dashboard-border bg-white p-4.5 shadow-card ${headingStyles}`}>
       {content}
     </section>
   );
