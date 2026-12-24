@@ -178,8 +178,8 @@ export function DashboardShell({ children, email, name, brandVersion }: Dashboar
                   <PanelLeftClose size={18} strokeWidth={2.2} aria-hidden="true" />
                 )}
               </button>
-              <span className="truncate text-sm font-semibold tracking-n1 text-slate-950 max-mobile:hidden">
-                Dashboard
+              <span className="truncate text-sm tracking-n1 text-slate-450 max-mobile:hidden">
+                Page: {pathname.replace(/^\/dashboard/, "") || "/"}
               </span>
             </div>
             <div className="flex items-center gap-2">
